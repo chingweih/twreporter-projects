@@ -1,6 +1,11 @@
 {
   "name": "@data-reporter/graphics-monorepo",
   "private": true,
+  "scripts": {
+    "dev": "lerna run dev --parallel",
+    "build": "lerna run build",
+    "check-types": "lerna run check-types"
+  },
   "devDependencies": {
     "lerna": "^10.0.0"
   }

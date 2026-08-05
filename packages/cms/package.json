@@ -1,0 +1,29 @@
+{
+  "name": "@data-reporter/graphics-cms",
+  "version": "1.0.3",
+  "private": true,
+  "scripts": {
+    "dev": "keystone dev",
+    "start": "keystone start",
+    "build": "keystone build",
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@keystone-6/auth": "^10.0.0",
+    "@keystone-6/core": "^8.0.0",
+    "@keystone-6/fields-document": "^11.0.0",
+    "@prisma/adapter-better-sqlite3": "^7.9.0",
+    "@prisma/adapter-pg": "^7.9.1",
+    "@prisma/client": "^7.9.0",
+    "better-sqlite3": "^12.6.0",
+    "next": "^16.2.10",
+    "pg": "^8.22.0",
+    "prisma": "^7.9.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "typescript": "^6.0.0"
+  },
+  "devDependencies": {
+    "dotenv": "^17.4.2"
+  }
+}
