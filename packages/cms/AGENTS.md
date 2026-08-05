@@ -1,0 +1,1 @@
+- When creating components/functions for keystone lists, always use keystone-generated types in `/generated/keystone/types` instead of creating your own types.
