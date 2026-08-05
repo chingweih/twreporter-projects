@@ -1,7 +1,8 @@
 import React from 'react'
+import { Heading } from '@keystar/ui/typography'
 
 export const components = {
   Logo: () => {
-    return <p>TRICK</p>
+    return <Heading>TRICK</Heading>
   }
 }
