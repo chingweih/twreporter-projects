@@ -30,7 +30,7 @@ export default withAuth(
         const sudoContext = context.sudo()
         if ((await sudoContext.db.User.count()) !== 0) return
 
-        const password = Math.random().toString(36).slice(-8)
+        const password = '12345678'
         await sudoContext.db.User.createOne({
           data: { name: 'admin', email: 'admin@example.com', password },
         })

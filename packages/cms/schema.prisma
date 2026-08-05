@@ -17,3 +17,8 @@ model User {
   password  String
   createdAt DateTime? @default(now())
 }
+
+model Story {
+  id   String @id @default(cuid())
+  name String @default("")
+}
