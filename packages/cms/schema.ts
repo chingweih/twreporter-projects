@@ -19,7 +19,8 @@ import { password, text, timestamp } from '@keystone-6/core/fields'
 // the generated types from './generated/keystone/types'
 import type { Lists } from './generated/keystone/types'
 
-import { Story } from './list/story'
+import { Graph } from './lists/graph'
+import { Story } from './lists/story'
 
 export const lists = {
   User: list({
@@ -51,4 +52,5 @@ export const lists = {
     },
   }),
   Story,
+  Graph,
 } satisfies Lists

@@ -120,10 +120,16 @@ input UserCreateInput {
 type Story {
   id: ID!
   name: String
+  slug: String
+  graphs(where: GraphWhereInput! = {}, orderBy: [GraphOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: GraphWhereUniqueInput): [Graph!]
+  graphsCount(where: GraphWhereInput! = {}): Int
+  createdAt: DateTime
+  updatedAt: DateTime
 }
 
 input StoryWhereUniqueInput {
   id: ID
+  slug: String
 }
 
 input StoryWhereInput {
@@ -132,15 +138,39 @@ input StoryWhereInput {
   NOT: [StoryWhereInput!]
   id: IDFilter
   name: StringFilter
+  slug: StringFilter
+  graphs: GraphManyRelationFilter
+  createdAt: DateTimeNullableFilter
+  updatedAt: DateTimeNullableFilter
+}
+
+input GraphManyRelationFilter {
+  every: GraphWhereInput
+  some: GraphWhereInput
+  none: GraphWhereInput
 }
 
 input StoryOrderByInput {
   id: OrderDirection
   name: OrderDirection
+  slug: OrderDirection
+  createdAt: OrderDirection
+  updatedAt: OrderDirection
 }
 
 input StoryUpdateInput {
   name: String
+  slug: String
+  graphs: GraphRelateToManyForUpdateInput
+  createdAt: DateTime
+  updatedAt: DateTime
+}
+
+input GraphRelateToManyForUpdateInput {
+  disconnect: [GraphWhereUniqueInput!]
+  set: [GraphWhereUniqueInput!]
+  create: [GraphCreateInput!]
+  connect: [GraphWhereUniqueInput!]
 }
 
 input StoryUpdateArgs {
@@ -150,6 +180,85 @@ input StoryUpdateArgs {
 
 input StoryCreateInput {
   name: String
+  slug: String
+  graphs: GraphRelateToManyForCreateInput
+  createdAt: DateTime
+  updatedAt: DateTime
+}
+
+input GraphRelateToManyForCreateInput {
+  create: [GraphCreateInput!]
+  connect: [GraphWhereUniqueInput!]
+  set: [GraphWhereUniqueInput!]
+}
+
+type Graph {
+  id: ID!
+  name: String
+  story: Story
+  schema: JSON
+  config: JSON
+  sources: JSON
+  createdAt: DateTime
+  updatedAt: DateTime
+}
+
+input GraphWhereUniqueInput {
+  id: ID
+}
+
+input GraphWhereInput {
+  AND: [GraphWhereInput!]
+  OR: [GraphWhereInput!]
+  NOT: [GraphWhereInput!]
+  id: IDFilter
+  name: StringFilter
+  story: StoryWhereInput
+  createdAt: DateTimeNullableFilter
+  updatedAt: DateTimeNullableFilter
+}
+
+input GraphOrderByInput {
+  id: OrderDirection
+  name: OrderDirection
+  createdAt: OrderDirection
+  updatedAt: OrderDirection
+}
+
+input GraphUpdateInput {
+  name: String
+  story: StoryRelateToOneForUpdateInput
+  schema: JSON
+  config: JSON
+  sources: JSON
+  createdAt: DateTime
+  updatedAt: DateTime
+}
+
+input StoryRelateToOneForUpdateInput {
+  create: StoryCreateInput
+  connect: StoryWhereUniqueInput
+  disconnect: Boolean
+}
+
+input GraphUpdateArgs {
+  where: GraphWhereUniqueInput!
+  data: GraphUpdateInput!
+}
+
+input GraphCreateInput {
+  name: String
+  story: StoryRelateToOneForCreateInput
+  schema: JSON
+  config: JSON
+  sources: JSON
+  createdAt: DateTime
+  updatedAt: DateTime
+}
+
+input StoryRelateToOneForCreateInput {
+  create: StoryCreateInput
+  connect: StoryWhereUniqueInput
 }
 
 """
@@ -170,6 +279,12 @@ type Mutation {
   updateStories(data: [StoryUpdateArgs!]!): [Story]
   deleteStory(where: StoryWhereUniqueInput!): Story
   deleteStories(where: [StoryWhereUniqueInput!]!): [Story]
+  createGraph(data: GraphCreateInput!): Graph
+  createGraphs(data: [GraphCreateInput!]!): [Graph]
+  updateGraph(where: GraphWhereUniqueInput!, data: GraphUpdateInput!): Graph
+  updateGraphs(data: [GraphUpdateArgs!]!): [Graph]
+  deleteGraph(where: GraphWhereUniqueInput!): Graph
+  deleteGraphs(where: [GraphWhereUniqueInput!]!): [Graph]
   endSession: Boolean!
   authenticateUserWithPassword(email: String!, password: String!): UserAuthenticationWithPasswordResult
 }
@@ -192,6 +307,9 @@ type Query {
   story(where: StoryWhereUniqueInput!): Story
   stories(where: StoryWhereInput! = {}, orderBy: [StoryOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: StoryWhereUniqueInput): [Story!]
   storiesCount(where: StoryWhereInput! = {}): Int
+  graph(where: GraphWhereUniqueInput!): Graph
+  graphs(where: GraphWhereInput! = {}, orderBy: [GraphOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: GraphWhereUniqueInput): [Graph!]
+  graphsCount(where: GraphWhereInput! = {}): Int
   keystone: KeystoneMeta!
   authenticatedItem: User
 }
