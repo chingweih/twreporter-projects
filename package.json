@@ -4,9 +4,13 @@
   "scripts": {
     "dev": "lerna run dev --parallel",
     "build": "lerna run build",
-    "check-types": "lerna run check-types"
+    "check-types": "lerna run check-types",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "lint": "biome lint ."
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.5.6",
     "lerna": "^10.0.0"
   }
 }
