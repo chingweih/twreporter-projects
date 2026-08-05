@@ -14,6 +14,9 @@ importers:
 
   packages/cms:
     dependencies:
+      '@keystar/ui':
+        specifier: ^0.9.1
+        version: 0.9.1(next@16.2.12(@opentelemetry/api@1.9.1)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react-aria@3.50.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react-dom@19.2.8(react@19.2.8))(react-stately@3.48.0(react@19.2.8))(react@19.2.8)
       '@keystone-6/auth':
         specifier: ^10.0.0
         version: 10.0.0(632f3a0dda96cf6ae375fd0b560071ad)

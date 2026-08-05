@@ -12,6 +12,7 @@
     "db:migrate": "prisma migrate deploy"
   },
   "dependencies": {
+    "@keystar/ui": "^0.9.1",
     "@keystone-6/auth": "^10.0.0",
     "@keystone-6/core": "^8.0.0",
     "@keystone-6/fields-document": "^11.0.0",

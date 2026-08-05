@@ -20,7 +20,10 @@ export const Graph: Lists.Graph = list({
     story: relationship({
       ref: 'Story.graphs',
     }),
-    schema: json({ defaultValue: { type: 'object', properties: {} } }),
+    schema: json({
+      defaultValue: { type: 'object', properties: {} },
+      ui: { views: './lists/views/graph-schema' },
+    }),
     config: json({
       defaultValue: {},
       ui: { views: './lists/views/graph-config' },
