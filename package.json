@@ -1,6 +1,7 @@
 {
   "name": "@data-reporter/graphics-monorepo",
   "private": true,
-  "dependencies": {},
-  "devDependencies": {}
+  "devDependencies": {
+    "lerna": "^10.0.0"
+  }
 }
