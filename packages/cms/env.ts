@@ -6,4 +6,10 @@ const envSchema = z.object({
   SESSION_SECRET: z.string(), // Must by 32 characters long, run `openssl rand -hex 16` to create one.
 })
 
-export const env = envSchema.parse(process.env)
+type Env = z.infer<typeof envSchema>
+
+export const env = (
+  process.env.SKIP_ENV_VALIDATION === '1'
+    ? process.env
+    : envSchema.parse(process.env)
+) as Env
