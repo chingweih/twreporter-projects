@@ -2,4 +2,4 @@
 
 ## packages
 
-- `packages/cms`: Keystone 6 CMS
+- [`packages/cms`](packages/cms): Keystone 6 CMS
