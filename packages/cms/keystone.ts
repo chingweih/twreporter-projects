@@ -11,7 +11,7 @@ import { config } from '@keystone-6/core'
 // authentication is configured separately here too, but you might move this elsewhere
 // when you write your list-level access control functions, as they typically rely on session data
 import { session, withAuth } from './auth.ts'
-
+import { env } from './env.ts'
 // to keep this file tidy, we define our schema in a different file
 import { lists } from './schema.ts'
 
@@ -20,12 +20,12 @@ export default withAuth(
     db: {
       provider: 'postgresql',
       prismaClientOptions: () => ({
-        adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+        adapter: new PrismaPg({ connectionString: env.DATABASE_URL }),
       }),
       onConnect: async (context) => {
         // this creates an initial user if none exist so you can log in for development
         // WARNING: do not use this in production
-        if (process.env.NODE_ENV === 'production') return
+        if (env.NODE_ENV === 'production') return
 
         const sudoContext = context.sudo()
         if ((await sudoContext.db.User.count()) !== 0) return
