@@ -5,8 +5,8 @@
     "dev": "lerna run dev --parallel",
     "build": "lerna run build",
     "check-types": "lerna run check-types",
-    "format": "biome format --write .",
-    "format:check": "biome format .",
+    "format": "biome check --write .",
+    "format:check": "biome check .",
     "lint": "biome lint ."
   },
   "devDependencies": {

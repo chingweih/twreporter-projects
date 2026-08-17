@@ -8,19 +8,19 @@ import { PrismaPg } from '@prisma/adapter-pg'
 
 import { config } from '@keystone-6/core'
 
-// to keep this file tidy, we define our schema in a different file
-import { lists } from './schema.ts'
-
 // authentication is configured separately here too, but you might move this elsewhere
 // when you write your list-level access control functions, as they typically rely on session data
-import { withAuth, session } from './auth.ts'
+import { session, withAuth } from './auth.ts'
+
+// to keep this file tidy, we define our schema in a different file
+import { lists } from './schema.ts'
 
 export default withAuth(
   config({
     db: {
       provider: 'postgresql',
       prismaClientOptions: () => ({
-        adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }),
+        adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
       }),
       onConnect: async (context) => {
         // this creates an initial user if none exist so you can log in for development

@@ -1,7 +1,7 @@
 import { list } from '@keystone-6/core'
 import { allowAll } from '@keystone-6/core/access'
 import { json, relationship, text, timestamp } from '@keystone-6/core/fields'
-import { Lists } from '../generated/keystone/types'
+import type { Lists } from '../generated/keystone/types'
 
 export const Graph: Lists.Graph = list({
   access: allowAll,

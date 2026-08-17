@@ -107,83 +107,81 @@ function SourceEditor({
   const removeColumn = (column: number) =>
     setMatrix(matrix.map((row) => row.filter((_, index) => index !== column)))
   const columns = columnHelper.columns([
-        ...headers.map((header, column) =>
-          columnHelper.display({
-            id: String(column),
-            header: () => (
-              <HStack alignItems="center" gap="small">
-                <input
-                  className={css({
-                    background: 'transparent',
-                    border: 0,
-                    color: 'inherit',
-                    font: 'inherit',
-                    fontWeight: 'inherit',
-                    minWidth: 120,
-                    outline: 0,
-                    padding: tokenSchema.size.space.small,
-                  })}
-                  disabled={!onChange}
-                  value={header}
-                  placeholder={`Column ${column + 1}`}
-                  onChange={(event) => setCell(0, column, event.target.value)}
-                  onPaste={(event) => paste(event, 0, column)}
-                />
-                {onChange && headers.length > 1 && (
-                  <ActionButton
-                    aria-label={`Remove column ${column + 1}`}
-                    prominence="low"
-                    onPress={() => removeColumn(column)}
-                  >
-                    <Icon src={xIcon} />
-                  </ActionButton>
-                )}
-              </HStack>
-            ),
-            cell: ({ row }) => (
-              <input
-                className={css({
-                  background: 'transparent',
-                  border: 0,
-                  boxSizing: 'border-box',
-                  color: 'inherit',
-                  font: 'inherit',
-                  minWidth: 160,
-                  outline: 0,
-                  padding: tokenSchema.size.space.regular,
-                  width: '100%',
-                  '&:focus': {
-                    boxShadow: `inset 0 0 0 2px ${tokenSchema.color.alias.focusRing}`,
-                  },
-                })}
-                disabled={!onChange}
-                value={row.original[column]}
-                onChange={(event) =>
-                  setCell(row.index + 1, column, event.target.value)
-                }
-                onPaste={(event) => paste(event, row.index + 1, column)}
-              />
-            ),
-          }),
-        ),
-        columnHelper.display({
-          id: 'remove-row',
-          cell: ({ row }) =>
-            onChange && (
+    ...headers.map((header, column) =>
+      columnHelper.display({
+        id: String(column),
+        header: () => (
+          <HStack alignItems="center" gap="small">
+            <input
+              className={css({
+                background: 'transparent',
+                border: 0,
+                color: 'inherit',
+                font: 'inherit',
+                fontWeight: 'inherit',
+                minWidth: 120,
+                outline: 0,
+                padding: tokenSchema.size.space.small,
+              })}
+              disabled={!onChange}
+              value={header}
+              placeholder={`Column ${column + 1}`}
+              onChange={(event) => setCell(0, column, event.target.value)}
+              onPaste={(event) => paste(event, 0, column)}
+            />
+            {onChange && headers.length > 1 && (
               <ActionButton
-                aria-label={`Remove row ${row.index + 1}`}
+                aria-label={`Remove column ${column + 1}`}
                 prominence="low"
-                onPress={() =>
-                  setMatrix(
-                    matrix.filter((_, index) => index !== row.index + 1),
-                  )
-                }
+                onPress={() => removeColumn(column)}
               >
                 <Icon src={xIcon} />
               </ActionButton>
-            ),
-        }),
-      ])
+            )}
+          </HStack>
+        ),
+        cell: ({ row }) => (
+          <input
+            className={css({
+              background: 'transparent',
+              border: 0,
+              boxSizing: 'border-box',
+              color: 'inherit',
+              font: 'inherit',
+              minWidth: 160,
+              outline: 0,
+              padding: tokenSchema.size.space.regular,
+              width: '100%',
+              '&:focus': {
+                boxShadow: `inset 0 0 0 2px ${tokenSchema.color.alias.focusRing}`,
+              },
+            })}
+            disabled={!onChange}
+            value={row.original[column]}
+            onChange={(event) =>
+              setCell(row.index + 1, column, event.target.value)
+            }
+            onPaste={(event) => paste(event, row.index + 1, column)}
+          />
+        ),
+      }),
+    ),
+    columnHelper.display({
+      id: 'remove-row',
+      cell: ({ row }) =>
+        onChange && (
+          <ActionButton
+            aria-label={`Remove row ${row.index + 1}`}
+            prominence="low"
+            onPress={() =>
+              setMatrix(matrix.filter((_, index) => index !== row.index + 1))
+            }
+          >
+            <Icon src={xIcon} />
+          </ActionButton>
+        ),
+    }),
+  ])
 
   const table = useTable({ features, columns, data: rows })
 

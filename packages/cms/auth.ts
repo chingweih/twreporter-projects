@@ -43,4 +43,4 @@ const session = statelessSessions({
   secret: process.env.SESSION_SECRET,
 })
 
-export { withAuth, session }
+export { session, withAuth }
