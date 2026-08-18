@@ -25,7 +25,8 @@ export default withAuth(
       onConnect: async (context) => {
         // this creates an initial user if none exist so you can log in for development
         // WARNING: do not use this in production
-        if (env.NODE_ENV === 'production') return
+        // TODO: Implement proper solution to add initial user in production.
+        // if (env.NODE_ENV === 'production') return
 
         const sudoContext = context.sudo()
         if ((await sudoContext.db.User.count()) !== 0) return
