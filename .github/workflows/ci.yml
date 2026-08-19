@@ -26,6 +26,8 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+        env:
+          SKIP_BUILD_DEPS: ${{ matrix.command == 'lint' && '1' || '0' }}
       - run: pnpm ${{ matrix.command }}
 
   docker-build:
