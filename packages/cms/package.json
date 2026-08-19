@@ -3,9 +3,11 @@
   "version": "1.0.3",
   "private": true,
   "scripts": {
+    "postinstall": "if [ \"$SKIP_BUILD_DEPS\" != \"1\" ]; then SKIP_ENV_VALIDATION=1 keystone postinstall --fix; fi",
     "dev": "keystone dev",
     "start": "keystone start",
     "build": "keystone build",
+    "docker:build": "docker build --file Dockerfile ../..",
     "check-types": "tsc --noEmit",
     "keystone:generate": "keystone build --no-ui",
     "db:generate": "prisma migrate dev --create-only",
