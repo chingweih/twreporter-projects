@@ -16,31 +16,14 @@ import {
 } from '@tanstack/react-table'
 import Papa from 'papaparse'
 import type React from 'react'
-import type { Lists } from '../../generated/keystone/types'
+import type { GraphSources } from '../../lib/contracts/graph'
 import { parse } from '../../lib/parser'
 
 const features = tableFeatures({})
 const columnHelper = createColumnHelper<typeof features, string[]>()
 
-const parseSources = (value: string) => {
-  const sources: Lists.Graph.Item['sources'] = parse(value, JSON.parse, [])
-  if (!Array.isArray(sources)) return []
-  return sources.flatMap((source) => {
-    if (
-      !source ||
-      typeof source !== 'object' ||
-      Array.isArray(source) ||
-      typeof source.data !== 'string'
-    )
-      return []
-    return [
-      {
-        id: typeof source.id === 'string' ? source.id : undefined,
-        data: source.data,
-      },
-    ]
-  })
-}
+const parseSources = (value: string): GraphSources =>
+  parse(value, JSON.parse, [])
 
 const parseCsv = (csv: string) => {
   if (!csv) return [['']]
@@ -56,8 +39,8 @@ function SourceEditor({
   onChange,
   onRemove,
 }: {
-  source: ReturnType<typeof parseSources>[number]
-  onChange?: (source: ReturnType<typeof parseSources>[number]) => void
+  source: GraphSources[number]
+  onChange?: (source: GraphSources[number]) => void
   onRemove?: () => void
 }) {
   const matrix = parseCsv(source.data)
@@ -195,13 +178,12 @@ function SourceEditor({
       <VStack gap="large" minWidth={0}>
         <HStack alignItems="end" justifyContent="space-between">
           <TextField
-            description="Optional"
+            description="Use lowercase words separated by single hyphens."
+            isRequired
             isReadOnly={!onChange}
             label="Source ID"
-            value={source.id ?? ''}
-            onChange={(value) =>
-              onChange?.({ ...source, id: value || undefined })
-            }
+            value={source.id}
+            onChange={(value) => onChange?.({ ...source, id: value })}
           />
           {onRemove && (
             <Button prominence="low" tone="critical" onPress={onRemove}>
@@ -295,7 +277,7 @@ export function Field({
   value,
 }: FieldProps<typeof controller>) {
   const sources = parseSources(value)
-  const setSources = (next: ReturnType<typeof parseSources>) =>
+  const setSources = (next: GraphSources) =>
     onChange?.(JSON.stringify(next))
 
   return (
@@ -328,7 +310,10 @@ export function Field({
           <ActionButton
             alignSelf="start"
             onPress={() =>
-              setSources([...sources, { id: undefined, data: '' }])
+              setSources([
+                ...sources,
+                { id: crypto.randomUUID(), data: '' },
+              ])
             }
           >
             <Icon src={plusIcon} />
