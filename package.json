@@ -2,6 +2,7 @@
   "name": "@data-reporter/graphics-monorepo",
   "private": true,
   "scripts": {
+    "prepare": "husky",
     "dev": "lerna run dev --parallel",
     "build": "lerna run build",
     "docker:build": "lerna run docker:build",
@@ -12,6 +13,9 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.6",
+    "@commitlint/cli": "^21.2.2",
+    "@commitlint/config-conventional": "^21.2.2",
+    "husky": "^9.1.7",
     "lerna": "^10.0.0"
   },
   "packageManager": "pnpm@10.33.0"
