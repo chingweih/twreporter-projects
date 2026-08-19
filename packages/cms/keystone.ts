@@ -7,6 +7,7 @@ import { PrismaPg } from '@prisma/adapter-pg'
 //   you can find out more at https://keystonejs.com/docs/apis/config
 
 import { config } from '@keystone-6/core'
+import express from 'express'
 
 // authentication is configured separately here too, but you might move this elsewhere
 // when you write your list-level access control functions, as they typically rely on session data
@@ -46,6 +47,18 @@ export default withAuth(
       playground: true,
     },
     lists,
+    server: {
+      extendExpressApp: (app) => {
+        app.use(
+          '/storage',
+          express.static(env.STORAGE_PATH, {
+            index: false,
+            redirect: false,
+            lastModified: false,
+          }),
+        )
+      },
+    },
     session,
   }),
 )

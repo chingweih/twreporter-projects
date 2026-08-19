@@ -4,6 +4,8 @@ const envSchema = z.object({
   NODE_ENV: z.literal(['development', 'production']).default('development'),
   DATABASE_URL: z.url(),
   SESSION_SECRET: z.string(), // Must by 32 characters long, run `openssl rand -hex 16` to create one.
+  STORAGE_PATH: z.string().min(1).default('./storage'),
+  STORAGE_BASE_URL: z.url().default('http://localhost:3000/storage'),
 })
 
 type Env = z.infer<typeof envSchema>

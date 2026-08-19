@@ -28,15 +28,17 @@ model Story {
 }
 
 model Graph {
-  id        String    @id @default(cuid())
-  name      String    @default("")
-  story     Story?    @relation("Graph_story", fields: [storyId], references: [id])
-  storyId   String?   @map("story")
-  schema    Json?     @default("{\"type\":\"object\",\"properties\":{}}")
-  config    Json?     @default("{}")
-  sources   Json?     @default("[]")
-  createdAt DateTime? @default(now())
-  updatedAt DateTime? @updatedAt
+  id            String    @id @default(cuid())
+  name          String    @default("")
+  story         Story?    @relation("Graph_story", fields: [storyId], references: [id])
+  storyId       String?   @map("story")
+  schema        Json?     @default("{\"type\":\"object\",\"properties\":{}}")
+  config        Json?     @default("{}")
+  sources       Json?     @default("[]")
+  publishedHash String    @default("")
+  publishedAt   DateTime?
+  createdAt     DateTime? @default(now())
+  updatedAt     DateTime? @updatedAt
 
   @@index([storyId])
 }
