@@ -6,29 +6,21 @@
 // - https://keystonejs.com/docs/config/lists
 
 import { list } from '@keystone-6/core'
-import { allowAll } from '@keystone-6/core/access'
 
 // see https://keystonejs.com/docs/fields/overview for the full list of fields
 //   this is a few common fields for an example
 import { password, text, timestamp } from '@keystone-6/core/fields'
 
-// the document field is a more complicated field, so it has it's own package
-// if you want to make your own fields, see https://keystonejs.com/docs/guides/custom-fields
-
+import { authenticatedAccess } from './access'
 // when using Typescript, you can refine your types to a stricter subset by importing
 // the generated types from './generated/keystone/types'
 import type { Lists } from './generated/keystone/types'
-
 import { Graph } from './lists/graph'
 import { Story } from './lists/story'
 
 export const lists = {
   User: list({
-    // WARNING
-    //   for this starter project, anyone can create, query, update and delete anything
-    //   if you want to prevent random people on the internet from accessing your data,
-    //   you can find out more at https://keystonejs.com/docs/guides/auth-and-access-control
-    access: allowAll,
+    access: authenticatedAccess,
 
     // this is the fields for our User list
     fields: {
