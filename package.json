@@ -2,7 +2,7 @@
   "name": "@data-reporter/graphics-monorepo",
   "private": true,
   "scripts": {
-    "prepare": "husky",
+    "prepare": "husky || true",
     "dev": "lerna run dev --parallel",
     "build": "lerna run build",
     "docker:build": "lerna run docker:build",
