@@ -1,2 +1,1 @@
 - Do not create named function/types/etc... if you can do it inline.
-- In Keystone CMS, always use `context.sudo().db.` to make queries whenever possible to get properly-typed result.
