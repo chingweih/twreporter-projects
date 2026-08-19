@@ -16,7 +16,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        command: [check-types, lint]
+        include:
+          - command: check-types
+            skip_build_deps: '0'
+          - command: lint
+            skip_build_deps: '1'
 
     steps:
       - uses: actions/checkout@v4
@@ -27,7 +31,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
         env:
-          SKIP_BUILD_DEPS: ${{ matrix.command == 'lint' && '1' || '0' }}
+          SKIP_BUILD_DEPS: ${{ matrix.skip_build_deps }}
       - run: pnpm ${{ matrix.command }}
 
   docker-build:
