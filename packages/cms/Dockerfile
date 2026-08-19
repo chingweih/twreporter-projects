@@ -4,6 +4,7 @@ FROM node:22.23.1-slim AS base
 
 ENV PNPM_HOME=/pnpm
 ENV PATH=$PNPM_HOME:$PATH
+ENV SKIP_BUILD_DEPS=1
 
 WORKDIR /app
 

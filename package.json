@@ -4,6 +4,7 @@
   "scripts": {
     "dev": "lerna run dev --parallel",
     "build": "lerna run build",
+    "docker:build": "lerna run docker:build",
     "check-types": "lerna run check-types",
     "format": "biome check --write .",
     "format:check": "biome check .",
