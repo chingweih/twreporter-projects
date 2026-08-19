@@ -39,6 +39,9 @@ export default withAuth(
       },
     },
 
+    graphql: {
+      playground: true,
+    },
     lists,
     session,
   }),
