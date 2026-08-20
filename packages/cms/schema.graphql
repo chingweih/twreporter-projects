@@ -199,6 +199,9 @@ type Graph {
   schema: JSON
   config: JSON
   sources: JSON
+  publishedFiles: JSON
+  publishedHash: String
+  publishedAt: DateTime
   createdAt: DateTime
   updatedAt: DateTime
 }
@@ -214,6 +217,8 @@ input GraphWhereInput {
   id: IDFilter
   name: StringFilter
   story: StoryWhereInput
+  publishedHash: StringFilter
+  publishedAt: DateTimeNullableFilter
   createdAt: DateTimeNullableFilter
   updatedAt: DateTimeNullableFilter
 }
@@ -221,6 +226,8 @@ input GraphWhereInput {
 input GraphOrderByInput {
   id: OrderDirection
   name: OrderDirection
+  publishedHash: OrderDirection
+  publishedAt: OrderDirection
   createdAt: OrderDirection
   updatedAt: OrderDirection
 }
@@ -231,6 +238,8 @@ input GraphUpdateInput {
   schema: JSON
   config: JSON
   sources: JSON
+  publishedHash: String
+  publishedAt: DateTime
   createdAt: DateTime
   updatedAt: DateTime
 }
@@ -252,6 +261,8 @@ input GraphCreateInput {
   schema: JSON
   config: JSON
   sources: JSON
+  publishedHash: String
+  publishedAt: DateTime
   createdAt: DateTime
   updatedAt: DateTime
 }
@@ -285,6 +296,8 @@ type Mutation {
   updateGraphs(data: [GraphUpdateArgs!]!): [Graph]
   deleteGraph(where: GraphWhereUniqueInput!): Graph
   deleteGraphs(where: [GraphWhereUniqueInput!]!): [Graph]
+  publishGraph(where: GraphWhereUniqueInput!): Graph
+  publishGraphs(data: [PublishGraphArgs!]!): [Graph]
   endSession: Boolean!
   authenticateUserWithPassword(email: String!, password: String!): UserAuthenticationWithPasswordResult
 }
@@ -298,6 +311,10 @@ type UserAuthenticationWithPasswordSuccess {
 
 type UserAuthenticationWithPasswordFailure {
   message: String!
+}
+
+input PublishGraphArgs {
+  where: GraphWhereUniqueInput!
 }
 
 type Query {

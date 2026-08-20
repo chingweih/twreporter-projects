@@ -17,7 +17,7 @@ docker compose up
 # Install dependencies
 pnpm i
 
-# Migrate your
+# Migrate your local database
 pnpm db:migrate
 
 # Create `.env` file locally, reference env.ts for lateset definition.
@@ -25,3 +25,13 @@ pnpm db:migrate
 # Start development server
 pnpm dev
 ```
+
+## Deployment
+
+### Storage
+
+When a graph is published, static artifacts are written in `$STORAGE_PATH/stories/{story-slug}/graphs/{graph-id}`.
+
+`STORAGE_PATH` defaults to `./storage`. Keystone serves that directory from `/storage/`, and `STORAGE_BASE_URL` defaults to `http://localhost:3000/storage`.
+
+In production, mount the bucket at `STORAGE_PATH` and set `STORAGE_BASE_URL` to its public URL. The base URL may contain a path prefix.

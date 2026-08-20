@@ -1,13 +1,23 @@
 import { list } from '@keystone-6/core'
-import { allowAll } from '@keystone-6/core/access'
 import { relationship, text, timestamp } from '@keystone-6/core/fields'
+import { authenticatedAccess } from '../access'
 import type { Lists } from '../generated/keystone/types'
+import { pathSegmentPattern } from '../lib/contracts/graph'
 
 export const Story: Lists.Story = list({
-  access: allowAll,
+  access: authenticatedAccess,
   fields: {
     name: text({ validation: { isRequired: true } }),
-    slug: text({ validation: { isRequired: true }, isIndexed: 'unique' }),
+    slug: text({
+      validation: {
+        isRequired: true,
+        match: {
+          regex: pathSegmentPattern,
+          explanation: 'Use lowercase words separated by single hyphens',
+        },
+      },
+      isIndexed: 'unique',
+    }),
     graphs: relationship({ ref: 'Graph.story', many: true }),
     createdAt: timestamp({ defaultValue: { kind: 'now' } }),
     updatedAt: timestamp({ db: { updatedAt: true } }),

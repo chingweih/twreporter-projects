@@ -1,1 +1,3 @@
 - When creating components/functions for keystone lists, always use keystone-generated types in `/generated/keystone/types` instead of creating your own types.
+- Prefer `@keystar/ui` library for creating custom views
+- Always use `context.sudo().db.` to make queries whenever possible to get properly-typed result.

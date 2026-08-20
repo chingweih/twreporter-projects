@@ -10,9 +10,9 @@ import { css, tokenSchema } from '@keystar/ui/style'
 import type { controller } from '@keystone-6/core/fields/types/json/views'
 import type { FieldProps } from '@keystone-6/core/types'
 import Form from '@rjsf/core'
-import type { IconButtonProps, RJSFSchema } from '@rjsf/utils'
+import type { IconButtonProps } from '@rjsf/utils'
 import validator from '@rjsf/validator-ajv8'
-import { parse } from '../../lib/parser'
+import { decodeJson, jsonObjectSchema } from '../../lib/json'
 
 const iconButton = (src: typeof plusIcon) =>
   function FormIconButton({
@@ -137,8 +137,12 @@ export function Field({
   onChange,
   value,
 }: FieldProps<typeof controller>) {
-  const schema = parse(itemValue.schema, JSON.parse, {}) as RJSFSchema
-  const formData = parse(value, JSON.parse, {})
+  const schema = decodeJson(
+    String(itemValue.schema ?? ''),
+    jsonObjectSchema,
+    {},
+  )
+  const formData = decodeJson(value, jsonObjectSchema, {})
 
   return (
     <FieldPrimitive
@@ -160,6 +164,7 @@ export function Field({
             MoveUpButton: iconButton(chevronUpIcon),
             RemoveButton: iconButton(trash2Icon),
             ClearButton: iconButton(eraserIcon),
+            SubmitButton: () => <></>
           },
         }}
         validator={validator}
