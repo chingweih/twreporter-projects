@@ -164,6 +164,7 @@ export function Field({
             MoveUpButton: iconButton(chevronUpIcon),
             RemoveButton: iconButton(trash2Icon),
             ClearButton: iconButton(eraserIcon),
+            SubmitButton: () => <></>
           },
         }}
         validator={validator}
