@@ -16,18 +16,18 @@ import {
 } from '@tanstack/react-table'
 import Papa from 'papaparse'
 import type React from 'react'
-import type { GraphSources } from '../../lib/contracts/graph'
-import { parse } from '../../lib/parser'
+import {
+  type GraphSources,
+  graphSourcesValueSchema,
+} from '../../lib/contracts/graph'
+import { decodeJson } from '../../lib/json'
 
 const features = tableFeatures({})
 const columnHelper = createColumnHelper<typeof features, string[]>()
 
-const parseSources = (value: string): GraphSources =>
-  parse(value, JSON.parse, [])
-
 const parseCsv = (csv: string) => {
   if (!csv) return [['']]
-  const rows = parse(csv, (value) => Papa.parse<string[]>(value).data, [['']])
+  const rows = Papa.parse<string[]>(csv).data
   const width = Math.max(...rows.map((row) => row.length))
   return rows.map((row) =>
     Array.from({ length: width }, (_, index) => row[index] ?? ''),
@@ -276,7 +276,7 @@ export function Field({
   onChange,
   value,
 }: FieldProps<typeof controller>) {
-  const sources = parseSources(value)
+  const sources = decodeJson(value, graphSourcesValueSchema, [])
   const setSources = (next: GraphSources) =>
     onChange?.(JSON.stringify(next))
 

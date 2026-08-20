@@ -7,7 +7,7 @@ const graphSourceSchema = z.object({
   data: z.string(),
 })
 
-const graphSourcesValueSchema = z.array(graphSourceSchema)
+export const graphSourcesValueSchema = z.array(graphSourceSchema)
 
 export const graphPublishedFilesSchema = z.object({
   config: z.url(),
@@ -29,4 +29,4 @@ export const graphSourcesSchema = graphSourcesValueSchema
     'Source IDs must be unique within a graph',
   )
 
-export type GraphSources = z.infer<typeof graphSourcesSchema>
+export type GraphSources = z.infer<typeof graphSourcesValueSchema>
