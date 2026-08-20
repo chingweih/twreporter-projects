@@ -1,6 +1,12 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { action, gWithContext, list } from '@keystone-6/core'
-import { json, relationship, text, timestamp, virtual } from '@keystone-6/core/fields'
+import {
+  json,
+  relationship,
+  text,
+  timestamp,
+  virtual,
+} from '@keystone-6/core/fields'
 import { authenticatedAccess, isAuthenticated } from '../access'
 import type { Context, Lists } from '../generated/keystone/types'
 import { graphSourcesSchema } from '../lib/contracts/graph'
@@ -44,7 +50,7 @@ export const Graph: Lists.Graph = list({
           where,
           data: {
             publishedHash: publication.hash,
-            publishedAt: new Date().toISOString(),
+            publishedAt: new Date(),
           },
         })
       },
