@@ -4,11 +4,9 @@ import { Icon } from '@keystar/ui/icon'
 import { copyIcon } from '@keystar/ui/icon/icons/copyIcon'
 import { VStack } from '@keystar/ui/layout'
 import { TextField } from '@keystar/ui/text-field'
-import { controller } from '@keystone-6/core/fields/types/virtual/views'
+import type { controller } from '@keystone-6/core/fields/types/virtual/views'
 import type { FieldProps } from '@keystone-6/core/types'
 import { graphPublishedFilesSchema } from '../../lib/contracts/graph'
-
-export { controller }
 
 export function Field({ field, value }: FieldProps<typeof controller>) {
   const result = graphPublishedFilesSchema.safeParse(value)
