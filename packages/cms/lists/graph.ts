@@ -55,6 +55,7 @@ export const Graph: Lists.Graph = list({
         })
       },
       ui: {
+        icon: 'uploadCloudIcon',
         label: 'Publish',
         messages: {
           promptTitle: 'Publish graph',
@@ -74,7 +75,6 @@ export const Graph: Lists.Graph = list({
           },
           navigation: 'refetch',
         },
-        listView: { actionMode: 'hidden' },
       },
     }),
   },
@@ -127,7 +127,19 @@ export const Graph: Lists.Graph = list({
         itemView: { fieldMode: 'read' },
       },
     }),
-    createdAt: timestamp({ defaultValue: { kind: 'now' } }),
-    updatedAt: timestamp({ db: { updatedAt: true } }),
+    createdAt: timestamp({
+      defaultValue: { kind: 'now' },
+      ui: {
+        createView: { fieldMode: 'hidden' },
+        itemView: { fieldMode: 'read' },
+      },
+    }),
+    updatedAt: timestamp({
+      db: { updatedAt: true },
+      ui: {
+        createView: { fieldMode: 'hidden' },
+        itemView: { fieldMode: 'read' },
+      },
+    }),
   },
 })
