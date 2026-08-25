@@ -25,6 +25,7 @@
     "@rjsf/validator-ajv8": "^6.7.1",
     "@tanstack/react-table": "^9.0.0",
     "express": "^5.2.1",
+    "jotai": "^2.20.3",
     "next": "^16.2.10",
     "papaparse": "^5.5.4",
     "pg": "^8.22.0",

@@ -12,7 +12,11 @@ import type { FieldProps } from '@keystone-6/core/types'
 import Form from '@rjsf/core'
 import type { IconButtonProps } from '@rjsf/utils'
 import validator from '@rjsf/validator-ajv8'
+import { useSetAtom } from 'jotai'
+import { useEffect } from 'react'
+import { z } from 'zod'
 import { decodeJson, jsonObjectSchema } from '../../lib/json'
+import { configWriterAtom } from './graph-preview-bridge'
 
 const iconButton = (src: typeof plusIcon) =>
   function FormIconButton({
@@ -137,12 +141,22 @@ export function Field({
   onChange,
   value,
 }: FieldProps<typeof controller>) {
+  const setConfigWriter = useSetAtom(configWriterAtom)
+  const graphId = z.string().catch('').parse(itemValue.id)
   const schema = decodeJson(
     String(itemValue.schema ?? ''),
     jsonObjectSchema,
     {},
   )
   const formData = decodeJson(value, jsonObjectSchema, {})
+
+  useEffect(() => {
+    if (!graphId || !onChange) return
+    const writer = { graphId, onChange }
+    setConfigWriter(writer)
+    return () =>
+      setConfigWriter((current) => (current === writer ? null : current))
+  }, [graphId, onChange, setConfigWriter])
 
   return (
     <FieldPrimitive

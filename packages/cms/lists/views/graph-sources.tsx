@@ -15,12 +15,16 @@ import {
   useTable,
 } from '@tanstack/react-table'
 import Papa from 'papaparse'
+import { useSetAtom } from 'jotai'
 import type React from 'react'
+import { useEffect } from 'react'
+import { z } from 'zod'
 import {
   type GraphSources,
   graphSourcesValueSchema,
 } from '../../lib/contracts/graph'
 import { decodeJson } from '../../lib/json'
+import { sourcesWriterAtom } from './graph-preview-bridge'
 
 const features = tableFeatures({})
 const columnHelper = createColumnHelper<typeof features, string[]>()
@@ -273,12 +277,23 @@ function SourceEditor({
 
 export function Field({
   field,
+  itemValue,
   onChange,
   value,
 }: FieldProps<typeof controller>) {
+  const setSourcesWriter = useSetAtom(sourcesWriterAtom)
+  const graphId = z.string().catch('').parse(itemValue.id)
   const sources = decodeJson(value, graphSourcesValueSchema, [])
   const setSources = (next: GraphSources) =>
     onChange?.(JSON.stringify(next))
+
+  useEffect(() => {
+    if (!graphId || !onChange) return
+    const writer = { graphId, onChange }
+    setSourcesWriter(writer)
+    return () =>
+      setSourcesWriter((current) => (current === writer ? null : current))
+  }, [graphId, onChange, setSourcesWriter])
 
   return (
     <FieldPrimitive
