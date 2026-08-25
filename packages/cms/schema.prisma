@@ -32,6 +32,7 @@ model Graph {
   name          String    @default("")
   story         Story?    @relation("Graph_story", fields: [storyId], references: [id])
   storyId       String?   @map("story")
+  previewUrl    String    @default("")
   schema        Json?     @default("{\"type\":\"object\",\"properties\":{}}")
   config        Json?     @default("{}")
   sources       Json?     @default("[]")

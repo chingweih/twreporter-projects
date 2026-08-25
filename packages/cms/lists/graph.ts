@@ -83,6 +83,7 @@ export const Graph: Lists.Graph = list({
     story: relationship({
       ref: 'Story.graphs',
     }),
+    previewUrl: text({ defaultValue: '' }),
     schema: json({
       defaultValue: { type: 'object', properties: {} },
       ui: { views: './lists/views/graph-schema' },
