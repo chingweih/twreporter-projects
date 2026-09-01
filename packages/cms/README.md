@@ -6,6 +6,7 @@
 
 - Node 22 (see [nvmrc](../../.nvmrc), run `nvm use` to setup)
 - PNPM 10 (see [packageManager](../../package.json), run `corepack enable` to setup)
+- Create `.env` file locally, see [env.ts](./env.ts) for latest definition.
 - Database: PostgreSQL 18
 
 ### Setup
@@ -19,8 +20,6 @@ pnpm i
 
 # Migrate your local database
 pnpm db:migrate
-
-# Create `.env` file locally, reference env.ts for lateset definition.
 
 # Start development server
 pnpm dev
