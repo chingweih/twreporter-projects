@@ -14,7 +14,7 @@ import { graphSourcesValueSchema } from '../../lib/contracts/graph'
 import { decodeJson, jsonObjectSchema } from '../../lib/json'
 import { configWriterAtom, sourcesWriterAtom } from './graph-preview-bridge'
 
-const messageSchema = z.discriminatedUnion('type', [
+const messageSchema = z.union([
   z.object({ type: z.literal('graphic:ready') }),
   z.object({
     type: z.literal('graphic:update'),
