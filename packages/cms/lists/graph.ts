@@ -78,25 +78,62 @@ export const Graph: Lists.Graph = list({
       },
     }),
   },
+  fieldDefaults: {
+    ui: {
+      itemView: {
+        fieldMode: 'hidden',
+      },
+    },
+  },
   fields: {
-    name: text({ validation: { isRequired: true } }),
+    name: text({
+      validation: { isRequired: true },
+      ui: {
+        itemView: {
+          fieldMode: 'edit',
+        },
+      },
+    }),
     story: relationship({
       ref: 'Story.graphs',
+      ui: {
+        itemView: {
+          fieldMode: 'edit',
+        },
+      },
     }),
     previewUrl: text({
       defaultValue: '',
       ui: {
         createView: { fieldMode: 'hidden' },
+        itemView: { fieldMode: 'edit' },
         views: './lists/views/graph-preview',
       },
     }),
     schema: json({
       defaultValue: { type: 'object', properties: {} },
-      ui: { views: './lists/views/graph-schema' },
+      ui: {
+        views: './lists/views/graph-schema',
+        itemView: { fieldMode: 'edit' },
+      },
+    }),
+    publishedFiles: virtual({
+      field: g.field({
+        type: g.JSON,
+        resolve: async (item, _args, context) =>
+          (await getGraphPublication(context, item.id))?.urls ?? null,
+      }),
+      ui: {
+        views: './lists/views/graph-published-files',
+        itemView: { fieldMode: 'read', fieldPosition: 'sidebar' },
+      },
     }),
     config: json({
       defaultValue: {},
-      ui: { views: './lists/views/graph-config' },
+      ui: {
+        views: './lists/views/graph-config',
+        itemView: { fieldMode: 'edit', fieldPosition: 'sidebar' },
+      },
     }),
     sources: json({
       defaultValue: [],
@@ -109,16 +146,12 @@ export const Graph: Lists.Graph = list({
                 data: normalizeCsv(source.data),
               })),
       },
-      ui: { views: './lists/views/graph-sources' },
+      ui: {
+        views: './lists/views/graph-sources',
+        itemView: { fieldMode: 'edit' },
+      },
     }),
-    publishedFiles: virtual({
-      field: g.field({
-        type: g.JSON,
-        resolve: async (item, _args, context) =>
-          (await getGraphPublication(context, item.id))?.urls ?? null,
-      }),
-      ui: { views: './lists/views/graph-published-files' },
-    }),
+
     publishedHash: text({
       access: { create: () => false, update: () => false },
       ui: {

@@ -198,9 +198,9 @@ type Graph {
   story: Story
   previewUrl: String
   schema: JSON
+  publishedFiles: JSON
   config: JSON
   sources: JSON
-  publishedFiles: JSON
   publishedHash: String
   publishedAt: DateTime
   createdAt: DateTime
