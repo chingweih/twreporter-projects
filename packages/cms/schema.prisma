@@ -34,8 +34,8 @@ model Graph {
   storyId       String?   @map("story")
   previewUrl    String    @default("")
   schema        Json?     @default("{\"type\":\"object\",\"properties\":{}}")
-  config        Json?     @default("{}")
   sources       Json?     @default("[]")
+  config        Json?     @default("{}")
   publishedHash String    @default("")
   publishedAt   DateTime?
   createdAt     DateTime? @default(now())

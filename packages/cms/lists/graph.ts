@@ -128,13 +128,6 @@ export const Graph: Lists.Graph = list({
         itemView: { fieldMode: 'read', fieldPosition: 'sidebar' },
       },
     }),
-    config: json({
-      defaultValue: {},
-      ui: {
-        views: './lists/views/graph-config',
-        itemView: { fieldMode: 'edit', fieldPosition: 'sidebar' },
-      },
-    }),
     sources: json({
       defaultValue: [],
       hooks: {
@@ -148,10 +141,16 @@ export const Graph: Lists.Graph = list({
       },
       ui: {
         views: './lists/views/graph-sources',
-        itemView: { fieldMode: 'edit' },
+        itemView: { fieldMode: 'edit', fieldPosition: 'sidebar' },
       },
     }),
-
+    config: json({
+      defaultValue: {},
+      ui: {
+        views: './lists/views/graph-config',
+        itemView: { fieldMode: 'edit', fieldPosition: 'sidebar' },
+      },
+    }),
     publishedHash: text({
       access: { create: () => false, update: () => false },
       ui: {

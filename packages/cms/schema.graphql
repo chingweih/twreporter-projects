@@ -199,8 +199,8 @@ type Graph {
   previewUrl: String
   schema: JSON
   publishedFiles: JSON
-  config: JSON
   sources: JSON
+  config: JSON
   publishedHash: String
   publishedAt: DateTime
   createdAt: DateTime
@@ -240,8 +240,8 @@ input GraphUpdateInput {
   story: StoryRelateToOneForUpdateInput
   previewUrl: String
   schema: JSON
-  config: JSON
   sources: JSON
+  config: JSON
   publishedHash: String
   publishedAt: DateTime
   createdAt: DateTime
@@ -264,8 +264,8 @@ input GraphCreateInput {
   story: StoryRelateToOneForCreateInput
   previewUrl: String
   schema: JSON
-  config: JSON
   sources: JSON
+  config: JSON
   publishedHash: String
   publishedAt: DateTime
   createdAt: DateTime
