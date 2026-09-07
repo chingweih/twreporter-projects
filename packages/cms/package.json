@@ -39,6 +39,7 @@
     "@types/express": "^4.17.25",
     "@types/papaparse": "^5.5.2",
     "@types/react": "^19.2.18",
+    "babel-plugin-react-compiler": "^1.0.0",
     "dotenv": "^17.4.2"
   }
 }

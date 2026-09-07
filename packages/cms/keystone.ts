@@ -8,16 +8,32 @@ import { PrismaPg } from '@prisma/adapter-pg'
 
 import { config } from '@keystone-6/core'
 import express from 'express'
+import type { NextConfig } from 'next'
 
 // authentication is configured separately here too, but you might move this elsewhere
 // when you write your list-level access control functions, as they typically rely on session data
 import { session, withAuth } from './auth.ts'
 import { env } from './env.ts'
+import type { TypeInfo } from './generated/keystone/types'
 // to keep this file tidy, we define our schema in a different file
 import { lists } from './schema.ts'
 
 export default withAuth(
-  config({
+  config<TypeInfo>({
+    ui: {
+      getAdditionalFiles: async () => [
+        {
+          mode: 'write',
+          outputPath: 'next.config.js',
+          src: `module.exports = ${JSON.stringify({
+            bundlePagesRouterDependencies: true,
+            typescript: { ignoreBuildErrors: true },
+            transpilePackages: ['../../admin'],
+            reactCompiler: true,
+          } satisfies NextConfig)}`,
+        },
+      ],
+    },
     db: {
       provider: 'postgresql',
       prismaClientOptions: () => ({
