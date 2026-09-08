@@ -2,16 +2,12 @@ import { ActionButton } from '@keystar/ui/button'
 import { Icon } from '@keystar/ui/icon'
 import { rotateCcwIcon } from '@keystar/ui/icon/icons/rotateCcwIcon'
 import { VStack } from '@keystar/ui/layout'
-import { css } from '@keystar/ui/style'
 import { Text } from '@keystar/ui/typography'
 import type { controller } from '@keystone-6/core/fields/types/text/views'
 import type { FieldProps } from '@keystone-6/core/types'
 import { CustomTextField } from './components/custom-text-field'
 import { IframePreview } from './components/iframe-preview'
-import {
-  normalizeGraphicPreviewUrl,
-  useGraphicPreviewSync,
-} from './use-graphic-sync'
+import { useGraphicPreviewSync } from './use-graphic-sync'
 
 export function Field(props: FieldProps<typeof controller>) {
   const { iframeRef, loaded, currentUrl, loadPreview } =
@@ -19,27 +15,14 @@ export function Field(props: FieldProps<typeof controller>) {
 
   return (
     <VStack gap='regular'>
-      <fieldset
-        className={css({ border: 0, margin: 0, padding: 0, minWidth: 0 })}
-        onBlur={() => {
-          const url = normalizeGraphicPreviewUrl(currentUrl, props.itemValue)
-          if (url !== currentUrl && props.value.inner.kind === 'value') {
-            props.onChange?.({
-              ...props.value,
-              inner: { kind: 'value', value: url },
-            })
-          }
-        }}
-      >
-        <CustomTextField
-          {...props}
-          endElement={
-            <ActionButton isDisabled={!currentUrl} onPress={loadPreview} prominence='low'>
-              <Icon src={rotateCcwIcon} />
-            </ActionButton>
-          }
-        />
-      </fieldset>
+      <CustomTextField
+        {...props}
+        endElement={
+          <ActionButton aria-label='Reload preview' isDisabled={!currentUrl} onPress={loadPreview} prominence='low'>
+            <Icon src={rotateCcwIcon} />
+          </ActionButton>
+        }
+      />
 
       {loaded.url && (
         <>

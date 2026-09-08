@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from 'react'
 import { graphComponents } from '../../constants/components'
 import { jsonObjectSchema } from '../../lib/json'
 import {
-  normalizeGraphicPreviewUrl,
   previewUrlWriterAtom,
   schemaWriterAtom,
 } from './use-graphic-sync'
@@ -46,7 +45,7 @@ export function Field({ field, itemValue }: FieldProps<typeof controller>) {
           const currentPreviewUrlWriter = store.get(previewUrlWriterAtom)
           if (controller.signal.aborted || !currentSchemaWriter || !currentPreviewUrlWriter || currentSchemaWriter.graphId !== itemValue.id || currentPreviewUrlWriter.graphId !== itemValue.id) return
           currentSchemaWriter.onChange(JSON.stringify(schema, null, 2))
-          currentPreviewUrlWriter.onChange(normalizeGraphicPreviewUrl(component.previewUrl, itemValue))
+          currentPreviewUrlWriter.onChange(component.previewUrl)
         } catch {
           if (!controller.signal.aborted) setError('無法載入元件 Schema，請重試。')
         } finally {

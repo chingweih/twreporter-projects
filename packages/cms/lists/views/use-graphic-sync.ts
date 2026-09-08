@@ -36,7 +36,8 @@ const messageSchema = z.union([
   }),
 ])
 
-export function normalizeGraphicPreviewUrl(
+// Publication URLs are derived only when loading; never persist them in previewUrl.
+function normalizeGraphicPreviewUrl(
   value: string,
   itemValue: FieldProps<typeof textController>['itemValue'],
 ) {
