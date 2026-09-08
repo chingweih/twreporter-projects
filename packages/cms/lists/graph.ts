@@ -110,6 +110,16 @@ export const Graph: Lists.Graph = list({
             },
           },
         }),
+        preset: virtual({
+          field: g.field({ type: g.String, resolve: () => null }),
+          ui: {
+            label: '預設元件',
+            views: './lists/views/graph-presets',
+            createView: { fieldMode: 'hidden' },
+            itemView: { fieldMode: 'read' },
+            listView: { fieldMode: 'hidden' },
+          },
+        }),
       },
     }),
     previewUrl: text({

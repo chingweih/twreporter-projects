@@ -18,7 +18,9 @@ const configWriterAtom = atom<{
   onChange: NonNullable<FieldProps<typeof jsonController>['onChange']>
 } | null>(null)
 const sourcesWriterAtom = atom<typeof configWriterAtom.init>(null)
-const writers = { config: configWriterAtom, sources: sourcesWriterAtom }
+export const schemaWriterAtom = atom<typeof configWriterAtom.init>(null)
+export const previewUrlWriterAtom = atom<typeof configWriterAtom.init>(null)
+const writers = { config: configWriterAtom, sources: sourcesWriterAtom, schema: schemaWriterAtom, previewUrl: previewUrlWriterAtom }
 
 const messageSchema = z.union([
   z.object({ type: z.literal(GraphicMessageType.Ready) }),
@@ -80,7 +82,14 @@ export function useGraphicSync(
   }, [graphId, onChange, store, writerAtom])
 }
 
-export function useGraphicPreviewSync({ itemValue, value }: FieldProps<typeof textController>) {
+export function useGraphicPreviewSync({ itemValue, value, onChange }: FieldProps<typeof textController>) {
+  useGraphicSync('previewUrl', {
+    itemValue,
+    onChange: onChange ? (url) => onChange({
+      ...value,
+      inner: { kind: 'value', value: url },
+    }) : undefined,
+  })
   const iframeRef = useRef<HTMLIFrameElement>(null)
   const lastState = useRef('')
   const graphId = z.string().catch('').parse(itemValue.id)

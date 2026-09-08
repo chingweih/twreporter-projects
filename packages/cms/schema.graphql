@@ -196,6 +196,7 @@ type Graph {
   id: ID!
   name: String
   story: Story
+  preset: String
   previewUrl: String
   schema: JSON
   sources: JSON
