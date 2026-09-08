@@ -7,14 +7,21 @@ import {
   Field as TextField,
 } from '@keystone-6/core/fields/types/text/views'
 import type { FieldProps } from '@keystone-6/core/types'
-import { useGraphicPreviewSync } from './use-graphic-sync'
+import { normalizeGraphicPreviewUrl, useGraphicPreviewSync } from './use-graphic-sync'
 
 export function Field(props: FieldProps<typeof controller>) {
   const { iframeRef, loaded, currentUrl, loadPreview } = useGraphicPreviewSync(props)
 
   return (
     <VStack gap="regular">
-      <TextField {...props} />
+      <fieldset className={css({ border: 0, margin: 0, padding: 0, minWidth: 0 })} onBlur={() => {
+        const url = normalizeGraphicPreviewUrl(currentUrl, props.itemValue)
+        if (url !== currentUrl && props.value.inner.kind === 'value') {
+          props.onChange?.({ ...props.value, inner: { kind: 'value', value: url } })
+        }
+      }}>
+        <TextField {...props} />
+      </fieldset>
       <ActionButton
         alignSelf="start"
         isDisabled={!currentUrl}

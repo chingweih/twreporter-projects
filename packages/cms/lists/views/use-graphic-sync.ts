@@ -4,7 +4,7 @@ import type { FieldProps } from '@keystone-6/core/types'
 import { atom, useStore } from 'jotai'
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { z } from 'zod'
-import { graphSourcesValueSchema } from '../../lib/contracts/graph'
+import { graphPublishedFilesSchema, graphSourcesValueSchema } from '../../lib/contracts/graph'
 import { decodeJson, jsonObjectSchema } from '../../lib/json'
 
 export const GraphicMessageType = {
@@ -33,6 +33,36 @@ const messageSchema = z.union([
     value: graphSourcesValueSchema,
   }),
 ])
+
+export function normalizeGraphicPreviewUrl(
+  value: string,
+  itemValue: FieldProps<typeof textController>['itemValue'],
+) {
+  const url = URL.parse(value)
+  if (!url || !['http:', 'https:'].includes(url.protocol)) return value
+  url.searchParams.set('full', 'true')
+  url.searchParams.set('edit', 'true')
+  url.searchParams.set('singleStory', 'true')
+  const publication = graphPublishedFilesSchema.safeParse(itemValue.publishedFiles)
+  if (!publication.success) return url.href
+
+  const defaults = {
+    src: publication.data.sources[0]?.url,
+    config: publication.data.config,
+  }
+  const args = url.searchParams.get('args')?.split(';').filter(Boolean) ?? []
+  for (const field of ['src', 'config'] as const) {
+    const publishedUrl = defaults[field]
+    if (!url.searchParams.has(field) && publishedUrl) {
+      url.searchParams.set(field, publishedUrl)
+    }
+    if (url.searchParams.has(field) && !args.some((arg) => arg.startsWith(`${field}:`))) {
+      args.push(`${field}:url`)
+    }
+  }
+  if (args.length) url.searchParams.set('args', args.join(';'))
+  return url.href
+}
 
 export function useGraphicSync(
   field: keyof typeof writers,
@@ -66,7 +96,9 @@ export function useGraphicPreviewSync({ itemValue, value }: FieldProps<typeof te
   const savedUrl = value.kind === 'update'
     ? value.initial.kind === 'value' ? value.initial.value : value.initial.prev
     : currentUrl
-  const [loaded, setLoaded] = useState({ url: savedUrl, revision: 0, ready: false })
+  const [loaded, setLoaded] = useState({
+    url: normalizeGraphicPreviewUrl(savedUrl, itemValue), revision: 0, ready: false,
+  })
 
   const receiveMessage = useEffectEvent((event: MessageEvent) => {
     const origin = new URL(loaded.url, window.location.href).origin
@@ -114,7 +146,7 @@ export function useGraphicPreviewSync({ itemValue, value }: FieldProps<typeof te
     loaded,
     currentUrl,
     loadPreview: () => setLoaded((current) => ({
-      url: currentUrl, revision: current.revision + 1, ready: false,
+      url: normalizeGraphicPreviewUrl(currentUrl, itemValue), revision: current.revision + 1, ready: false,
     })),
   }
 }
