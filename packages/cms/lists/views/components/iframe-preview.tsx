@@ -116,6 +116,7 @@ export function IframePreview({
               transform: `scale(${scale})`,
               transformOrigin: 'top left',
               boxSizing: 'border-box',
+              border: 0,
             }}
           />
         </div>
