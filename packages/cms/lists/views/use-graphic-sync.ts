@@ -1,0 +1,120 @@
+import type { controller as jsonController } from '@keystone-6/core/fields/types/json/views'
+import type { controller as textController } from '@keystone-6/core/fields/types/text/views'
+import type { FieldProps } from '@keystone-6/core/types'
+import { atom, useStore } from 'jotai'
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
+import { z } from 'zod'
+import { graphSourcesValueSchema } from '../../lib/contracts/graph'
+import { decodeJson, jsonObjectSchema } from '../../lib/json'
+
+export const GraphicMessageType = {
+  Set: 'graphic:set',
+  Ready: 'graphic:ready',
+  Update: 'graphic:update',
+} as const
+
+const configWriterAtom = atom<{
+  graphId: string
+  onChange: NonNullable<FieldProps<typeof jsonController>['onChange']>
+} | null>(null)
+const sourcesWriterAtom = atom<typeof configWriterAtom.init>(null)
+const writers = { config: configWriterAtom, sources: sourcesWriterAtom }
+
+const messageSchema = z.union([
+  z.object({ type: z.literal(GraphicMessageType.Ready) }),
+  z.object({
+    type: z.literal(GraphicMessageType.Update),
+    field: z.literal('config'),
+    value: jsonObjectSchema,
+  }),
+  z.object({
+    type: z.literal(GraphicMessageType.Update),
+    field: z.literal('sources'),
+    value: graphSourcesValueSchema,
+  }),
+])
+
+export function useGraphicSync(
+  field: keyof typeof writers,
+  { itemValue, onChange }: Pick<FieldProps<typeof jsonController>, 'itemValue' | 'onChange'>,
+) {
+  const graphId = z.string().catch('').parse(itemValue.id)
+  const store = useStore()
+  const writerAtom = writers[field]
+
+  useEffect(() => {
+    if (!graphId || !onChange) return
+    const writer = { graphId, onChange }
+    store.set(writerAtom, writer)
+    return () => store.set(writerAtom, (current) => current === writer ? null : current)
+  }, [graphId, onChange, store, writerAtom])
+}
+
+export function useGraphicPreviewSync({ itemValue, value }: FieldProps<typeof textController>) {
+  const iframeRef = useRef<HTMLIFrameElement>(null)
+  const lastState = useRef('')
+  const graphId = z.string().catch('').parse(itemValue.id)
+  const store = useStore()
+  const configValue = String(itemValue.config ?? '')
+  const sourcesValue = String(itemValue.sources ?? '')
+  const state = useMemo(() => ({
+    config: decodeJson(configValue, jsonObjectSchema, {}),
+    sources: decodeJson(sourcesValue, graphSourcesValueSchema, []),
+  }), [configValue, sourcesValue])
+  const stateJson = JSON.stringify(state)
+  const currentUrl = value.inner.kind === 'value' ? value.inner.value : value.inner.prev
+  const savedUrl = value.kind === 'update'
+    ? value.initial.kind === 'value' ? value.initial.value : value.initial.prev
+    : currentUrl
+  const [loaded, setLoaded] = useState({ url: savedUrl, revision: 0, ready: false })
+
+  const receiveMessage = useEffectEvent((event: MessageEvent) => {
+    const origin = new URL(loaded.url, window.location.href).origin
+    if (event.origin !== origin || event.source !== iframeRef.current?.contentWindow) return
+    const result = messageSchema.safeParse(event.data)
+    if (!result.success) return
+    const message = result.data
+
+    if (message.type === GraphicMessageType.Ready) {
+      lastState.current = stateJson
+      iframeRef.current?.contentWindow?.postMessage(
+        { type: GraphicMessageType.Set, state }, origin,
+      )
+      setLoaded((current) => ({ ...current, ready: true }))
+      return
+    }
+
+    if (!loaded.ready) return
+    const writer = store.get(writers[message.field])
+    if (writer?.graphId !== graphId) return
+    const next = JSON.stringify(message.value)
+    if (next === JSON.stringify(state[message.field])) return
+    // The next Keystone render already represents this incoming update.
+    lastState.current = JSON.stringify({ ...state, [message.field]: message.value })
+    writer.onChange(next)
+  })
+
+  useEffect(() => {
+    if (!loaded.url) return
+    window.addEventListener('message', receiveMessage)
+    return () => window.removeEventListener('message', receiveMessage)
+  }, [loaded.url])
+
+  useEffect(() => {
+    if (!loaded.url || !loaded.ready || stateJson === lastState.current) return
+    lastState.current = stateJson
+    iframeRef.current?.contentWindow?.postMessage(
+      { type: GraphicMessageType.Set, state },
+      new URL(loaded.url, window.location.href).origin,
+    )
+  }, [loaded.url, loaded.ready, state, stateJson])
+
+  return {
+    iframeRef,
+    loaded,
+    currentUrl,
+    loadPreview: () => setLoaded((current) => ({
+      url: currentUrl, revision: current.revision + 1, ready: false,
+    })),
+  }
+}
