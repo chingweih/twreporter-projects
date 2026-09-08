@@ -54,6 +54,7 @@ export function Field(props: FieldProps<typeof controller>) {
               width: '100%',
             })}
             sandbox='allow-scripts allow-same-origin'
+            allow='clipboard-write'
             src={loaded.url}
             title='Graphic preview'
           />
