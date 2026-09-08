@@ -19,7 +19,7 @@ export function Field(props: FieldProps<typeof controller>) {
         alignSelf="start"
         isDisabled={!currentUrl}
         onPress={loadPreview}
-      >
+        >
         Load preview
       </ActionButton>
       {loaded.url && (

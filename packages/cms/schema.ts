@@ -20,6 +20,9 @@ import { Story } from './lists/story'
 
 export const lists = {
   User: list({
+    ui: {
+      label: '使用者',
+    },
     access: authenticatedAccess,
 
     // this is the fields for our User list

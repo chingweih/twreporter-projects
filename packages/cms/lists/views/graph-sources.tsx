@@ -256,7 +256,7 @@ export function Field({
       }
     >
       <DialogTrigger type="modal" isDismissable>
-        <Button>{onChange ? 'Edit sources' : 'View sources'}</Button>
+        <ActionButton>{onChange ? 'Edit sources' : 'View sources'}</ActionButton>
         <Dialog size="large" UNSAFE_style={{ width: '90vw' }}>
           <Heading>{field.label}</Heading>
           <Content>

@@ -5,6 +5,9 @@ import type { Lists } from '../generated/keystone/types'
 import { pathSegmentPattern } from '../lib/contracts/graph'
 
 export const Story: Lists.Story = list({
+  ui: {
+    label: '專題／題目',
+  },
   access: authenticatedAccess,
   fields: {
     name: text({ validation: { isRequired: true } }),
