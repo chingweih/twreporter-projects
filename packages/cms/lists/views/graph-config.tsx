@@ -152,7 +152,8 @@ export function Field({
       label={field.label}
       description={field.description ?? undefined}
     >
-      <ScrollView UNSAFE_style={{ maxHeight: '80vh' }}>
+      {/* 64 TopBar + 24 Padding + 54 @graph-sources + 24 Padding + 64 BottomBar + 30 Extra Padding */}
+      <ScrollView UNSAFE_style={{ maxHeight: `calc(100vh - ${64+24+54+24+64+30}px)` }}>
         <Form
           className={formStyles}
           formData={formData}
