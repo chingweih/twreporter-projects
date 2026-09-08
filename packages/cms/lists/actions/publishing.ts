@@ -27,8 +27,9 @@ export const getGraphPublication = async (
     name: `source-${id}.csv`,
     contents: data,
   }))
-  if (sourceFiles.length === 1) {
-    sourceFiles.push({ name: 'source.csv', contents: sourceFiles[0].contents })
+  const [firstSourceFile] = sourceFiles
+  if (sourceFiles.length === 1 && firstSourceFile) {
+    sourceFiles.push({ name: 'source.csv', contents: firstSourceFile.contents })
   }
 
   const configFile = {

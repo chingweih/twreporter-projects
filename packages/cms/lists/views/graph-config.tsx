@@ -6,6 +6,7 @@ import { copyIcon } from '@keystar/ui/icon/icons/copyIcon'
 import { eraserIcon } from '@keystar/ui/icon/icons/eraserIcon'
 import { plusIcon } from '@keystar/ui/icon/icons/plusIcon'
 import { trash2Icon } from '@keystar/ui/icon/icons/trash2Icon'
+import { ScrollView } from '@keystar/ui/layout'
 import { css, tokenSchema } from '@keystar/ui/style'
 import type { controller } from '@keystone-6/core/fields/types/json/views'
 import type { FieldProps } from '@keystone-6/core/types'
@@ -13,6 +14,7 @@ import Form from '@rjsf/core'
 import type { IconButtonProps } from '@rjsf/utils'
 import validator from '@rjsf/validator-ajv8'
 import { decodeJson, jsonObjectSchema } from '../../lib/json'
+import { useGraphicSync } from './use-graphic-sync'
 
 const iconButton = (src: typeof plusIcon) =>
   function FormIconButton({
@@ -137,6 +139,7 @@ export function Field({
   onChange,
   value,
 }: FieldProps<typeof controller>) {
+  useGraphicSync('config', { itemValue, onChange })
   const schema = decodeJson(
     String(itemValue.schema ?? ''),
     jsonObjectSchema,
@@ -149,27 +152,30 @@ export function Field({
       label={field.label}
       description={field.description ?? undefined}
     >
-      <Form
-        className={formStyles}
-        formData={formData}
-        readonly={!onChange}
-        schema={schema}
-        showErrorList={false}
-        tagName="div"
-        templates={{
-          ButtonTemplates: {
-            AddButton: iconButton(plusIcon),
-            CopyButton: iconButton(copyIcon),
-            MoveDownButton: iconButton(chevronDownIcon),
-            MoveUpButton: iconButton(chevronUpIcon),
-            RemoveButton: iconButton(trash2Icon),
-            ClearButton: iconButton(eraserIcon),
-            SubmitButton: () => <></>
-          },
-        }}
-        validator={validator}
-        onChange={({ formData }) => onChange?.(JSON.stringify(formData))}
-      />
+      {/* 64 TopBar + 24 Padding + 54 @graph-sources + 24 Padding + 64 BottomBar + 30 Extra Padding */}
+      <ScrollView UNSAFE_style={{ maxHeight: `calc(100vh - ${64+24+54+24+64+30}px)` }}>
+        <Form
+          className={formStyles}
+          formData={formData}
+          readonly={!onChange}
+          schema={schema}
+          showErrorList={false}
+          tagName="div"
+          templates={{
+            ButtonTemplates: {
+              AddButton: iconButton(plusIcon),
+              CopyButton: iconButton(copyIcon),
+              MoveDownButton: iconButton(chevronDownIcon),
+              MoveUpButton: iconButton(chevronUpIcon),
+              RemoveButton: iconButton(trash2Icon),
+              ClearButton: iconButton(eraserIcon),
+              SubmitButton: () => <></>,
+            },
+          }}
+          validator={validator}
+          onChange={({ formData }) => onChange?.(JSON.stringify(formData))}
+        />
+      </ScrollView>
     </FieldPrimitive>
   )
 }

@@ -196,11 +196,13 @@ type Graph {
   id: ID!
   name: String
   story: Story
+  preset: String
+  previewUrl: String
   schema: JSON
-  config: JSON
   sources: JSON
-  publishedFiles: JSON
+  config: JSON
   publishedHash: String
+  publishedFiles: JSON
   publishedAt: DateTime
   createdAt: DateTime
   updatedAt: DateTime
@@ -217,6 +219,7 @@ input GraphWhereInput {
   id: IDFilter
   name: StringFilter
   story: StoryWhereInput
+  previewUrl: StringFilter
   publishedHash: StringFilter
   publishedAt: DateTimeNullableFilter
   createdAt: DateTimeNullableFilter
@@ -226,6 +229,7 @@ input GraphWhereInput {
 input GraphOrderByInput {
   id: OrderDirection
   name: OrderDirection
+  previewUrl: OrderDirection
   publishedHash: OrderDirection
   publishedAt: OrderDirection
   createdAt: OrderDirection
@@ -235,9 +239,10 @@ input GraphOrderByInput {
 input GraphUpdateInput {
   name: String
   story: StoryRelateToOneForUpdateInput
+  previewUrl: String
   schema: JSON
-  config: JSON
   sources: JSON
+  config: JSON
   publishedHash: String
   publishedAt: DateTime
   createdAt: DateTime
@@ -258,9 +263,10 @@ input GraphUpdateArgs {
 input GraphCreateInput {
   name: String
   story: StoryRelateToOneForCreateInput
+  previewUrl: String
   schema: JSON
-  config: JSON
   sources: JSON
+  config: JSON
   publishedHash: String
   publishedAt: DateTime
   createdAt: DateTime

@@ -1,0 +1,1 @@
+ALTER TABLE "Graph" ADD COLUMN "previewUrl" TEXT NOT NULL DEFAULT '';

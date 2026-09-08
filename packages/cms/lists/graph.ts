@@ -1,5 +1,5 @@
 import { mkdir, writeFile } from 'node:fs/promises'
-import { action, gWithContext, list } from '@keystone-6/core'
+import { action, group, gWithContext, list } from '@keystone-6/core'
 import {
   json,
   relationship,
@@ -16,6 +16,9 @@ import { getGraphPublication } from './actions/publishing'
 const g = gWithContext<Context>()
 
 export const Graph: Lists.Graph = list({
+  ui: {
+    label: '圖表',
+  },
   access: authenticatedAccess,
   hooks: {
     validate: ({ operation, resolvedData, addValidationError }) => {
@@ -78,18 +81,62 @@ export const Graph: Lists.Graph = list({
       },
     }),
   },
+  fieldDefaults: {
+    ui: {
+      itemView: {
+        fieldMode: 'hidden',
+      },
+    },
+  },
   fields: {
-    name: text({ validation: { isRequired: true } }),
-    story: relationship({
-      ref: 'Story.graphs',
+    ...group({
+      label: '基本資料',
+      fields: {
+        name: text({
+          validation: { isRequired: true },
+          ui: {
+            label: '圖表名（內部識別）',
+            itemView: {
+              fieldMode: 'edit',
+            },
+          },
+        }),
+        story: relationship({
+          ref: 'Story.graphs',
+          ui: {
+            label: '所屬專題／題目',
+            itemView: {
+              fieldMode: 'edit',
+            },
+          },
+        }),
+        preset: virtual({
+          field: g.field({ type: g.String, resolve: () => null }),
+          ui: {
+            label: '預設元件',
+            views: './lists/views/graph-presets',
+            createView: { fieldMode: 'hidden' },
+            itemView: { fieldMode: 'read' },
+            listView: { fieldMode: 'hidden' },
+          },
+        }),
+      },
+    }),
+    previewUrl: text({
+      defaultValue: '',
+      ui: {
+        label: '圖表預覽',
+        createView: { fieldMode: 'hidden' },
+        itemView: { fieldMode: 'edit' },
+        views: './lists/views/graph-preview',
+      },
     }),
     schema: json({
       defaultValue: { type: 'object', properties: {} },
-      ui: { views: './lists/views/graph-schema' },
-    }),
-    config: json({
-      defaultValue: {},
-      ui: { views: './lists/views/graph-config' },
+      ui: {
+        views: './lists/views/graph-schema',
+        itemView: { fieldMode: 'edit' },
+      },
     }),
     sources: json({
       defaultValue: [],
@@ -102,15 +149,17 @@ export const Graph: Lists.Graph = list({
                 data: normalizeCsv(source.data),
               })),
       },
-      ui: { views: './lists/views/graph-sources' },
+      ui: {
+        views: './lists/views/graph-sources',
+        itemView: { fieldMode: 'edit', fieldPosition: 'sidebar' },
+      },
     }),
-    publishedFiles: virtual({
-      field: g.field({
-        type: g.JSON,
-        resolve: async (item, _args, context) =>
-          (await getGraphPublication(context, item.id))?.urls ?? null,
-      }),
-      ui: { views: './lists/views/graph-published-files' },
+    config: json({
+      defaultValue: {},
+      ui: {
+        views: './lists/views/graph-config',
+        itemView: { fieldMode: 'edit', fieldPosition: 'sidebar' },
+      },
     }),
     publishedHash: text({
       access: { create: () => false, update: () => false },
@@ -120,25 +169,34 @@ export const Graph: Lists.Graph = list({
         listView: { fieldMode: 'hidden' },
       },
     }),
-    publishedAt: timestamp({
-      access: { create: () => false, update: () => false },
-      ui: {
-        createView: { fieldMode: 'hidden' },
-        itemView: { fieldMode: 'read' },
+    ...group({
+      label: '其他資訊',
+      fieldDefaults: {
+        ui: {
+          createView: { fieldMode: 'hidden' },
+          itemView: { fieldMode: 'read' },
+        },
       },
-    }),
-    createdAt: timestamp({
-      defaultValue: { kind: 'now' },
-      ui: {
-        createView: { fieldMode: 'hidden' },
-        itemView: { fieldMode: 'read' },
-      },
-    }),
-    updatedAt: timestamp({
-      db: { updatedAt: true },
-      ui: {
-        createView: { fieldMode: 'hidden' },
-        itemView: { fieldMode: 'read' },
+      fields: {
+        publishedFiles: virtual({
+          field: g.field({
+            type: g.JSON,
+            resolve: async (item, _args, context) =>
+              (await getGraphPublication(context, item.id))?.urls ?? null,
+          }),
+          ui: {
+            views: './lists/views/graph-published-files',
+          },
+        }),
+        publishedAt: timestamp({
+          access: { create: () => false, update: () => false },
+        }),
+        createdAt: timestamp({
+          defaultValue: { kind: 'now' },
+        }),
+        updatedAt: timestamp({
+          db: { updatedAt: true },
+        }),
       },
     }),
   },

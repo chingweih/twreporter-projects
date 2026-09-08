@@ -1,12 +1,14 @@
 import { ActionButton, Button } from '@keystar/ui/button'
+import { Dialog, DialogTrigger } from '@keystar/ui/dialog'
 import { FieldPrimitive } from '@keystar/ui/field'
 import { Icon } from '@keystar/ui/icon'
 import { plusIcon } from '@keystar/ui/icon/icons/plusIcon'
 import { xIcon } from '@keystar/ui/icon/icons/xIcon'
 import { HStack, ScrollView, Surface, VStack } from '@keystar/ui/layout'
+import { Content } from '@keystar/ui/slots'
 import { css, tokenSchema } from '@keystar/ui/style'
 import { TextField } from '@keystar/ui/text-field'
-import { Text } from '@keystar/ui/typography'
+import { Heading, Text } from '@keystar/ui/typography'
 import type { controller } from '@keystone-6/core/fields/types/json/views'
 import type { FieldProps } from '@keystone-6/core/types'
 import {
@@ -21,6 +23,7 @@ import {
   graphSourcesValueSchema,
 } from '../../lib/contracts/graph'
 import { decodeJson } from '../../lib/json'
+import { useGraphicSync } from './use-graphic-sync'
 
 const features = tableFeatures({})
 const columnHelper = createColumnHelper<typeof features, string[]>()
@@ -44,8 +47,7 @@ function SourceEditor({
   onRemove?: () => void
 }) {
   const matrix = parseCsv(source.data)
-  const headers = matrix[0]
-  const rows = matrix.slice(1)
+  const columnCount = matrix[0]?.length ?? 1
   const setMatrix = (next: string[][]) =>
     onChange?.({ ...source, data: Papa.unparse(next) })
   const setCell = (row: number, column: number, value: string) => {
@@ -67,12 +69,12 @@ function SourceEditor({
     const pasted = Papa.parse<string[]>(
       event.clipboardData.getData('text/plain'),
     ).data
-    if (pasted.length === 1 && pasted[0].length === 1) return
+    if (pasted.length === 1 && pasted[0]?.length === 1) return
     event.preventDefault()
     if (pasted.at(-1)?.every((cell) => cell === '')) pasted.pop()
     const height = Math.max(matrix.length, row + pasted.length)
     const width = Math.max(
-      headers.length,
+      columnCount,
       column + Math.max(...pasted.map((values) => values.length)),
     )
     setMatrix(
@@ -90,83 +92,13 @@ function SourceEditor({
   const removeColumn = (column: number) =>
     setMatrix(matrix.map((row) => row.filter((_, index) => index !== column)))
   const columns = columnHelper.columns([
-    ...headers.map((header, column) =>
-      columnHelper.display({
-        id: String(column),
-        header: () => (
-          <HStack alignItems="center" gap="small">
-            <input
-              className={css({
-                background: 'transparent',
-                border: 0,
-                color: 'inherit',
-                font: 'inherit',
-                fontWeight: 'inherit',
-                minWidth: 120,
-                outline: 0,
-                padding: tokenSchema.size.space.small,
-              })}
-              disabled={!onChange}
-              value={header}
-              placeholder={`Column ${column + 1}`}
-              onChange={(event) => setCell(0, column, event.target.value)}
-              onPaste={(event) => paste(event, 0, column)}
-            />
-            {onChange && headers.length > 1 && (
-              <ActionButton
-                aria-label={`Remove column ${column + 1}`}
-                prominence="low"
-                onPress={() => removeColumn(column)}
-              >
-                <Icon src={xIcon} />
-              </ActionButton>
-            )}
-          </HStack>
-        ),
-        cell: ({ row }) => (
-          <input
-            className={css({
-              background: 'transparent',
-              border: 0,
-              boxSizing: 'border-box',
-              color: 'inherit',
-              font: 'inherit',
-              minWidth: 160,
-              outline: 0,
-              padding: tokenSchema.size.space.regular,
-              width: '100%',
-              '&:focus': {
-                boxShadow: `inset 0 0 0 2px ${tokenSchema.color.alias.focusRing}`,
-              },
-            })}
-            disabled={!onChange}
-            value={row.original[column]}
-            onChange={(event) =>
-              setCell(row.index + 1, column, event.target.value)
-            }
-            onPaste={(event) => paste(event, row.index + 1, column)}
-          />
-        ),
-      }),
+    ...Array.from({ length: columnCount }, (_, column) =>
+      columnHelper.display({ id: String(column) }),
     ),
-    columnHelper.display({
-      id: 'remove-row',
-      cell: ({ row }) =>
-        onChange && (
-          <ActionButton
-            aria-label={`Remove row ${row.index + 1}`}
-            prominence="low"
-            onPress={() =>
-              setMatrix(matrix.filter((_, index) => index !== row.index + 1))
-            }
-          >
-            <Icon src={xIcon} />
-          </ActionButton>
-        ),
-    }),
+    columnHelper.display({ id: 'remove-row' }),
   ])
 
-  const table = useTable({ features, columns, data: rows })
+  const table = useTable({ features, columns, data: matrix })
 
   return (
     <Surface
@@ -208,52 +140,85 @@ function SourceEditor({
               '& tr > :first-child': {
                 borderLeft: `${tokenSchema.size.border.regular} solid ${tokenSchema.color.alias.borderIdle}`,
               },
-              '& thead th': {
+              '& tbody tr:first-child > *': {
                 borderTop: `${tokenSchema.size.border.regular} solid ${tokenSchema.color.alias.borderIdle}`,
               },
             })}
           >
-            <thead>
-              {table.getHeaderGroups().map((group) => (
-                <tr key={group.id}>
-                  <th
-                    className={css({
-                      minWidth: 40,
-                      padding: tokenSchema.size.space.small,
-                    })}
-                  >
-                    <Text size="small">#</Text>
-                  </th>
-                  {group.headers.map((header) => (
-                    <th key={header.id}>
-                      <table.FlexRender header={header} />
-                    </th>
-                  ))}
-                </tr>
-              ))}
-            </thead>
             <tbody>
               {table.getRowModel().rows.map((row) => (
                 <tr key={row.id}>
-                  <th
-                    className={css({ padding: tokenSchema.size.space.regular })}
-                  >
+                  <th scope="row" className={css({ padding: tokenSchema.size.space.regular })}>
                     <Text size="small">{row.index + 1}</Text>
                   </th>
-                  {row.getAllCells().map((cell) => (
-                    <td key={cell.id}>
-                      <table.FlexRender cell={cell} />
-                    </td>
-                  ))}
+                  {row.getAllCells().map((cell) => {
+                    const column = Number(cell.column.id)
+                    return (
+                      <td key={cell.id}>
+                        {cell.column.id === 'remove-row' ? (
+                          onChange && (
+                            <ActionButton
+                              aria-label={`Remove row ${row.index + 1}`}
+                              prominence="low"
+                              onPress={() => setMatrix(matrix.filter((_, index) => index !== row.index))}
+                            >
+                              <Icon src={xIcon} />
+                            </ActionButton>
+                          )
+                        ) : (
+                          <input
+                            className={css({
+                              background: 'transparent',
+                              border: 0,
+                              boxSizing: 'border-box',
+                              color: 'inherit',
+                              font: 'inherit',
+                              minWidth: 160,
+                              outline: 0,
+                              padding: tokenSchema.size.space.regular,
+                              width: '100%',
+                              '&:focus': {
+                                boxShadow: `inset 0 0 0 2px ${tokenSchema.color.alias.focusRing}`,
+                              },
+                            })}
+                            disabled={!onChange}
+                            value={row.original[column]}
+                            onChange={(event) => setCell(row.index, column, event.target.value)}
+                            onPaste={(event) => paste(event, row.index, column)}
+                          />
+                        )}
+                      </td>
+                    )
+                  })}
                 </tr>
               ))}
             </tbody>
+            {onChange && columnCount > 1 && (
+              <tfoot>
+                <tr>
+                  <td />
+                  {table.getAllLeafColumns().map((column, index) => (
+                    <td key={column.id}>
+                      {column.id !== 'remove-row' && (
+                        <ActionButton
+                          aria-label={`Remove column ${index + 1}`}
+                          prominence="low"
+                          onPress={() => removeColumn(index)}
+                        >
+                          <Icon src={xIcon} />
+                        </ActionButton>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              </tfoot>
+            )}
           </table>
         </ScrollView>
         {onChange && (
           <HStack gap="regular">
             <ActionButton
-              onPress={() => setMatrix([...matrix, headers.map(() => '')])}
+              onPress={() => setMatrix([...matrix, Array.from({ length: columnCount }, () => '')])}
             >
               <Icon src={plusIcon} />
               <Text>Add row</Text>
@@ -273,9 +238,11 @@ function SourceEditor({
 
 export function Field({
   field,
+  itemValue,
   onChange,
   value,
 }: FieldProps<typeof controller>) {
+  useGraphicSync('sources', { itemValue, onChange })
   const sources = decodeJson(value, graphSourcesValueSchema, [])
   const setSources = (next: GraphSources) =>
     onChange?.(JSON.stringify(next))
@@ -288,39 +255,50 @@ export function Field({
         'Paste CSV or a range copied from Google Sheets into any cell.'
       }
     >
-      <VStack gap="large">
-        {sources.map((source, index) => (
-          <SourceEditor
-            key={source.id}
-            source={source}
-            onChange={
-              onChange &&
-              ((next) =>
-                setSources(
-                  sources.map((item, i) => (i === index ? next : item)),
-                ))
-            }
-            onRemove={
-              onChange &&
-              (() => setSources(sources.filter((_, i) => i !== index)))
-            }
-          />
-        ))}
-        {onChange && (
-          <ActionButton
-            alignSelf="start"
-            onPress={() =>
-              setSources([
-                ...sources,
-                { id: crypto.randomUUID(), data: '' },
-              ])
-            }
-          >
-            <Icon src={plusIcon} />
-            <Text>Add source</Text>
-          </ActionButton>
-        )}
-      </VStack>
+      <DialogTrigger type="modal" isDismissable>
+        <ActionButton>{onChange ? 'Edit sources' : 'View sources'}</ActionButton>
+        <Dialog size="large" UNSAFE_style={{ width: '90vw' }}>
+          <Heading>{field.label}</Heading>
+          <Content>
+            <VStack gap="large">
+              {sources.map((source, index) => (
+                <SourceEditor
+                  key={source.id}
+                  source={source}
+                  onChange={
+                    onChange &&
+                    ((next) =>
+                      setSources(
+                        sources.map((item, i) =>
+                          i === index ? next : item,
+                        ),
+                      ))
+                  }
+                  onRemove={
+                    onChange &&
+                    (() =>
+                      setSources(sources.filter((_, i) => i !== index)))
+                  }
+                />
+              ))}
+              {onChange && (
+                <ActionButton
+                  alignSelf="start"
+                  onPress={() =>
+                    setSources([
+                      ...sources,
+                      { id: crypto.randomUUID(), data: '' },
+                    ])
+                  }
+                >
+                  <Icon src={plusIcon} />
+                  <Text>Add source</Text>
+                </ActionButton>
+              )}
+            </VStack>
+          </Content>
+        </Dialog>
+      </DialogTrigger>
     </FieldPrimitive>
   )
 }
