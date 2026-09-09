@@ -1,35 +1,14 @@
 import { FieldPrimitive } from '@keystar/ui/field'
-import { Icon } from '@keystar/ui/icon'
-import { chevronDownIcon } from '@keystar/ui/icon/icons/chevronDownIcon'
-import { chevronUpIcon } from '@keystar/ui/icon/icons/chevronUpIcon'
-import { copyIcon } from '@keystar/ui/icon/icons/copyIcon'
-import { eraserIcon } from '@keystar/ui/icon/icons/eraserIcon'
-import { plusIcon } from '@keystar/ui/icon/icons/plusIcon'
-import { trash2Icon } from '@keystar/ui/icon/icons/trash2Icon'
 import { ScrollView } from '@keystar/ui/layout'
 import { css, tokenSchema } from '@keystar/ui/style'
 import type { controller } from '@keystone-6/core/fields/types/json/views'
 import type { FieldProps } from '@keystone-6/core/types'
 import Form from '@rjsf/core'
-import type { IconButtonProps } from '@rjsf/utils'
 import validator from '@rjsf/validator-ajv8'
+import { extractUiSchema } from '../../lib/graph-config'
 import { decodeJson, jsonObjectSchema } from '../../lib/json'
+import { graphConfigTemplates } from './components/graph-config-templates'
 import { useGraphicSync } from './use-graphic-sync'
-
-const iconButton = (src: typeof plusIcon) =>
-  function FormIconButton({
-    icon,
-    iconType,
-    registry,
-    uiSchema,
-    ...props
-  }: IconButtonProps) {
-    return (
-      <button {...props} type="button">
-        <Icon src={src} />
-      </button>
-    )
-  }
 
 const formStyles = css({
   display: 'grid',
@@ -131,6 +110,51 @@ const formStyles = css({
     listStyle: 'none',
     padding: 0,
   },
+  '& fieldset:has(> .config-text-two-column)': {
+    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+    columnGap: 10,
+    '& > *': { gridColumn: '1 / -1', minWidth: 0 },
+    '& > .config-text-two-column': { gridColumn: 'span 1' },
+  },
+  '& .config-text-two-column, & .config-text-single-column, & .config-text-no-title': {
+    alignItems: 'center',
+    columnGap: 7,
+    gridTemplateColumns: 'auto minmax(0, 1fr)',
+    minWidth: 0,
+    '& > label': {
+      color: tokenSchema.color.foreground.neutralSecondary,
+      fontSize: 12,
+      gridColumn: 1,
+      gridRow: 1,
+      lineHeight: 1.5,
+      letterSpacing: '0.02em',
+    },
+    '& > input': {
+      borderRadius: 2,
+      fontSize: 12,
+      gridColumn: 2,
+      gridRow: 1,
+      lineHeight: 1.5,
+      minHeight: 28,
+      minWidth: 0,
+      padding: '5px 10px',
+    },
+    '& > .field-description, & > .error-detail, & > .help-block': {
+      gridColumn: '1 / -1',
+    },
+  },
+  '& .config-text-no-title': {
+    gridTemplateColumns: 'minmax(0, 1fr)',
+    '& > input': { gridColumn: 1 },
+    '& > label': {
+      clipPath: 'inset(50%)',
+      height: 1,
+      overflow: 'hidden',
+      position: 'absolute',
+      whiteSpace: 'nowrap',
+      width: 1,
+    },
+  },
 })
 
 export function Field({
@@ -152,26 +176,16 @@ export function Field({
       label={field.label}
       description={field.description ?? undefined}
     >
-      {/* 64 TopBar + 24 Padding + 54 @graph-sources + 24 Padding + 64 BottomBar + 30 Extra Padding */}
       <ScrollView UNSAFE_style={{ maxHeight: `calc(100vh - ${64+24+54+24+64+30}px)` }}>
         <Form
           className={formStyles}
           formData={formData}
           readonly={!onChange}
           schema={schema}
+          uiSchema={extractUiSchema(schema)}
           showErrorList={false}
           tagName="div"
-          templates={{
-            ButtonTemplates: {
-              AddButton: iconButton(plusIcon),
-              CopyButton: iconButton(copyIcon),
-              MoveDownButton: iconButton(chevronDownIcon),
-              MoveUpButton: iconButton(chevronUpIcon),
-              RemoveButton: iconButton(trash2Icon),
-              ClearButton: iconButton(eraserIcon),
-              SubmitButton: () => <></>,
-            },
-          }}
+          templates={graphConfigTemplates}
           validator={validator}
           onChange={({ formData }) => onChange?.(JSON.stringify(formData))}
         />
