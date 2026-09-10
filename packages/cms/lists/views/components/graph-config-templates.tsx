@@ -98,6 +98,27 @@ const iconButton = (src: typeof plusIcon, label: string) =>
 
 export const graphConfigTemplates = {
   ArrayFieldItemTemplate,
+  TitleFieldTemplate: ({ id, title, required, optionalDataControl }) => (
+    <legend id={id}>
+      <span>{title}{required && <span className="required">*</span>}</span>
+      {optionalDataControl}
+    </legend>
+  ),
+  OptionalDataControlsTemplate: ({ id, label, onAddClick, onRemoveClick }) => {
+    if (!onAddClick && !onRemoveClick) return <em id={id}>{label}</em>
+    return (
+      <button
+        id={id}
+        type="button"
+        aria-label={label}
+        title={label}
+        className={onAddClick ? 'rjsf-add-optional-data' : 'rjsf-remove-optional-data'}
+        onClick={onAddClick ?? onRemoveClick}
+      >
+        <Icon src={onAddClick ? plusIcon : trash2Icon} />
+      </button>
+    )
+  },
   ButtonTemplates: {
     AddButton: iconButton(plusIcon, '新增'),
     CopyButton: iconButton(copyIcon, '複製'),

@@ -34,6 +34,11 @@ const formStyles = css({
   },
   '& .col-xs-9, & .col-xs-12': { flex: 1, minWidth: 0 },
   '& .btn-group': { display: 'flex', gap: tokenSchema.size.space.small },
+  '& legend': {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokenSchema.size.space.small,
+  },
   '& legend, & label': {
     color: tokenSchema.color.foreground.neutral,
     fontSize: tokenSchema.typography.text.small.size,
@@ -72,24 +77,23 @@ const formStyles = css({
   },
   '& button': {
     alignItems: 'center',
-    backgroundColor: tokenSchema.color.scale.slate4,
+    background: 'transparent',
     border: 0,
-    borderRadius: tokenSchema.size.radius.full,
+    borderRadius: 0,
     color: tokenSchema.color.foreground.neutralEmphasis,
     cursor: 'pointer',
     display: 'inline-flex',
     font: 'inherit',
     fontWeight: tokenSchema.typography.fontWeight.medium,
     justifyContent: 'center',
-    minHeight: tokenSchema.size.element.regular,
-    minWidth: tokenSchema.size.element.regular,
-    paddingInline: tokenSchema.size.space.medium,
-    '&:hover': { backgroundColor: tokenSchema.color.scale.slate5 },
+    height: tokenSchema.size.element.regular,
+    width: tokenSchema.size.element.regular,
+    padding: 0,
     '&:focus-visible': {
       outline: `${tokenSchema.size.alias.focusRing} solid ${tokenSchema.color.alias.focusRing}`,
     },
     '&:disabled': {
-      backgroundColor: tokenSchema.color.alias.backgroundDisabled,
+      opacity: 0.4,
       cursor: 'default',
     },
   },
@@ -97,8 +101,7 @@ const formStyles = css({
     height: tokenSchema.size.icon.regular,
     width: tokenSchema.size.icon.regular,
   },
-  '& .rjsf-array-item-remove, & .rjsf-object-property-remove': {
-    backgroundColor: tokenSchema.color.background.critical,
+  '& .rjsf-array-item-remove, & .rjsf-object-property-remove, & .rjsf-remove-optional-data': {
     color: tokenSchema.color.foreground.critical,
   },
   '& .field-description, & .help-block': {
@@ -182,7 +185,15 @@ export function Field({
           formData={formData}
           readonly={!onChange}
           schema={schema}
-          uiSchema={extractUiSchema(schema)}
+          experimental_defaultFormStateBehavior={{
+            emptyObjectFields: 'populateRequiredDefaults',
+          }}
+          uiSchema={{
+            ...extractUiSchema(schema),
+            'ui:globalOptions': {
+              enableOptionalDataFieldForType: ['object'],
+            },
+          }}
           showErrorList={false}
           tagName="div"
           templates={graphConfigTemplates}
