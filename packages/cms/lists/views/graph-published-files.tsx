@@ -17,26 +17,25 @@ export function Field({ field, value }: FieldProps<typeof controller>) {
   return (
     <FieldPrimitive label={field.label} description={field.description}>
       <VStack gap="regular">
-        {[
-          { name: 'config.json', url: config },
-          ...sources,
-        ].map(({ name, url }) => (
-          <TextField
-            key={name}
-            endElement={
-              <ActionButton
-                aria-label={`Copy ${name} URL`}
-                prominence="low"
-                onPress={() => void navigator.clipboard.writeText(url)}
-              >
-                <Icon src={copyIcon} />
-              </ActionButton>
-            }
-            isReadOnly
-            label={name}
-            value={url}
-          />
-        ))}
+        {[{ name: 'config.json', url: config }, ...sources].map(
+          ({ name, url }) => (
+            <TextField
+              key={name}
+              endElement={
+                <ActionButton
+                  aria-label={`Copy ${name} URL`}
+                  prominence="low"
+                  onPress={() => void navigator.clipboard.writeText(url)}
+                >
+                  <Icon src={copyIcon} />
+                </ActionButton>
+              }
+              isReadOnly
+              label={name}
+              value={url}
+            />
+          ),
+        )}
       </VStack>
     </FieldPrimitive>
   )

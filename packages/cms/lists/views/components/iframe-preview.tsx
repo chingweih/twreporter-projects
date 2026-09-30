@@ -30,11 +30,11 @@ export function IframePreview({
   }, [])
 
   return (
-    <VStack gap='regular' minWidth={0}>
-      <Flex gap='small' alignItems='center' minWidth={0}>
+    <VStack gap="regular" minWidth={0}>
+      <Flex gap="small" alignItems="center" minWidth={0}>
         <input
-          type='range'
-          aria-label='Viewport width'
+          type="range"
+          aria-label="Viewport width"
           aria-valuetext={width ? `${width}px` : '100%'}
           min={320}
           max={3840}
@@ -51,7 +51,7 @@ export function IframePreview({
           }}
         />
         <Text
-          size='small'
+          size="small"
           UNSAFE_style={{
             minWidth: '7ch',
             whiteSpace: 'nowrap',
@@ -61,14 +61,14 @@ export function IframePreview({
           {width ? `${width}px` : '100%'}
         </Text>
         <ActionButton
-          aria-label='Zoom out'
+          aria-label="Zoom out"
           isDisabled={zoom === 25}
           onPress={() => setZoom(zoom - 25)}
         >
           <Icon src={minusIcon} />
         </ActionButton>
         <Text
-          size='small'
+          size="small"
           UNSAFE_style={{
             minWidth: '4ch',
             textAlign: 'center',
@@ -78,7 +78,7 @@ export function IframePreview({
           {zoom}%
         </Text>
         <ActionButton
-          aria-label='Zoom in'
+          aria-label="Zoom in"
           isDisabled={zoom === 100}
           onPress={() => setZoom(zoom + 25)}
         >

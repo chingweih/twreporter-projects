@@ -5,10 +5,7 @@ import { useAtomValue, useStore } from 'jotai'
 import { useEffect, useRef, useState } from 'react'
 import { graphComponents } from '../../constants/components'
 import { jsonObjectSchema } from '../../lib/json'
-import {
-  previewUrlWriterAtom,
-  schemaWriterAtom,
-} from './use-graphic-sync'
+import { previewUrlWriterAtom, schemaWriterAtom } from './use-graphic-sync'
 
 export function Field({ field, itemValue }: FieldProps<typeof controller>) {
   const schemaWriter = useAtomValue(schemaWriterAtom)
@@ -25,10 +22,16 @@ export function Field({ field, itemValue }: FieldProps<typeof controller>) {
       label={field.label}
       value={null}
       items={graphComponents}
-      isDisabled={!schemaWriter || !previewUrlWriter || schemaWriter.graphId !== itemValue.id || previewUrlWriter.graphId !== itemValue.id || isLoading}
+      isDisabled={
+        !schemaWriter ||
+        !previewUrlWriter ||
+        schemaWriter.graphId !== itemValue.id ||
+        previewUrlWriter.graphId !== itemValue.id ||
+        isLoading
+      }
       isLoading={isLoading}
       errorMessage={error || undefined}
-      width='100%'
+      width="100%"
       onChange={async (key) => {
         const component = graphComponents.find(({ name }) => name === key)
         if (!component) return
@@ -38,16 +41,26 @@ export function Field({ field, itemValue }: FieldProps<typeof controller>) {
         setIsLoading(true)
         setError('')
         try {
-          const response = await fetch(component.schemaUrl, { signal: controller.signal })
+          const response = await fetch(component.schemaUrl, {
+            signal: controller.signal,
+          })
           if (!response.ok) throw new Error(`HTTP ${response.status}`)
           const schema = jsonObjectSchema.parse(await response.json())
           const currentSchemaWriter = store.get(schemaWriterAtom)
           const currentPreviewUrlWriter = store.get(previewUrlWriterAtom)
-          if (controller.signal.aborted || !currentSchemaWriter || !currentPreviewUrlWriter || currentSchemaWriter.graphId !== itemValue.id || currentPreviewUrlWriter.graphId !== itemValue.id) return
+          if (
+            controller.signal.aborted ||
+            !currentSchemaWriter ||
+            !currentPreviewUrlWriter ||
+            currentSchemaWriter.graphId !== itemValue.id ||
+            currentPreviewUrlWriter.graphId !== itemValue.id
+          )
+            return
           currentSchemaWriter.onChange(JSON.stringify(schema, null, 2))
           currentPreviewUrlWriter.onChange(component.previewUrl)
         } catch {
-          if (!controller.signal.aborted) setError('無法載入元件 Schema，請重試。')
+          if (!controller.signal.aborted)
+            setError('無法載入元件 Schema，請重試。')
         } finally {
           if (!controller.signal.aborted) setIsLoading(false)
         }

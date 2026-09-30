@@ -4,16 +4,7 @@ module.exports = {
     'scope-enum': [
       2,
       'always',
-      [
-        'cms',
-        'cms/ui',
-        'agent',
-        'repo',
-        'deps',
-        'ci',
-        'docs',
-        'changeset',
-      ],
+      ['cms', 'cms/ui', 'agent', 'repo', 'deps', 'ci', 'docs', 'changeset'],
     ],
     'type-enum': [
       2,

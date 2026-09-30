@@ -7,9 +7,14 @@ import { plusIcon } from '@keystar/ui/icon/icons/plusIcon'
 import { trash2Icon } from '@keystar/ui/icon/icons/trash2Icon'
 import { css, tokenSchema } from '@keystar/ui/style'
 import { type FormProps, getDefaultRegistry } from '@rjsf/core'
-import { type ArrayFieldItemTemplateProps, getUiOptions, type IconButtonProps } from '@rjsf/utils'
+import {
+  type ArrayFieldItemTemplateProps,
+  getUiOptions,
+  type IconButtonProps,
+} from '@rjsf/utils'
 
-const { ArrayFieldItemTemplate: DefaultArrayFieldItemTemplate } = getDefaultRegistry().templates
+const { ArrayFieldItemTemplate: DefaultArrayFieldItemTemplate } =
+  getDefaultRegistry().templates
 
 const arrayItemStyles = css({
   minWidth: 0,
@@ -100,7 +105,10 @@ export const graphConfigTemplates = {
   ArrayFieldItemTemplate,
   TitleFieldTemplate: ({ id, title, required, optionalDataControl }) => (
     <legend id={id}>
-      <span>{title}{required && <span className="required">*</span>}</span>
+      <span>
+        {title}
+        {required && <span className="required">*</span>}
+      </span>
       {optionalDataControl}
     </legend>
   ),
@@ -112,7 +120,9 @@ export const graphConfigTemplates = {
         type="button"
         aria-label={label}
         title={label}
-        className={onAddClick ? 'rjsf-add-optional-data' : 'rjsf-remove-optional-data'}
+        className={
+          onAddClick ? 'rjsf-add-optional-data' : 'rjsf-remove-optional-data'
+        }
         onClick={onAddClick ?? onRemoveClick}
       >
         <Icon src={onAddClick ? plusIcon : trash2Icon} />

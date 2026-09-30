@@ -12,13 +12,18 @@ import { useGraphicPreviewSync } from './use-graphic-sync'
 export function Field(props: FieldProps<typeof controller>) {
   const { iframeRef, loaded, currentUrl, loadPreview } =
     useGraphicPreviewSync(props)
-
+  console.log({ loaded })
   return (
-    <VStack gap='regular'>
+    <VStack gap="regular">
       <CustomTextField
         {...props}
         endElement={
-          <ActionButton aria-label='Reload preview' isDisabled={!currentUrl} onPress={loadPreview} prominence='low'>
+          <ActionButton
+            aria-label="Reload preview"
+            isDisabled={!currentUrl}
+            onPress={loadPreview}
+            prominence="low"
+          >
             <Icon src={rotateCcwIcon} />
           </ActionButton>
         }
@@ -26,14 +31,14 @@ export function Field(props: FieldProps<typeof controller>) {
 
       {loaded.url && (
         <>
-          {!loaded.ready && <Text size='small'>Waiting for graphic</Text>}
+          {!loaded.ready && <Text size="small">Waiting for graphic</Text>}
           <IframePreview
             revision={loaded.revision}
             ref={iframeRef}
-            sandbox='allow-scripts allow-same-origin'
-            allow='clipboard-write; loopback-network'
+            sandbox="allow-scripts allow-same-origin"
+            allow="clipboard-write; loopback-network"
             src={loaded.url}
-            title='Graphic preview'
+            title="Graphic preview"
           />
         </>
       )}
