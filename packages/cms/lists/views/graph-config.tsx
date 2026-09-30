@@ -1,12 +1,13 @@
 import { FieldPrimitive } from '@keystar/ui/field'
 import { ScrollView } from '@keystar/ui/layout'
 import { css, tokenSchema } from '@keystar/ui/style'
-import type { controller } from '@keystone-6/core/fields/types/json/views'
+import { type controller, Field as JsonField } from '@keystone-6/core/fields/types/json/views'
 import type { FieldProps } from '@keystone-6/core/types'
 import Form from '@rjsf/core'
 import validator from '@rjsf/validator-ajv8'
 import { extractUiSchema } from '../../lib/graph-config'
 import { decodeJson, jsonObjectSchema } from '../../lib/json'
+import { ColorPicker } from './components/color-picker'
 import { graphConfigTemplates } from './components/graph-config-templates'
 import { useGraphicSync } from './use-graphic-sync'
 
@@ -48,19 +49,21 @@ const formStyles = css({
   '& input, & select, & textarea': {
     backgroundColor: tokenSchema.color.background.canvas,
     border: `${tokenSchema.size.border.regular} solid ${tokenSchema.color.alias.borderIdle}`,
-    borderRadius: tokenSchema.size.radius.regular,
+    borderRadius: 2,
     boxSizing: 'border-box',
     color: tokenSchema.color.foreground.neutral,
-    font: 'inherit',
-    minHeight: tokenSchema.size.element.regular,
-    padding: tokenSchema.size.space.regular,
+    fontFamily: 'inherit',
+    fontSize: 12,
+    lineHeight: 1.5,
+    minHeight: 28,
+    padding: '5px 10px',
     width: '100%',
     '&:focus': {
       borderColor: tokenSchema.color.alias.borderFocused,
       outline: `${tokenSchema.size.alias.focusRing} solid ${tokenSchema.color.alias.focusRing}`,
       outlineOffset: tokenSchema.size.alias.focusRingGap,
     },
-    '&:disabled, &:read-only': {
+    '&:disabled, &[readonly]': {
       backgroundColor: tokenSchema.color.alias.backgroundDisabled,
     },
   },
@@ -120,6 +123,7 @@ const formStyles = css({
     '& > .config-text-two-column': { gridColumn: 'span 1' },
   },
   '& .config-text-two-column, & .config-text-single-column, & .config-text-no-title': {
+    alignContent: 'start',
     alignItems: 'center',
     columnGap: 7,
     gridTemplateColumns: 'auto minmax(0, 1fr)',
@@ -160,19 +164,15 @@ const formStyles = css({
   },
 })
 
-export function Field({
-  field,
-  itemValue,
-  onChange,
-  value,
-}: FieldProps<typeof controller>) {
+export function Field(props: FieldProps<typeof controller>) {
+  const { field, itemValue, onChange, value } = props
   useGraphicSync('config', { itemValue, onChange })
   const schema = decodeJson(
     String(itemValue.schema ?? ''),
     jsonObjectSchema,
     {},
   )
-  const formData = decodeJson(value, jsonObjectSchema, {})
+  const formData = decodeJson(value || '{}', jsonObjectSchema.nullable(), null)
 
   return (
     <FieldPrimitive
@@ -180,7 +180,24 @@ export function Field({
       description={field.description ?? undefined}
     >
       <ScrollView UNSAFE_style={{ maxHeight: `calc(100vh - ${64+24+54+24+64+30}px)` }}>
-        <Form
+        <details className={css({
+          marginBottom: tokenSchema.size.space.large,
+          '& summary': {
+            cursor: 'pointer',
+            fontSize: 12,
+            marginBottom: tokenSchema.size.space.regular,
+          },
+          '& textarea': {
+            borderRadius: 2,
+            fontSize: 12,
+            minHeight: 240,
+            padding: '5px 10px',
+          },
+        })}>
+          <summary>編輯 config.json</summary>
+          <JsonField {...props} autoFocus={false} forceValidation={props.forceValidation || formData === null} />
+        </details>
+        {formData && <Form
           className={formStyles}
           formData={formData}
           readonly={!onChange}
@@ -197,9 +214,10 @@ export function Field({
           showErrorList={false}
           tagName="div"
           templates={graphConfigTemplates}
+          widgets={{ color: ColorPicker }}
           validator={validator}
           onChange={({ formData }) => onChange?.(JSON.stringify(formData))}
-        />
+        />}
       </ScrollView>
     </FieldPrimitive>
   )
