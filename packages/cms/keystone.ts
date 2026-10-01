@@ -57,6 +57,7 @@ export default withAuth(
     },
 
     graphql: {
+      bodyParser: { limit: '10mb' },
       apolloConfig: {
         introspection: true,
       },
