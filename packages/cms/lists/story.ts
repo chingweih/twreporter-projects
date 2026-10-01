@@ -22,6 +22,7 @@ export const Story: Lists.Story = list({
       isIndexed: 'unique',
     }),
     graphs: relationship({ ref: 'Graph.story', many: true }),
+    illustrations: relationship({ ref: 'Illustration.story', many: true }),
     createdAt: timestamp({ defaultValue: { kind: 'now' } }),
     updatedAt: timestamp({ db: { updatedAt: true } }),
   },

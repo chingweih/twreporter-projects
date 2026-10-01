@@ -16,6 +16,7 @@ import { authenticatedAccess } from './access'
 // the generated types from './generated/keystone/types'
 import type { Lists } from './generated/keystone/types'
 import { Graph } from './lists/graph'
+import { Illustration } from './lists/illustration'
 import { Story } from './lists/story'
 
 export const lists = {
@@ -48,4 +49,5 @@ export const lists = {
   }),
   Story,
   Graph,
+  Illustration,
 } satisfies Lists

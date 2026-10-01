@@ -123,6 +123,8 @@ type Story {
   slug: String
   graphs(where: GraphWhereInput! = {}, orderBy: [GraphOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: GraphWhereUniqueInput): [Graph!]
   graphsCount(where: GraphWhereInput! = {}): Int
+  illustrations(where: IllustrationWhereInput! = {}, orderBy: [IllustrationOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: IllustrationWhereUniqueInput): [Illustration!]
+  illustrationsCount(where: IllustrationWhereInput! = {}): Int
   createdAt: DateTime
   updatedAt: DateTime
 }
@@ -140,6 +142,7 @@ input StoryWhereInput {
   name: StringFilter
   slug: StringFilter
   graphs: GraphManyRelationFilter
+  illustrations: IllustrationManyRelationFilter
   createdAt: DateTimeNullableFilter
   updatedAt: DateTimeNullableFilter
 }
@@ -148,6 +151,12 @@ input GraphManyRelationFilter {
   every: GraphWhereInput
   some: GraphWhereInput
   none: GraphWhereInput
+}
+
+input IllustrationManyRelationFilter {
+  every: IllustrationWhereInput
+  some: IllustrationWhereInput
+  none: IllustrationWhereInput
 }
 
 input StoryOrderByInput {
@@ -162,6 +171,7 @@ input StoryUpdateInput {
   name: String
   slug: String
   graphs: GraphRelateToManyForUpdateInput
+  illustrations: IllustrationRelateToManyForUpdateInput
   createdAt: DateTime
   updatedAt: DateTime
 }
@@ -173,6 +183,13 @@ input GraphRelateToManyForUpdateInput {
   connect: [GraphWhereUniqueInput!]
 }
 
+input IllustrationRelateToManyForUpdateInput {
+  disconnect: [IllustrationWhereUniqueInput!]
+  set: [IllustrationWhereUniqueInput!]
+  create: [IllustrationCreateInput!]
+  connect: [IllustrationWhereUniqueInput!]
+}
+
 input StoryUpdateArgs {
   where: StoryWhereUniqueInput!
   data: StoryUpdateInput!
@@ -182,6 +199,7 @@ input StoryCreateInput {
   name: String
   slug: String
   graphs: GraphRelateToManyForCreateInput
+  illustrations: IllustrationRelateToManyForCreateInput
   createdAt: DateTime
   updatedAt: DateTime
 }
@@ -190,6 +208,12 @@ input GraphRelateToManyForCreateInput {
   create: [GraphCreateInput!]
   connect: [GraphWhereUniqueInput!]
   set: [GraphWhereUniqueInput!]
+}
+
+input IllustrationRelateToManyForCreateInput {
+  create: [IllustrationCreateInput!]
+  connect: [IllustrationWhereUniqueInput!]
+  set: [IllustrationWhereUniqueInput!]
 }
 
 type Graph {
@@ -278,6 +302,90 @@ input StoryRelateToOneForCreateInput {
   connect: StoryWhereUniqueInput
 }
 
+type Illustration {
+  id: ID!
+  name: String
+  slug: String
+  story: Story
+  hd: String
+  desktop: String
+  tablet: String
+  mobile: String
+  draftPreviews: JSON
+  draft: JSON
+  publishedFiles: JSON
+  publishedAt: DateTime
+  createdAt: DateTime
+  updatedAt: DateTime
+}
+
+input IllustrationWhereUniqueInput {
+  id: ID
+}
+
+input IllustrationWhereInput {
+  AND: [IllustrationWhereInput!]
+  OR: [IllustrationWhereInput!]
+  NOT: [IllustrationWhereInput!]
+  id: IDFilter
+  name: StringFilter
+  slug: StringFilter
+  story: StoryWhereInput
+  hd: StringFilter
+  desktop: StringFilter
+  tablet: StringFilter
+  mobile: StringFilter
+  publishedAt: DateTimeNullableFilter
+  createdAt: DateTimeNullableFilter
+  updatedAt: DateTimeNullableFilter
+}
+
+input IllustrationOrderByInput {
+  id: OrderDirection
+  name: OrderDirection
+  slug: OrderDirection
+  hd: OrderDirection
+  desktop: OrderDirection
+  tablet: OrderDirection
+  mobile: OrderDirection
+  publishedAt: OrderDirection
+  createdAt: OrderDirection
+  updatedAt: OrderDirection
+}
+
+input IllustrationUpdateInput {
+  name: String
+  slug: String
+  story: StoryRelateToOneForUpdateInput
+  hd: String
+  desktop: String
+  tablet: String
+  mobile: String
+  draft: JSON
+  publishedAt: DateTime
+  createdAt: DateTime
+  updatedAt: DateTime
+}
+
+input IllustrationUpdateArgs {
+  where: IllustrationWhereUniqueInput!
+  data: IllustrationUpdateInput!
+}
+
+input IllustrationCreateInput {
+  name: String
+  slug: String
+  story: StoryRelateToOneForCreateInput
+  hd: String
+  desktop: String
+  tablet: String
+  mobile: String
+  draft: JSON
+  publishedAt: DateTime
+  createdAt: DateTime
+  updatedAt: DateTime
+}
+
 """
 The `JSON` scalar type represents JSON values as specified by [ECMA-404](http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf).
 """
@@ -304,6 +412,16 @@ type Mutation {
   deleteGraphs(where: [GraphWhereUniqueInput!]!): [Graph]
   publishGraph(where: GraphWhereUniqueInput!): Graph
   publishGraphs(data: [PublishGraphArgs!]!): [Graph]
+  createIllustration(data: IllustrationCreateInput!): Illustration
+  createIllustrations(data: [IllustrationCreateInput!]!): [Illustration]
+  updateIllustration(where: IllustrationWhereUniqueInput!, data: IllustrationUpdateInput!): Illustration
+  updateIllustrations(data: [IllustrationUpdateArgs!]!): [Illustration]
+  deleteIllustration(where: IllustrationWhereUniqueInput!): Illustration
+  deleteIllustrations(where: [IllustrationWhereUniqueInput!]!): [Illustration]
+  refreshIllustration(where: IllustrationWhereUniqueInput!): Illustration
+  refreshIllustrations(data: [RefreshIllustrationArgs!]!): [Illustration]
+  publishIllustration(where: IllustrationWhereUniqueInput!): Illustration
+  publishIllustrations(data: [PublishIllustrationArgs!]!): [Illustration]
   endSession: Boolean!
   authenticateUserWithPassword(email: String!, password: String!): UserAuthenticationWithPasswordResult
 }
@@ -323,6 +441,14 @@ input PublishGraphArgs {
   where: GraphWhereUniqueInput!
 }
 
+input RefreshIllustrationArgs {
+  where: IllustrationWhereUniqueInput!
+}
+
+input PublishIllustrationArgs {
+  where: IllustrationWhereUniqueInput!
+}
+
 type Query {
   user(where: UserWhereUniqueInput!): User
   users(where: UserWhereInput! = {}, orderBy: [UserOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: UserWhereUniqueInput): [User!]
@@ -333,6 +459,9 @@ type Query {
   graph(where: GraphWhereUniqueInput!): Graph
   graphs(where: GraphWhereInput! = {}, orderBy: [GraphOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: GraphWhereUniqueInput): [Graph!]
   graphsCount(where: GraphWhereInput! = {}): Int
+  illustration(where: IllustrationWhereUniqueInput!): Illustration
+  illustrations(where: IllustrationWhereInput! = {}, orderBy: [IllustrationOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: IllustrationWhereUniqueInput): [Illustration!]
+  illustrationsCount(where: IllustrationWhereInput! = {}): Int
   keystone: KeystoneMeta!
   authenticatedItem: User
 }
