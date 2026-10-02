@@ -12,7 +12,6 @@ import { useGraphicPreviewSync } from './use-graphic-sync'
 export function Field(props: FieldProps<typeof controller>) {
   const { iframeRef, loaded, currentUrl, loadPreview } =
     useGraphicPreviewSync(props)
-  console.log({ loaded })
   return (
     <VStack gap="regular">
       <CustomTextField
