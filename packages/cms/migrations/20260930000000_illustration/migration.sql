@@ -9,6 +9,7 @@ CREATE TABLE "Illustration" (
     "tablet" TEXT NOT NULL DEFAULT '',
     "mobile" TEXT NOT NULL DEFAULT '',
     "draft" JSONB DEFAULT '{}',
+    "publishedDirectory" TEXT NOT NULL DEFAULT '',
     "publishedAt" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3),
@@ -17,7 +18,7 @@ CREATE TABLE "Illustration" (
 );
 
 -- CreateIndex
-CREATE INDEX "Illustration_story_idx" ON "Illustration"("story");
+CREATE UNIQUE INDEX "Illustration_storyId_slug_key" ON "Illustration"("story", "slug");
 
 -- AddForeignKey
 ALTER TABLE "Illustration" ADD CONSTRAINT "Illustration_story_fkey" FOREIGN KEY ("story") REFERENCES "Story"("id") ON DELETE SET NULL ON UPDATE CASCADE;

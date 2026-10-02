@@ -46,19 +46,20 @@ model Graph {
 }
 
 model Illustration {
-  id          String    @id @default(cuid())
-  name        String    @default("")
-  slug        String    @default("")
-  story       Story?    @relation("Illustration_story", fields: [storyId], references: [id])
-  storyId     String?   @map("story")
-  hd          String    @default("")
-  desktop     String    @default("")
-  tablet      String    @default("")
-  mobile      String    @default("")
-  draft       Json?     @default("{}")
-  publishedAt DateTime?
-  createdAt   DateTime? @default(now())
-  updatedAt   DateTime? @updatedAt
+  id                 String    @id @default(cuid())
+  name               String    @default("")
+  slug               String    @default("")
+  story              Story?    @relation("Illustration_story", fields: [storyId], references: [id])
+  storyId            String?   @map("story")
+  hd                 String    @default("")
+  desktop            String    @default("")
+  tablet             String    @default("")
+  mobile             String    @default("")
+  draft              Json?     @default("{}")
+  publishedDirectory String    @default("")
+  publishedAt        DateTime?
+  createdAt          DateTime? @default(now())
+  updatedAt          DateTime? @updatedAt
 
-  @@index([storyId])
+  @@unique([storyId, slug])
 }

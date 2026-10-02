@@ -71,7 +71,10 @@ export const fetchFigmaImages = async ({
 
     const response = await fetch(
       `https://api.figma.com/v1/images/${fileKey}?${params}`,
-      { headers: { 'X-Figma-Token': token } },
+      {
+        headers: { 'X-Figma-Token': token },
+        signal: AbortSignal.timeout(30_000),
+      },
     )
     if (!response.ok) {
       throw new Error(
@@ -88,7 +91,9 @@ export const fetchFigmaImages = async ({
         if (!imageUrl) {
           throw new Error(`Figma returned no image for node ${nodeId}`)
         }
-        const imageResponse = await fetch(imageUrl)
+        const imageResponse = await fetch(imageUrl, {
+          signal: AbortSignal.timeout(30_000),
+        })
         if (!imageResponse.ok) {
           throw new Error(
             `Failed to download Figma image (${imageResponse.status})`,

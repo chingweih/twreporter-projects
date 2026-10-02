@@ -16,6 +16,7 @@ import { session, withAuth } from './auth.ts'
 import { env } from './env.ts'
 import type { TypeInfo } from './generated/keystone/types'
 // to keep this file tidy, we define our schema in a different file
+import { illustrationDraftFile } from './lists/actions/illustration-publishing.ts'
 import { lists } from './schema.ts'
 
 export default withAuth(
@@ -65,7 +66,26 @@ export default withAuth(
     },
     lists,
     server: {
-      extendExpressApp: (app) => {
+      extendExpressApp: (app, context) => {
+        app.get('/illustration-drafts/:id/:file', async (req, res) => {
+          const requestContext = await context.withRequest(req, res)
+          if (!requestContext.session) {
+            res.status(401).end()
+            return
+          }
+          const file = String(req.params.file)
+          const viewport = file.endsWith('.png')
+            ? file.slice(0, -'.png'.length)
+            : ''
+          const path = illustrationDraftFile(String(req.params.id), viewport)
+          if (!path) {
+            res.status(404).end()
+            return
+          }
+          res.sendFile(path, (error) => {
+            if (error && !res.headersSent) res.status(404).end()
+          })
+        })
         app.use(
           '/storage',
           express.static(env.STORAGE_PATH, {

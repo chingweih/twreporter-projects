@@ -3,12 +3,28 @@ import { relationship, text, timestamp } from '@keystone-6/core/fields'
 import { authenticatedAccess } from '../access'
 import type { Lists } from '../generated/keystone/types'
 import { pathSegmentPattern } from '../lib/contracts/graph'
+import { removeIllustrationFiles } from './actions/illustration-publishing'
 
 export const Story: Lists.Story = list({
   ui: {
     label: '專題／題目',
   },
   access: authenticatedAccess,
+  hooks: {
+    beforeOperation: async ({ operation, item, context }) => {
+      if (operation !== 'delete' || !item) return
+      const illustrations = await context.sudo().db.Illustration.findMany({
+        where: { story: { id: { equals: item.id } } },
+      })
+      for (const illustration of illustrations) {
+        await removeIllustrationFiles(illustration)
+        await context.sudo().db.Illustration.updateOne({
+          where: { id: illustration.id },
+          data: { publishedAt: null, publishedDirectory: '', draft: {} },
+        })
+      }
+    },
+  },
   fields: {
     name: text({ validation: { isRequired: true } }),
     slug: text({

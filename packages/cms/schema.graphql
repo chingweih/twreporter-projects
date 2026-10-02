@@ -314,6 +314,7 @@ type Illustration {
   draftPreviews: JSON
   draft: JSON
   publishedFiles: JSON
+  publishedDirectory: String
   publishedAt: DateTime
   createdAt: DateTime
   updatedAt: DateTime
@@ -335,6 +336,7 @@ input IllustrationWhereInput {
   desktop: StringFilter
   tablet: StringFilter
   mobile: StringFilter
+  publishedDirectory: StringFilter
   publishedAt: DateTimeNullableFilter
   createdAt: DateTimeNullableFilter
   updatedAt: DateTimeNullableFilter
@@ -348,6 +350,7 @@ input IllustrationOrderByInput {
   desktop: OrderDirection
   tablet: OrderDirection
   mobile: OrderDirection
+  publishedDirectory: OrderDirection
   publishedAt: OrderDirection
   createdAt: OrderDirection
   updatedAt: OrderDirection
@@ -362,6 +365,7 @@ input IllustrationUpdateInput {
   tablet: String
   mobile: String
   draft: JSON
+  publishedDirectory: String
   publishedAt: DateTime
   createdAt: DateTime
   updatedAt: DateTime
@@ -381,6 +385,7 @@ input IllustrationCreateInput {
   tablet: String
   mobile: String
   draft: JSON
+  publishedDirectory: String
   publishedAt: DateTime
   createdAt: DateTime
   updatedAt: DateTime

@@ -16,6 +16,7 @@ import {
   getIllustrationPublication,
   publishIllustration,
   refreshIllustrationDrafts,
+  removeIllustrationFiles,
 } from './actions/illustration-publishing'
 
 const g = gWithContext<Context>()
@@ -84,6 +85,10 @@ export const Illustration: Lists.Illustration = list({
     label: '圖解',
   },
   access: authenticatedAccess,
+  db: {
+    extendPrismaSchema: (schema) =>
+      schema.replace('@@index([storyId])', '@@unique([storyId, slug])'),
+  },
   hooks: {
     validate: async ({
       operation,
@@ -94,10 +99,17 @@ export const Illustration: Lists.Illustration = list({
     }) => {
       if (operation === 'delete') return
 
-      if (operation === 'create' && !resolvedData.story) {
+      const storyUpdate = resolvedData.story as
+        | { connect?: { id?: string }; disconnect?: boolean }
+        | null
+        | undefined
+      if (operation === 'create' && !storyUpdate) {
         addValidationError('Story is required')
       }
-      if (operation === 'update' && resolvedData.story === null) {
+      if (
+        operation === 'update' &&
+        (storyUpdate === null || storyUpdate?.disconnect)
+      ) {
         addValidationError('Story is required')
       }
 
@@ -107,8 +119,10 @@ export const Illustration: Lists.Illustration = list({
       )
 
       const storyId =
-        (resolvedData.story as { connect?: { id?: string } } | null | undefined)
-          ?.connect?.id ?? item?.storyId
+        storyUpdate?.connect?.id ??
+        (storyUpdate === null || storyUpdate?.disconnect
+          ? undefined
+          : item?.storyId)
       const slug = resolvedData.slug?.toString() ?? item?.slug
       if (storyId && slug) {
         await assertUniqueSlugInStory({
@@ -120,9 +134,13 @@ export const Illustration: Lists.Illustration = list({
         })
       }
     },
+    beforeOperation: async ({ operation, item }) => {
+      if (operation !== 'delete' || !item) return
+      await removeIllustrationFiles(item)
+    },
     afterOperation: async ({ operation, item, context }) => {
       if (operation !== 'create' || !item) return
-      await refreshIllustrationDrafts(context, item.id)
+      await refreshIllustrationDrafts(context, item.id, 'record')
     },
   },
   actions: {
@@ -288,6 +306,15 @@ export const Illustration: Lists.Illustration = list({
           ui: {
             label: '已發佈檔案',
             views: './lists/views/illustration-published-files',
+          },
+        }),
+        publishedDirectory: text({
+          defaultValue: '',
+          access: { create: () => false, update: () => false },
+          ui: {
+            createView: { fieldMode: 'hidden' },
+            itemView: { fieldMode: 'hidden' },
+            listView: { fieldMode: 'hidden' },
           },
         }),
         publishedAt: timestamp({
