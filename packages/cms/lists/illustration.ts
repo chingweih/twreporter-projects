@@ -8,7 +8,6 @@ import {
 } from '@keystone-6/core/fields'
 import { authenticatedAccess, isAuthenticated } from '../access'
 import type { Context, Lists } from '../generated/keystone/types'
-import { pathSegmentPattern } from '../lib/contracts/graph'
 import { illustrationViewports } from '../lib/contracts/illustration'
 import { parseFigmaNodeUrl } from '../lib/figma'
 import {
@@ -54,49 +53,13 @@ const validateViewportUrls = (
   }
 }
 
-const assertUniqueSlugInStory = async ({
-  context,
-  storyId,
-  slug,
-  itemId,
-  addValidationError,
-}: {
-  context: Context
-  storyId: string
-  slug: string
-  itemId?: string
-  addValidationError: (error: string) => void
-}) => {
-  const duplicates = await context.sudo().db.Illustration.findMany({
-    where: {
-      story: { id: { equals: storyId } },
-      slug: { equals: slug },
-      ...(itemId ? { id: { not: { equals: itemId } } } : {}),
-    },
-    take: 1,
-  })
-  if (duplicates.length > 0) {
-    addValidationError('Slug must be unique within the story')
-  }
-}
-
 export const Illustration: Lists.Illustration = list({
   ui: {
     label: '圖解',
   },
   access: authenticatedAccess,
-  db: {
-    extendPrismaSchema: (schema) =>
-      schema.replace('@@index([storyId])', '@@unique([storyId, slug])'),
-  },
   hooks: {
-    validate: async ({
-      operation,
-      resolvedData,
-      item,
-      context,
-      addValidationError,
-    }) => {
+    validate: ({ operation, resolvedData, item, addValidationError }) => {
       if (operation === 'delete') return
 
       const storyUpdate = resolvedData.story as
@@ -117,22 +80,6 @@ export const Illustration: Lists.Illustration = list({
         readViewportUrls(resolvedData, item),
         addValidationError,
       )
-
-      const storyId =
-        storyUpdate?.connect?.id ??
-        (storyUpdate === null || storyUpdate?.disconnect
-          ? undefined
-          : item?.storyId)
-      const slug = resolvedData.slug?.toString() ?? item?.slug
-      if (storyId && slug) {
-        await assertUniqueSlugInStory({
-          context,
-          storyId,
-          slug,
-          itemId: item?.id,
-          addValidationError,
-        })
-      }
     },
     beforeOperation: async ({ operation, item }) => {
       if (operation !== 'delete' || !item) return
@@ -206,19 +153,6 @@ export const Illustration: Lists.Illustration = list({
           validation: { isRequired: true },
           ui: {
             label: '圖解名（內部識別）',
-            itemView: { fieldMode: 'edit' },
-          },
-        }),
-        slug: text({
-          validation: {
-            isRequired: true,
-            match: {
-              regex: pathSegmentPattern,
-              explanation: 'Use lowercase words separated by single hyphens',
-            },
-          },
-          ui: {
-            label: '網址名稱',
             itemView: { fieldMode: 'edit' },
           },
         }),

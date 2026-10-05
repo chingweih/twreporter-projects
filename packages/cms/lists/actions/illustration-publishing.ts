@@ -32,15 +32,11 @@ const filledViewports = (
   })
 
 const viewportSnapshot = (
-  item: Pick<
-    Lists.Illustration.Item,
-    IllustrationViewport | 'storyId' | 'slug'
-  >,
+  item: Pick<Lists.Illustration.Item, IllustrationViewport | 'storyId'>,
   storySlug: string,
 ) =>
   JSON.stringify({
     storyId: item.storyId,
-    slug: item.slug,
     storySlug,
     viewports: filledViewports(item),
   })
@@ -219,20 +215,8 @@ const publishIllustrationOnce = async (
     throw new Error('At least one viewport Figma URL is required')
   }
 
-  const duplicates = await sudoContext.db.Illustration.findMany({
-    where: {
-      story: { id: { equals: item.storyId } },
-      slug: { equals: item.slug },
-      id: { not: { equals: item.id } },
-    },
-    take: 1,
-  })
-  if (duplicates.length > 0) {
-    throw new Error('Slug must be unique within the story')
-  }
-
   const snapshot = viewportSnapshot(item, story.slug)
-  const relativeDirectory = `stories/${story.slug}/illustrations/${item.slug}`
+  const relativeDirectory = `stories/${story.slug}/illustrations/${item.id}`
   const nodes = viewports.map(({ viewport, url }) => ({
     key: viewport,
     url,

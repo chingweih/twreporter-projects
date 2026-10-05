@@ -305,7 +305,6 @@ input StoryRelateToOneForCreateInput {
 type Illustration {
   id: ID!
   name: String
-  slug: String
   story: Story
   hd: String
   desktop: String
@@ -330,7 +329,6 @@ input IllustrationWhereInput {
   NOT: [IllustrationWhereInput!]
   id: IDFilter
   name: StringFilter
-  slug: StringFilter
   story: StoryWhereInput
   hd: StringFilter
   desktop: StringFilter
@@ -345,7 +343,6 @@ input IllustrationWhereInput {
 input IllustrationOrderByInput {
   id: OrderDirection
   name: OrderDirection
-  slug: OrderDirection
   hd: OrderDirection
   desktop: OrderDirection
   tablet: OrderDirection
@@ -358,7 +355,6 @@ input IllustrationOrderByInput {
 
 input IllustrationUpdateInput {
   name: String
-  slug: String
   story: StoryRelateToOneForUpdateInput
   hd: String
   desktop: String
@@ -378,7 +374,6 @@ input IllustrationUpdateArgs {
 
 input IllustrationCreateInput {
   name: String
-  slug: String
   story: StoryRelateToOneForCreateInput
   hd: String
   desktop: String

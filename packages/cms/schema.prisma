@@ -48,7 +48,6 @@ model Graph {
 model Illustration {
   id                 String    @id @default(cuid())
   name               String    @default("")
-  slug               String    @default("")
   story              Story?    @relation("Illustration_story", fields: [storyId], references: [id])
   storyId            String?   @map("story")
   hd                 String    @default("")
@@ -61,5 +60,5 @@ model Illustration {
   createdAt          DateTime? @default(now())
   updatedAt          DateTime? @updatedAt
 
-  @@unique([storyId, slug])
+  @@index([storyId])
 }
