@@ -23,12 +23,6 @@ const storagePath = (relative: string) => {
 
 const draftRoot = () => resolve(storageRoot(), '..', 'illustration-drafts')
 
-const storageBaseUrl = () => {
-  const baseUrl = new URL(env.STORAGE_BASE_URL)
-  baseUrl.pathname = `${baseUrl.pathname.replace(/\/+$/, '')}/`
-  return baseUrl
-}
-
 const filledViewports = (
   item: Pick<Lists.Illustration.Item, IllustrationViewport>,
 ) =>
@@ -82,20 +76,14 @@ export const getIllustrationDraftPreviews = async (
   if (!item) return null
 
   const draft = illustrationDraftSchema.parse(item.draft ?? {})
-  const origin = new URL(env.STORAGE_BASE_URL).origin
 
   return illustrationViewports.flatMap((viewport) => {
     const entry = draft[viewport]
     if (!entry) return []
-    const url = new URL(
-      `/illustration-drafts/${item.id}/${viewport}.png`,
-      origin,
-    )
-    url.searchParams.set('t', entry.fetchedAt)
     return [
       {
         viewport,
-        url: url.href,
+        url: `/illustration-drafts/${item.id}/${viewport}.png?t=${encodeURIComponent(entry.fetchedAt)}`,
         fetchedAt: entry.fetchedAt,
         ...(entry.error ? { error: entry.error } : {}),
       },
@@ -127,7 +115,8 @@ export const getIllustrationPublication = async (
     throw error
   }
 
-  const baseUrl = storageBaseUrl()
+  const baseUrl = new URL(env.STORAGE_BASE_URL)
+  baseUrl.pathname = `${baseUrl.pathname.replace(/\/+$/, '')}/`
   return {
     urls: names
       .filter((name) =>

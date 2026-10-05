@@ -18,7 +18,7 @@ CREATE TABLE "Illustration" (
 );
 
 -- CreateIndex
-CREATE UNIQUE INDEX "Illustration_storyId_slug_key" ON "Illustration"("story", "slug");
+CREATE UNIQUE INDEX "Illustration_story_slug_key" ON "Illustration"("story", "slug");
 
 -- AddForeignKey
 ALTER TABLE "Illustration" ADD CONSTRAINT "Illustration_story_fkey" FOREIGN KEY ("story") REFERENCES "Story"("id") ON DELETE SET NULL ON UPDATE CASCADE;

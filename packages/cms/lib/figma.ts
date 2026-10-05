@@ -14,7 +14,10 @@ export const parseFigmaNodeUrl = (url: string) => {
     throw new Error(`Invalid Figma URL: ${url}`)
   }
 
-  if (!parsed.hostname.endsWith('figma.com')) {
+  if (
+    parsed.hostname !== 'figma.com' &&
+    !parsed.hostname.endsWith('.figma.com')
+  ) {
     throw new Error(`Not a Figma URL: ${url}`)
   }
 

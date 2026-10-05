@@ -33,7 +33,7 @@ export const illustrationPublishedFilesSchema = z.array(
 export const illustrationDraftPreviewSchema = z.array(
   z.object({
     viewport: illustrationViewportSchema,
-    url: z.url(),
+    url: z.string().startsWith('/'),
     fetchedAt: z.string(),
     error: z.string().optional(),
   }),
