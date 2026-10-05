@@ -21,7 +21,7 @@ const storagePath = (relative: string) => {
   return path
 }
 
-const draftRoot = () => resolve(storageRoot(), '..', 'illustration-drafts')
+const draftRoot = () => resolve(storageRoot(), 'illustration-drafts')
 
 const filledViewports = (
   item: Pick<Lists.Illustration.Item, IllustrationViewport>,
