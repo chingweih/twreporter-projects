@@ -6,4 +6,5 @@ export const isAuthenticated = ({
   session?: Context['session']
 }) => Boolean(session)
 
-export const authenticatedAccess = isAuthenticated satisfies Lists.Graph['access']
+export const authenticatedAccess =
+  isAuthenticated satisfies Lists.Graph['access']

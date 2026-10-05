@@ -4,7 +4,10 @@ import type { FieldProps } from '@keystone-6/core/types'
 import { atom, useStore } from 'jotai'
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { z } from 'zod'
-import { graphPublishedFilesSchema, graphSourcesValueSchema } from '../../lib/contracts/graph'
+import {
+  graphPublishedFilesSchema,
+  graphSourcesValueSchema,
+} from '../../lib/contracts/graph'
 import { decodeJson, jsonObjectSchema } from '../../lib/json'
 
 export const GraphicMessageType = {
@@ -20,7 +23,12 @@ const configWriterAtom = atom<{
 const sourcesWriterAtom = atom<typeof configWriterAtom.init>(null)
 export const schemaWriterAtom = atom<typeof configWriterAtom.init>(null)
 export const previewUrlWriterAtom = atom<typeof configWriterAtom.init>(null)
-const writers = { config: configWriterAtom, sources: sourcesWriterAtom, schema: schemaWriterAtom, previewUrl: previewUrlWriterAtom }
+const writers = {
+  config: configWriterAtom,
+  sources: sourcesWriterAtom,
+  schema: schemaWriterAtom,
+  previewUrl: previewUrlWriterAtom,
+}
 
 const messageSchema = z.union([
   z.object({ type: z.literal(GraphicMessageType.Ready) }),
@@ -46,7 +54,9 @@ function normalizeGraphicPreviewUrl(
   url.searchParams.set('full', 'true')
   url.searchParams.set('edit', 'true')
   url.searchParams.set('singleStory', 'true')
-  const publication = graphPublishedFilesSchema.safeParse(itemValue.publishedFiles)
+  const publication = graphPublishedFilesSchema.safeParse(
+    itemValue.publishedFiles,
+  )
   if (!publication.success) return url.href
 
   const defaults = {
@@ -59,7 +69,10 @@ function normalizeGraphicPreviewUrl(
     if (!url.searchParams.has(field) && publishedUrl) {
       url.searchParams.set(field, publishedUrl)
     }
-    if (url.searchParams.has(field) && !args.some((arg) => arg.startsWith(`${field}:`))) {
+    if (
+      url.searchParams.has(field) &&
+      !args.some((arg) => arg.startsWith(`${field}:`))
+    ) {
       args.push(`${field}:url`)
     }
   }
@@ -69,7 +82,10 @@ function normalizeGraphicPreviewUrl(
 
 export function useGraphicSync(
   field: keyof typeof writers,
-  { itemValue, onChange }: Pick<FieldProps<typeof jsonController>, 'itemValue' | 'onChange'>,
+  {
+    itemValue,
+    onChange,
+  }: Pick<FieldProps<typeof jsonController>, 'itemValue' | 'onChange'>,
 ) {
   const graphId = z.string().catch('').parse(itemValue.id)
   const store = useStore()
@@ -79,17 +95,25 @@ export function useGraphicSync(
     if (!graphId || !onChange) return
     const writer = { graphId, onChange }
     store.set(writerAtom, writer)
-    return () => store.set(writerAtom, (current) => current === writer ? null : current)
+    return () =>
+      store.set(writerAtom, (current) => (current === writer ? null : current))
   }, [graphId, onChange, store, writerAtom])
 }
 
-export function useGraphicPreviewSync({ itemValue, value, onChange }: FieldProps<typeof textController>) {
+export function useGraphicPreviewSync({
+  itemValue,
+  value,
+  onChange,
+}: FieldProps<typeof textController>) {
   useGraphicSync('previewUrl', {
     itemValue,
-    onChange: onChange ? (url) => onChange({
-      ...value,
-      inner: { kind: 'value', value: url },
-    }) : undefined,
+    onChange: onChange
+      ? (url) =>
+          onChange({
+            ...value,
+            inner: { kind: 'value', value: url },
+          })
+      : undefined,
   })
   const iframeRef = useRef<HTMLIFrameElement>(null)
   const lastState = useRef('')
@@ -97,22 +121,35 @@ export function useGraphicPreviewSync({ itemValue, value, onChange }: FieldProps
   const store = useStore()
   const configValue = String(itemValue.config ?? '')
   const sourcesValue = String(itemValue.sources ?? '')
-  const state = useMemo(() => ({
-    config: decodeJson(configValue, jsonObjectSchema, {}),
-    sources: decodeJson(sourcesValue, graphSourcesValueSchema, []),
-  }), [configValue, sourcesValue])
+  const state = useMemo(
+    () => ({
+      config: decodeJson(configValue, jsonObjectSchema, {}),
+      sources: decodeJson(sourcesValue, graphSourcesValueSchema, []),
+    }),
+    [configValue, sourcesValue],
+  )
   const stateJson = JSON.stringify(state)
-  const currentUrl = value.inner.kind === 'value' ? value.inner.value : value.inner.prev
-  const savedUrl = value.kind === 'update'
-    ? value.initial.kind === 'value' ? value.initial.value : value.initial.prev
-    : currentUrl
+  const currentUrl =
+    value.inner.kind === 'value' ? value.inner.value : value.inner.prev
+  const savedUrl =
+    value.kind === 'update'
+      ? value.initial.kind === 'value'
+        ? value.initial.value
+        : value.initial.prev
+      : currentUrl
   const [loaded, setLoaded] = useState({
-    url: normalizeGraphicPreviewUrl(savedUrl, itemValue), revision: 0, ready: false,
+    url: normalizeGraphicPreviewUrl(savedUrl, itemValue),
+    revision: 0,
+    ready: false,
   })
 
   const receiveMessage = useEffectEvent((event: MessageEvent) => {
     const origin = new URL(loaded.url, window.location.href).origin
-    if (event.origin !== origin || event.source !== iframeRef.current?.contentWindow) return
+    if (
+      event.origin !== origin ||
+      event.source !== iframeRef.current?.contentWindow
+    )
+      return
     const result = messageSchema.safeParse(event.data)
     if (!result.success) return
     const message = result.data
@@ -120,7 +157,8 @@ export function useGraphicPreviewSync({ itemValue, value, onChange }: FieldProps
     if (message.type === GraphicMessageType.Ready) {
       lastState.current = stateJson
       iframeRef.current?.contentWindow?.postMessage(
-        { type: GraphicMessageType.Set, state }, origin,
+        { type: GraphicMessageType.Set, state },
+        origin,
       )
       setLoaded((current) => ({ ...current, ready: true }))
       return
@@ -132,7 +170,10 @@ export function useGraphicPreviewSync({ itemValue, value, onChange }: FieldProps
     const next = JSON.stringify(message.value)
     if (next === JSON.stringify(state[message.field])) return
     // The next Keystone render already represents this incoming update.
-    lastState.current = JSON.stringify({ ...state, [message.field]: message.value })
+    lastState.current = JSON.stringify({
+      ...state,
+      [message.field]: message.value,
+    })
     writer.onChange(next)
   })
 
@@ -155,8 +196,11 @@ export function useGraphicPreviewSync({ itemValue, value, onChange }: FieldProps
     iframeRef,
     loaded,
     currentUrl,
-    loadPreview: () => setLoaded((current) => ({
-      url: normalizeGraphicPreviewUrl(currentUrl, itemValue), revision: current.revision + 1, ready: false,
-    })),
+    loadPreview: () =>
+      setLoaded((current) => ({
+        url: normalizeGraphicPreviewUrl(currentUrl, itemValue),
+        revision: current.revision + 1,
+        ready: false,
+      })),
   }
 }

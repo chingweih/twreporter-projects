@@ -1,7 +1,10 @@
 import { FieldPrimitive } from '@keystar/ui/field'
 import { ScrollView } from '@keystar/ui/layout'
 import { css, tokenSchema } from '@keystar/ui/style'
-import { type controller, Field as JsonField } from '@keystone-6/core/fields/types/json/views'
+import {
+  type controller,
+  Field as JsonField,
+} from '@keystone-6/core/fields/types/json/views'
 import type { FieldProps } from '@keystone-6/core/types'
 import Form from '@rjsf/core'
 import validator from '@rjsf/validator-ajv8'
@@ -104,9 +107,10 @@ const formStyles = css({
     height: tokenSchema.size.icon.regular,
     width: tokenSchema.size.icon.regular,
   },
-  '& .rjsf-array-item-remove, & .rjsf-object-property-remove, & .rjsf-remove-optional-data': {
-    color: tokenSchema.color.foreground.critical,
-  },
+  '& .rjsf-array-item-remove, & .rjsf-object-property-remove, & .rjsf-remove-optional-data':
+    {
+      color: tokenSchema.color.foreground.critical,
+    },
   '& .field-description, & .help-block': {
     color: tokenSchema.color.foreground.neutralSecondary,
     fontSize: tokenSchema.typography.text.small.size,
@@ -122,34 +126,35 @@ const formStyles = css({
     '& > *': { gridColumn: '1 / -1', minWidth: 0 },
     '& > .config-text-two-column': { gridColumn: 'span 1' },
   },
-  '& .config-text-two-column, & .config-text-single-column, & .config-text-no-title': {
-    alignContent: 'start',
-    alignItems: 'center',
-    columnGap: 7,
-    gridTemplateColumns: 'auto minmax(0, 1fr)',
-    minWidth: 0,
-    '& > label': {
-      color: tokenSchema.color.foreground.neutralSecondary,
-      fontSize: 12,
-      gridColumn: 1,
-      gridRow: 1,
-      lineHeight: 1.5,
-      letterSpacing: '0.02em',
-    },
-    '& > input': {
-      borderRadius: 2,
-      fontSize: 12,
-      gridColumn: 2,
-      gridRow: 1,
-      lineHeight: 1.5,
-      minHeight: 28,
+  '& .config-text-two-column, & .config-text-single-column, & .config-text-no-title':
+    {
+      alignContent: 'start',
+      alignItems: 'center',
+      columnGap: 7,
+      gridTemplateColumns: 'auto minmax(0, 1fr)',
       minWidth: 0,
-      padding: '5px 10px',
+      '& > label': {
+        color: tokenSchema.color.foreground.neutralSecondary,
+        fontSize: 12,
+        gridColumn: 1,
+        gridRow: 1,
+        lineHeight: 1.5,
+        letterSpacing: '0.02em',
+      },
+      '& > input': {
+        borderRadius: 2,
+        fontSize: 12,
+        gridColumn: 2,
+        gridRow: 1,
+        lineHeight: 1.5,
+        minHeight: 28,
+        minWidth: 0,
+        padding: '5px 10px',
+      },
+      '& > .field-description, & > .error-detail, & > .help-block': {
+        gridColumn: '1 / -1',
+      },
     },
-    '& > .field-description, & > .error-detail, & > .help-block': {
-      gridColumn: '1 / -1',
-    },
-  },
   '& .config-text-no-title': {
     gridTemplateColumns: 'minmax(0, 1fr)',
     '& > input': { gridColumn: 1 },
@@ -179,45 +184,57 @@ export function Field(props: FieldProps<typeof controller>) {
       label={field.label}
       description={field.description ?? undefined}
     >
-      <ScrollView UNSAFE_style={{ maxHeight: `calc(100vh - ${64+24+54+24+64+30}px)` }}>
-        <details className={css({
-          marginBottom: tokenSchema.size.space.large,
-          '& summary': {
-            cursor: 'pointer',
-            fontSize: 12,
-            marginBottom: tokenSchema.size.space.regular,
-          },
-          '& textarea': {
-            borderRadius: 2,
-            fontSize: 12,
-            minHeight: 240,
-            padding: '5px 10px',
-          },
-        })}>
-          <summary>編輯 config.json</summary>
-          <JsonField {...props} autoFocus={false} forceValidation={props.forceValidation || formData === null} />
-        </details>
-        {formData && <Form
-          className={formStyles}
-          formData={formData}
-          readonly={!onChange}
-          schema={schema}
-          experimental_defaultFormStateBehavior={{
-            emptyObjectFields: 'populateRequiredDefaults',
-          }}
-          uiSchema={{
-            ...extractUiSchema(schema),
-            'ui:globalOptions': {
-              enableOptionalDataFieldForType: ['object'],
+      <ScrollView
+        UNSAFE_style={{
+          maxHeight: `calc(100vh - ${64 + 24 + 54 + 24 + 64 + 30}px)`,
+        }}
+      >
+        <details
+          className={css({
+            marginBottom: tokenSchema.size.space.large,
+            '& summary': {
+              cursor: 'pointer',
+              fontSize: 12,
+              marginBottom: tokenSchema.size.space.regular,
             },
-          }}
-          showErrorList={false}
-          tagName="div"
-          templates={graphConfigTemplates}
-          widgets={{ color: ColorPicker }}
-          validator={validator}
-          onChange={({ formData }) => onChange?.(JSON.stringify(formData))}
-        />}
+            '& textarea': {
+              borderRadius: 2,
+              fontSize: 12,
+              minHeight: 240,
+              padding: '5px 10px',
+            },
+          })}
+        >
+          <summary>編輯 config.json</summary>
+          <JsonField
+            {...props}
+            autoFocus={false}
+            forceValidation={props.forceValidation || formData === null}
+          />
+        </details>
+        {formData && (
+          <Form
+            className={formStyles}
+            formData={formData}
+            readonly={!onChange}
+            schema={schema}
+            experimental_defaultFormStateBehavior={{
+              emptyObjectFields: 'populateRequiredDefaults',
+            }}
+            uiSchema={{
+              ...extractUiSchema(schema),
+              'ui:globalOptions': {
+                enableOptionalDataFieldForType: ['object'],
+              },
+            }}
+            showErrorList={false}
+            tagName="div"
+            templates={graphConfigTemplates}
+            widgets={{ color: ColorPicker }}
+            validator={validator}
+            onChange={({ formData }) => onChange?.(JSON.stringify(formData))}
+          />
+        )}
       </ScrollView>
     </FieldPrimitive>
   )

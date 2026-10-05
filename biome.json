@@ -12,7 +12,11 @@
     "enabled": true,
     "indentStyle": "space",
     "indentWidth": 2,
-    "includes": ["!packages/cms/schema.graphql", "!packages/cms/schema.prisma"]
+    "includes": [
+      "**",
+      "!packages/cms/schema.graphql",
+      "!packages/cms/schema.prisma"
+    ]
   },
   "linter": {
     "enabled": true,

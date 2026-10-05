@@ -16,7 +16,9 @@ export function extractUiSchema(
     if (key.startsWith('ui:')) uiSchema[key] = value
   }
   const options = getUiOptions(uiSchema)
-  const layout = Object.entries(textLayouts).find(([name]) => name === options.layout)
+  const layout = Object.entries(textLayouts).find(
+    ([name]) => name === options.layout,
+  )
   if (layout) uiSchema['ui:classNames'] = layout[1]
   if (options.layout === 'no-title') {
     uiSchema['ui:placeholder'] = z.string().catch('').parse(schema.title)

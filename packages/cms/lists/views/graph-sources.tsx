@@ -148,7 +148,10 @@ function SourceEditor({
             <tbody>
               {table.getRowModel().rows.map((row) => (
                 <tr key={row.id}>
-                  <th scope="row" className={css({ padding: tokenSchema.size.space.regular })}>
+                  <th
+                    scope="row"
+                    className={css({ padding: tokenSchema.size.space.regular })}
+                  >
                     <Text size="small">{row.index + 1}</Text>
                   </th>
                   {row.getAllCells().map((cell) => {
@@ -160,7 +163,13 @@ function SourceEditor({
                             <ActionButton
                               aria-label={`Remove row ${row.index + 1}`}
                               prominence="low"
-                              onPress={() => setMatrix(matrix.filter((_, index) => index !== row.index))}
+                              onPress={() =>
+                                setMatrix(
+                                  matrix.filter(
+                                    (_, index) => index !== row.index,
+                                  ),
+                                )
+                              }
                             >
                               <Icon src={xIcon} />
                             </ActionButton>
@@ -183,7 +192,9 @@ function SourceEditor({
                             })}
                             disabled={!onChange}
                             value={row.original[column]}
-                            onChange={(event) => setCell(row.index, column, event.target.value)}
+                            onChange={(event) =>
+                              setCell(row.index, column, event.target.value)
+                            }
                             onPaste={(event) => paste(event, row.index, column)}
                           />
                         )}
@@ -218,7 +229,12 @@ function SourceEditor({
         {onChange && (
           <HStack gap="regular">
             <ActionButton
-              onPress={() => setMatrix([...matrix, Array.from({ length: columnCount }, () => '')])}
+              onPress={() =>
+                setMatrix([
+                  ...matrix,
+                  Array.from({ length: columnCount }, () => ''),
+                ])
+              }
             >
               <Icon src={plusIcon} />
               <Text>Add row</Text>
@@ -244,8 +260,7 @@ export function Field({
 }: FieldProps<typeof controller>) {
   useGraphicSync('sources', { itemValue, onChange })
   const sources = decodeJson(value, graphSourcesValueSchema, [])
-  const setSources = (next: GraphSources) =>
-    onChange?.(JSON.stringify(next))
+  const setSources = (next: GraphSources) => onChange?.(JSON.stringify(next))
 
   return (
     <FieldPrimitive
@@ -256,7 +271,9 @@ export function Field({
       }
     >
       <DialogTrigger type="modal" isDismissable>
-        <ActionButton>{onChange ? 'Edit sources' : 'View sources'}</ActionButton>
+        <ActionButton>
+          {onChange ? 'Edit sources' : 'View sources'}
+        </ActionButton>
         <Dialog size="large" UNSAFE_style={{ width: '90vw' }}>
           <Heading>{field.label}</Heading>
           <Content>
@@ -269,15 +286,12 @@ export function Field({
                     onChange &&
                     ((next) =>
                       setSources(
-                        sources.map((item, i) =>
-                          i === index ? next : item,
-                        ),
+                        sources.map((item, i) => (i === index ? next : item)),
                       ))
                   }
                   onRemove={
                     onChange &&
-                    (() =>
-                      setSources(sources.filter((_, i) => i !== index)))
+                    (() => setSources(sources.filter((_, i) => i !== index)))
                   }
                 />
               ))}
