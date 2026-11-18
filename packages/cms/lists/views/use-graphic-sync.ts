@@ -62,9 +62,18 @@ function normalizeGraphicPreviewUrl(
   const defaults = {
     src: publication.data.sources[0]?.url,
     config: publication.data.config,
+    sources: JSON.stringify(
+      Object.fromEntries(
+        publication.data.sources
+          .filter(
+            ({ name }) => name.startsWith('source-') && name.endsWith('.csv'),
+          )
+          .map(({ name, url }) => [name.slice(7, -4), url]),
+      ),
+    ),
   }
   const args = url.searchParams.get('args')?.split(';').filter(Boolean) ?? []
-  for (const field of ['src', 'config'] as const) {
+  for (const field of ['src', 'config', 'sources'] as const) {
     const publishedUrl = defaults[field]
     if (!url.searchParams.has(field) && publishedUrl) {
       url.searchParams.set(field, publishedUrl)
@@ -73,7 +82,7 @@ function normalizeGraphicPreviewUrl(
       url.searchParams.has(field) &&
       !args.some((arg) => arg.startsWith(`${field}:`))
     ) {
-      args.push(`${field}:url`)
+      args.push(`${field}:${field === 'sources' ? 'urls' : 'url'}`)
     }
   }
   if (args.length) url.searchParams.set('args', args.join(';'))
