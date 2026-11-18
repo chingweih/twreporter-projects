@@ -15,6 +15,20 @@ import {
 
 const { ArrayFieldItemTemplate: DefaultArrayFieldItemTemplate } =
   getDefaultRegistry().templates
+const { StringField: DefaultStringField } = getDefaultRegistry().fields
+if (!DefaultStringField) throw new Error('RJSF StringField is unavailable')
+
+export const graphConfigFields = {
+  StringField: (props) => (
+    <DefaultStringField
+      {...props}
+      required={
+        props.required &&
+        ((props.schema.minLength ?? 0) > 0 || Boolean(props.schema.enum))
+      }
+    />
+  ),
+} satisfies NonNullable<FormProps['fields']>
 
 const arrayItemStyles = css({
   minWidth: 0,

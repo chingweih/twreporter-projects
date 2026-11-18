@@ -280,7 +280,8 @@ export function Field({
             <VStack gap="large">
               {sources.map((source, index) => (
                 <SourceEditor
-                  key={source.id}
+                  // biome-ignore lint/suspicious/noArrayIndexKey: Source IDs are editable; positions keep editors mounted while typing.
+                  key={index}
                   source={source}
                   onChange={
                     onChange &&

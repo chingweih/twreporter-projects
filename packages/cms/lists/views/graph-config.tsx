@@ -11,7 +11,10 @@ import validator from '@rjsf/validator-ajv8'
 import { extractUiSchema } from '../../lib/graph-config'
 import { decodeJson, jsonObjectSchema } from '../../lib/json'
 import { ColorPicker } from './components/color-picker'
-import { graphConfigTemplates } from './components/graph-config-templates'
+import {
+  graphConfigFields,
+  graphConfigTemplates,
+} from './components/graph-config-templates'
 import { useGraphicSync } from './use-graphic-sync'
 
 const formStyles = css({
@@ -229,6 +232,7 @@ export function Field(props: FieldProps<typeof controller>) {
             }}
             showErrorList={false}
             tagName="div"
+            fields={graphConfigFields}
             templates={graphConfigTemplates}
             widgets={{ color: ColorPicker }}
             validator={validator}

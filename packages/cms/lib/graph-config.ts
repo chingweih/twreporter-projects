@@ -12,6 +12,7 @@ export function extractUiSchema(
   schema: z.infer<typeof jsonObjectSchema>,
 ): UiSchema {
   const uiSchema: UiSchema = {}
+  if (schema.type === 'string' && !schema.enum) uiSchema['ui:emptyValue'] = ''
   for (const [key, value] of Object.entries(schema)) {
     if (key.startsWith('ui:')) uiSchema[key] = value
   }
@@ -23,12 +24,10 @@ export function extractUiSchema(
   if (options.layout === 'no-title') {
     uiSchema['ui:placeholder'] = z.string().catch('').parse(schema.title)
   }
-  const properties = jsonObjectSchema.safeParse(schema.properties)
-  if (properties.success) {
-    for (const [name, value] of Object.entries(properties.data)) {
-      const property = jsonObjectSchema.safeParse(value)
-      if (property.success) uiSchema[name] = extractUiSchema(property.data)
-    }
+  const properties = jsonObjectSchema.catch({}).parse(schema.properties)
+  for (const [name, value] of Object.entries(properties)) {
+    const property = jsonObjectSchema.safeParse(value)
+    if (property.success) uiSchema[name] = extractUiSchema(property.data)
   }
   const items = jsonObjectSchema.safeParse(schema.items)
   if (items.success) {
