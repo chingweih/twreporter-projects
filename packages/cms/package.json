@@ -24,6 +24,7 @@
     "@rjsf/utils": "^6.7.1",
     "@rjsf/validator-ajv8": "^6.7.1",
     "@tanstack/react-table": "^9.0.0",
+    "@tanstack/react-virtual": "^3.14.26",
     "express": "^5.2.1",
     "jotai": "^2.20.3",
     "next": "^16.2.10",
