@@ -1,5 +1,4 @@
 import { createHash } from 'node:crypto'
-import { resolve } from 'node:path'
 import { env } from '../../env'
 import type { Context } from '../../generated/keystone/types'
 import type { GraphSources } from '../../lib/contracts/graph'
@@ -44,7 +43,7 @@ export const getGraphPublication = async (
     hash: createHash('sha256')
       .update(JSON.stringify({ relativeDirectory, config, sources }))
       .digest('hex'),
-    directory: resolve(env.STORAGE_PATH, relativeDirectory),
+    relativeDirectory,
     sourceFiles,
     configFile,
     urls: {

@@ -4,5 +4,5 @@ generated/
 keystone.db
 *.log
 
-# Mounted local storage
+# Local storage
 storage/

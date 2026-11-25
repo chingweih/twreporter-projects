@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { PrismaPg } from '@prisma/adapter-pg'
 // Welcome to Keystone!
 //
@@ -15,7 +16,12 @@ import type { NextConfig } from 'next'
 import { session, withAuth } from './auth.ts'
 import { env } from './env.ts'
 import type { TypeInfo } from './generated/keystone/types'
-// to keep this file tidy, we define our schema in a different file
+import {
+  draftCacheControl,
+  storageBucket,
+  storageMaxAgeSeconds,
+  storagePath,
+} from './lib/storage'
 import { illustrationDraftFile } from './lists/actions/illustration-publishing.ts'
 import { lists } from './schema.ts'
 
@@ -67,7 +73,7 @@ export default withAuth(
     lists,
     server: {
       extendExpressApp: (app, context) => {
-        app.get('/illustration-drafts/:id/:file', async (req, res) => {
+        app.get('/illustration-drafts/:id/:file', async (req, res, next) => {
           const requestContext = await context.withRequest(req, res)
           if (!requestContext.session) {
             res.status(401).end()
@@ -77,23 +83,39 @@ export default withAuth(
           const viewport = file.endsWith('.png')
             ? file.slice(0, -'.png'.length)
             : ''
-          const path = illustrationDraftFile(String(req.params.id), viewport)
-          if (!path) {
+          const name = illustrationDraftFile(String(req.params.id), viewport)
+          if (!name) {
             res.status(404).end()
             return
           }
-          res.sendFile(path, (error) => {
-            if (error && !res.headersSent) res.status(404).end()
-          })
+          try {
+            const image = storageBucket
+              ? (await storageBucket.file(name).download())[0]
+              : await readFile(storagePath(name))
+            res.set('Cache-Control', draftCacheControl).type('png').send(image)
+          } catch (error) {
+            if (
+              error instanceof Error &&
+              'code' in error &&
+              (error.code === 404 || error.code === 'ENOENT')
+            ) {
+              res.status(404).end()
+              return
+            }
+            next(error)
+          }
         })
-        app.use(
-          '/storage',
-          express.static(env.STORAGE_PATH, {
-            index: false,
-            redirect: false,
-            lastModified: false,
-          }),
-        )
+        if (!storageBucket) {
+          app.use(
+            '/storage',
+            express.static(env.STORAGE_PATH, {
+              index: false,
+              redirect: false,
+              lastModified: false,
+              maxAge: storageMaxAgeSeconds * 1000,
+            }),
+          )
+        }
       },
     },
     session,

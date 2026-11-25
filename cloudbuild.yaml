@@ -42,6 +42,7 @@ steps:
             --image "${_REGION}-docker.pkg.dev/$PROJECT_ID/${_ARTIFACT_REGISTRY}/${_IMAGE_NAME}:${_BRANCH_NAME}_${SHORT_SHA}" \
             --region "${_REGION}" \
             --platform managed \
+            --update-env-vars "STORAGE_BUCKET=${_STORAGE_BUCKET},STORAGE_BASE_URL=${_STORAGE_BASE_URL}" \
             --quiet
         done
 
@@ -57,3 +58,5 @@ substitutions:
   _CLOUD_RUN_SERVICE_NAMES: graphics-cms
   _REGION: asia-east1
   _BRANCH_NAME: dev
+  _STORAGE_BUCKET: dev-graphics-storage.twreporter.org
+  _STORAGE_BASE_URL: https://dev-graphics-storage.twreporter.org

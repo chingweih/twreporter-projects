@@ -1,4 +1,3 @@
-import { mkdir, writeFile } from 'node:fs/promises'
 import { action, group, gWithContext, list } from '@keystone-6/core'
 import {
   json,
@@ -11,6 +10,7 @@ import { authenticatedAccess, isAuthenticated } from '../access'
 import type { Context, Lists } from '../generated/keystone/types'
 import { graphSourcesSchema } from '../lib/contracts/graph'
 import { normalizeCsv } from '../lib/csv'
+import { writeStorageFile } from '../lib/storage'
 import { getGraphPublication } from './actions/publishing'
 
 const g = gWithContext<Context>()
@@ -38,14 +38,16 @@ export const Graph: Lists.Graph = list({
         const publication = await getGraphPublication(context, where.id)
         if (!publication) throw new Error('Graph and Story are required')
 
-        await mkdir(publication.directory, { recursive: true })
         await Promise.all(
           publication.sourceFiles.map(({ name, contents }) =>
-            writeFile(`${publication.directory}/${name}`, contents),
+            writeStorageFile(
+              `${publication.relativeDirectory}/${name}`,
+              contents,
+            ),
           ),
         )
-        await writeFile(
-          `${publication.directory}/${publication.configFile.name}`,
+        await writeStorageFile(
+          `${publication.relativeDirectory}/${publication.configFile.name}`,
           publication.configFile.contents,
         )
 
