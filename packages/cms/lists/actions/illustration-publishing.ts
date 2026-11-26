@@ -1,5 +1,4 @@
-import { mkdir, readdir, rm, writeFile } from 'node:fs/promises'
-import { resolve, sep } from 'node:path'
+import { readdir, rm } from 'node:fs/promises'
 import { env } from '../../env'
 import type { Context, Lists } from '../../generated/keystone/types'
 import {
@@ -9,19 +8,13 @@ import {
   illustrationViewports,
 } from '../../lib/contracts/illustration'
 import { fetchFigmaImages } from '../../lib/figma'
-
-const storageRoot = () => resolve(env.STORAGE_PATH)
-
-const storagePath = (relative: string) => {
-  const root = storageRoot()
-  const path = resolve(root, relative)
-  if (path !== root && !path.startsWith(`${root}${sep}`)) {
-    throw new Error('Illustration path escapes storage')
-  }
-  return path
-}
-
-const draftRoot = () => resolve(storageRoot(), 'illustration-drafts')
+import {
+  draftCacheControl,
+  removeStorageDirectory,
+  storageBucket,
+  storagePath,
+  writeStorageFile,
+} from '../../lib/storage'
 
 const filledViewports = (
   item: Pick<Lists.Illustration.Item, IllustrationViewport>,
@@ -44,22 +37,17 @@ const viewportSnapshot = (
 export const illustrationDraftFile = (id: string, viewport: string) => {
   if (!/^[a-z0-9]+$/i.test(id)) return null
   if (!illustrationViewports.some((name) => name === viewport)) return null
-  const root = draftRoot()
-  const path = resolve(root, id, `${viewport}.png`)
-  if (!path.startsWith(`${root}${sep}`)) return null
-  return path
+  return `illustration-drafts/${id}/${viewport}.png`
 }
 
 export const removeIllustrationFiles = async (item: {
   id: string
   publishedDirectory?: string | null
 }) => {
-  await rm(resolve(draftRoot(), item.id), { recursive: true, force: true })
-  if (!item.publishedDirectory) return
-  await rm(storagePath(item.publishedDirectory), {
-    recursive: true,
-    force: true,
-  })
+  await removeStorageDirectory(`illustration-drafts/${item.id}`)
+  if (item.publishedDirectory) {
+    await removeStorageDirectory(item.publishedDirectory)
+  }
 }
 
 export const getIllustrationDraftPreviews = async (
@@ -98,14 +86,15 @@ export const getIllustrationPublication = async (
 
   let names: string[]
   try {
-    names = await readdir(storagePath(item.publishedDirectory))
+    if (storageBucket) {
+      const prefix = `${item.publishedDirectory}/`
+      const [files] = await storageBucket.getFiles({ prefix, delimiter: '/' })
+      names = files.map(({ name }) => name.slice(prefix.length))
+    } else {
+      names = await readdir(storagePath(item.publishedDirectory))
+    }
   } catch (error) {
-    if (
-      error &&
-      typeof error === 'object' &&
-      'code' in error &&
-      error.code === 'ENOENT'
-    ) {
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
       return { urls: [] }
     }
     throw error
@@ -165,7 +154,6 @@ export const refreshIllustrationDrafts = async (
       })),
     })
 
-    await mkdir(resolve(draftRoot(), item.id), { recursive: true })
     await Promise.all(
       viewports.map(async ({ viewport }) => {
         const buffer = images.get(viewport)
@@ -177,7 +165,7 @@ export const refreshIllustrationDrafts = async (
           }
           return
         }
-        await writeFile(file, buffer)
+        await writeStorageFile(file, buffer, draftCacheControl)
         draft[viewport] = { fetchedAt }
       }),
     )
@@ -250,16 +238,14 @@ const publishIllustrationOnce = async (
     )
   }
 
-  const directory = storagePath(relativeDirectory)
-  await mkdir(directory, { recursive: true })
   await Promise.all(
     viewports.flatMap(({ viewport }) => {
       const png = pngImages.get(viewport)
       const svg = svgImages.get(viewport)
       if (!png || !svg) return []
       return [
-        writeFile(resolve(directory, `${viewport}.png`), png),
-        writeFile(resolve(directory, `${viewport}.svg`), svg),
+        writeStorageFile(`${relativeDirectory}/${viewport}.png`, png),
+        writeStorageFile(`${relativeDirectory}/${viewport}.svg`, svg),
       ]
     }),
   )
@@ -269,15 +255,18 @@ const publishIllustrationOnce = async (
         (viewport) => !viewports.some((filled) => filled.viewport === viewport),
       )
       .flatMap((viewport) =>
-        (['png', 'svg'] as const).map((extension) =>
-          rm(resolve(directory, `${viewport}.${extension}`), { force: true }),
-        ),
+        ['png', 'svg'].map((extension) => {
+          const name = `${relativeDirectory}/${viewport}.${extension}`
+          return storageBucket
+            ? storageBucket.file(name).delete({ ignoreNotFound: true })
+            : rm(storagePath(name), { force: true })
+        }),
       ),
   )
 
   const previousDirectory = current.publishedDirectory
   if (previousDirectory && previousDirectory !== relativeDirectory) {
-    await rm(storagePath(previousDirectory), { recursive: true, force: true })
+    await removeStorageDirectory(previousDirectory)
   }
 
   return sudoContext.db.Illustration.updateOne({
