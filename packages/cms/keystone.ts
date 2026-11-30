@@ -1,4 +1,3 @@
-import { readFile } from 'node:fs/promises'
 import { PrismaPg } from '@prisma/adapter-pg'
 // Welcome to Keystone!
 //
@@ -20,7 +19,6 @@ import {
   draftCacheControl,
   storageBucket,
   storageMaxAgeSeconds,
-  storagePath,
 } from './lib/storage'
 import { illustrationDraftFile } from './lists/actions/illustration-publishing.ts'
 import { lists } from './schema.ts'
@@ -75,6 +73,7 @@ export default withAuth(
       extendExpressApp: (app, context) => {
         app.get('/illustration-drafts/:id/:file', async (req, res, next) => {
           const requestContext = await context.withRequest(req, res)
+          if (res.destroyed) return
           if (!requestContext.session) {
             res.status(401).end()
             return
@@ -88,22 +87,41 @@ export default withAuth(
             res.status(404).end()
             return
           }
-          try {
-            const image = storageBucket
-              ? (await storageBucket.file(name).download())[0]
-              : await readFile(storagePath(name))
-            res.set('Cache-Control', draftCacheControl).type('png').send(image)
-          } catch (error) {
-            if (
-              error instanceof Error &&
-              'code' in error &&
-              (error.code === 404 || error.code === 'ENOENT')
-            ) {
-              res.status(404).end()
-              return
+          const onError = (error?: Error) => {
+            if (!error || res.destroyed) return
+            if (!res.headersSent) {
+              res.removeHeader('Cache-Control')
+              res.removeHeader('Content-Type')
+              res.removeHeader('Content-Length')
+              if (
+                'code' in error &&
+                (error.code === 404 || error.code === 'ENOENT')
+              ) {
+                res.status(404).end()
+                return
+              }
             }
             next(error)
           }
+
+          if (!storageBucket) {
+            res.sendFile(
+              name,
+              {
+                root: env.STORAGE_PATH,
+                lastModified: false,
+                headers: { 'Cache-Control': draftCacheControl },
+              },
+              onError,
+            )
+            return
+          }
+
+          const image = storageBucket.file(name).createReadStream()
+          res.once('close', () => image.destroy())
+          image.once('error', onError)
+          res.set('Cache-Control', draftCacheControl).type('png')
+          image.pipe(res)
         })
         if (!storageBucket) {
           app.use(
