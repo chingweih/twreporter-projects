@@ -1,0 +1,3 @@
+ALTER TABLE "Graph"
+ADD COLUMN "publishedHash" TEXT NOT NULL DEFAULT '',
+ADD COLUMN "publishedAt" TIMESTAMP(3);

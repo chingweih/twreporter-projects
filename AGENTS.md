@@ -1,0 +1,1 @@
+- Do not create named function/types/etc... if you can do it inline.

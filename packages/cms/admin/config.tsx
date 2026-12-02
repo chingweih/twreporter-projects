@@ -1,0 +1,7 @@
+import { Heading } from '@keystar/ui/typography'
+
+export const components = {
+  Logo: () => {
+    return <Heading>TRICK</Heading>
+  },
+}
