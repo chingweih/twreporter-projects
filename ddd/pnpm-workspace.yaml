@@ -1,0 +1,21 @@
+packages:
+  - 'apps/*'
+  - 'projects/*'
+  - 'projects/2025-0911-lawmaker-electricity/*'
+  - 'tools/*'
+  - 'packages/*'
+
+allowBuilds:
+  '@apollo/protobufjs': true
+  '@clerk/shared': true
+  '@prisma/engines': true
+  better-sqlite3@12.11.1: true
+  better-sqlite3@13.2.0: false
+  esbuild: true
+  msgpackr-extract: false
+  prisma: true
+  sharp: true
+
+patchedDependencies:
+  '@keystone-6/core@8.0.0': patches/@keystone-6__core@8.0.0.patch
+  '@reuters-graphics/graphics-components@3.2.0': patches/@reuters-graphics__graphics-components@3.2.0.patch
