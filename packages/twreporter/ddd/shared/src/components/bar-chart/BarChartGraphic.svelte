@@ -41,6 +41,7 @@
     wide={config.wide}
     backdrop={config.backdrop}
     ratio={resolveShellRatio(props.ratio, config.ratio)}
+    theme={config.theme}
     editable={graphic.editable}
     error={graphic.error ?? data.error}
     loading={graphic.loading && !csv}

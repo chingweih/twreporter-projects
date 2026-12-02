@@ -10,6 +10,7 @@
   import Logo from './Logo.svelte'
   import EditableText from './EditableText.svelte'
   import TitleParts from './TitleParts.svelte'
+  import { themeToStyle, type ThemeOverrides } from '../../../config/theme.ts'
 
   const ratioWidth = 700
   const bulkCanvasLimit = 2048
@@ -37,6 +38,7 @@
     containerHeight,
     containerAspectRatio,
     ratio,
+    theme,
     editable = false,
     error,
     loading = false,
@@ -58,6 +60,7 @@
     containerHeight?: number
     containerAspectRatio?: number
     ratio?: number
+    theme?: ThemeOverrides
     editable?: boolean
     error?: string
     loading?: boolean
@@ -138,6 +141,7 @@
 
 <div
   class={['outer', { wide, 'fixed-ratio': fixedRatio }]}
+  style={themeToStyle(theme)}
   style:--shell-ratio={ratio}
   style:--shell-width={fixedRatio ? `${ratioWidth}px` : undefined}
   style:--shell-scale={fixedRatio ? availableWidth / ratioWidth : undefined}

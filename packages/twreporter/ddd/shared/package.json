@@ -14,6 +14,7 @@
     "./storybook/config": "./config/storybook.ts",
     "./storybook/preview": "./.storybook/preview.ts",
     "./storybook/manager": "./.storybook/manager.ts",
+    "./theme": "./config/theme.ts",
     "./components/*": "./src/components/*",
     "./utils/*": "./src/utils/*"
   },

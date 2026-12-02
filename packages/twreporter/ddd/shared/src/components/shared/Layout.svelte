@@ -1,5 +1,12 @@
 <script module lang="ts">
   import { QueryCache, QueryClient } from '@tanstack/svelte-query'
+  import {
+    theme as defaultTheme,
+    themeToStyle,
+    type ThemeOverrides,
+  } from '../../../config/theme.ts'
+
+  const defaultThemeStyle = themeToStyle(defaultTheme)
 
   export function createLayoutQueryClient() {
     const refresh =
@@ -27,11 +34,17 @@
     children,
     hideInEditor = false,
     queryClient = createLayoutQueryClient(),
+    theme,
   }: {
     children: Snippet
     hideInEditor?: boolean
     queryClient?: QueryClient
+    theme?: ThemeOverrides
   } = $props()
+
+  const themeStyle = $derived(
+    theme ? themeToStyle({ ...defaultTheme, ...theme }) : defaultThemeStyle,
+  )
 
   // Share the font links across bundles before child charts measure text.
   if (typeof document !== 'undefined') {
@@ -58,7 +71,7 @@
 />
 
 <QueryClientProvider client={queryClient}>
-  <div class="theme">
+  <div class="theme" style={themeStyle}>
     {#if hideInEditor && keystoneEditorDomains.includes(window.location.hostname)}
       <div class="hide-in-editor-banner">編輯器中不顯示互動</div>
     {:else}

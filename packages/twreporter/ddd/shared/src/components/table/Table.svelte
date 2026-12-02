@@ -40,6 +40,7 @@
     wide={config.wide}
     backdrop={config.backdrop}
     ratio={resolveShellRatio(props.ratio, config.ratio)}
+    theme={config.theme}
     editable={graphic.editable}
     empty={!table.rows.length}
   >

@@ -36,6 +36,7 @@ export const tableConfigSchema = z.object({
     default: true,
   }),
   ratio: shellConfigFields.ratio,
+  theme: shellConfigFields.theme,
   label: z
     .string()
     .optional()

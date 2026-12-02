@@ -144,6 +144,7 @@ export const barChartConfigSchema = createShellConfigSchema(defaults)
       'wide',
       'backdrop',
       'ratio',
+      'theme',
     ],
   })
 
