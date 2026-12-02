@@ -1,0 +1,30 @@
+{
+  "name": "{{projectName}}",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "storybook dev -p 5173 --no-open",
+    "storybook:build": "storybook build",
+    "build": "pnpm run check-types && node --experimental-strip-types scripts/build.ts && pnpm run storybook:build",
+    "check-types": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "deploy": "pnpm run build && node --experimental-strip-types scripts/deploy.ts",
+    "deploy:dev": "BUCKET=gs://data-reporter-infographics/dev/{{projectName}} RELEASE=dev pnpm run deploy",
+    "deploy:prod": "BUCKET=gs://projects.twreporter.org/twreporter/ddd/{{projectName}} RELEASE=prod pnpm run deploy"
+  },
+  "dependencies": {
+    "@lab-reporter/ddd-shared": "workspace:*",
+    "zod": "{{sharedVersion 'zod'}}"
+  },
+  "devDependencies": {
+    "@storybook/addon-svelte-csf": "{{sharedVersion '@storybook/addon-svelte-csf'}}",
+    "@types/node": "{{sharedVersion '@types/node'}}",
+    "svelte": "{{sharedVersion 'svelte'}}",
+    "svelte-check": "{{sharedVersion 'svelte-check'}}",
+    "storybook": "{{sharedVersion 'storybook'}}",
+    "typescript": "{{sharedVersion 'typescript'}}",
+    "vite": "{{sharedVersion 'vite'}}"
+  }
+}

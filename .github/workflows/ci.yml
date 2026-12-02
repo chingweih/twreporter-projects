@@ -2,12 +2,16 @@ name: CI
 
 on:
   push:
-    branches: [dev]
+    branches: [main]
   pull_request:
-    branches: [dev]
+    branches: [main]
 
 permissions:
   contents: read
+
+defaults:
+  run:
+    working-directory: ddd
 
 jobs:
   checks:
@@ -17,22 +21,25 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - command: check-types
+          - command: pnpm --filter @data-reporter/graphics-cms check-types
             skip_build_deps: '0'
-          - command: lint
+          - command: pnpm exec biome lint apps/cms
             skip_build_deps: '1'
 
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: ddd/package.json
       - uses: actions/setup-node@v4
         with:
-          node-version-file: .nvmrc
+          node-version-file: ddd/.nvmrc
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+          cache-dependency-path: ddd/pnpm-lock.yaml
+      - run: pnpm --filter @data-reporter/graphics-cms... --filter twreporter-ddd install --frozen-lockfile
         env:
           SKIP_BUILD_DEPS: ${{ matrix.skip_build_deps }}
-      - run: pnpm ${{ matrix.command }}
+      - run: ${{ matrix.command }}
 
   docker-build:
     if: github.event_name == 'pull_request'
@@ -40,12 +47,4 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-        env:
-          SKIP_BUILD_DEPS: '1'
-      - run: pnpm docker:build
+      - run: docker build --file apps/cms/Dockerfile .

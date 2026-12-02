@@ -1,0 +1,120 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.5.11/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "includes": [
+      "**",
+      "!!**/dist",
+      "!!**/storybook-static",
+      "!!apps/cms/.keystone",
+      "!!apps/cms/generated",
+      "!!packages/atlas/geometries",
+      "!!projects/2026-09-school-traffic/playcanvas/Assets",
+      "!!projects/2026-09-school-traffic/playcanvas/Scripts/Penpal",
+      "!!tools/node-graph/convex/_generated",
+      "!**/skills-lock.json",
+      "!apps/cms/schema.graphql",
+      "!projects/2025-12-roundabouts/index.html"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2
+  },
+  "html": {
+    "experimentalFullSupportEnabled": true,
+    "formatter": {
+      "enabled": true,
+      "indentScriptAndStyle": true
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "nursery": {
+        "noJsRestrictedProperties": {
+          "level": "error",
+          "options": {
+            "entries": [
+              {
+                "object": "Reflect",
+                "property": "get",
+                "message": "Use typed property access or parse external data first."
+              },
+              {
+                "object": "Reflect",
+                "property": "apply",
+                "message": "Call the typed function directly."
+              },
+              {
+                "object": "vi",
+                "property": "mock",
+                "message": "Use dependency injection instead of module mocking."
+              },
+              {
+                "object": "vi",
+                "property": "doMock",
+                "message": "Use dependency injection instead of module mocking."
+              },
+              {
+                "object": "vi",
+                "property": "unstable_mockModule",
+                "message": "Use dependency injection instead of module mocking."
+              },
+              {
+                "object": "jest",
+                "property": "mock",
+                "message": "Use dependency injection instead of module mocking."
+              },
+              {
+                "object": "jest",
+                "property": "doMock",
+                "message": "Use dependency injection instead of module mocking."
+              },
+              {
+                "object": "jest",
+                "property": "unstable_mockModule",
+                "message": "Use dependency injection instead of module mocking."
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["apps/cms/**"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noExcessiveCognitiveComplexity": "error"
+          },
+          "nursery": {
+            "useReactCompiler": "error"
+          }
+        }
+      }
+    }
+  ],
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "semicolons": "asNeeded"
+    }
+  },
+  "assist": {
+    "enabled": true,
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  }
+}

@@ -5,7 +5,7 @@ description: Create a new DDD Svelte web-component project in this repository us
 
 # Create a DDD project
 
-Use the generator in `packages/twreporter/ddd`. Do not copy an existing project or render the Handlebars templates by hand.
+Use the generator in `ddd`. Do not copy an existing project or render the Handlebars templates by hand.
 
 ## Inputs
 
@@ -16,15 +16,15 @@ Resolve the project slug and first component slug from the request. Ask for any 
 
 ## Generate
 
-Read the current [DDD README](../../../packages/twreporter/ddd/README.md), [template README](../../../packages/twreporter/ddd/template/README.md), and [generator](../../../packages/twreporter/ddd/plopfile.mjs). They own the setup commands, validation, and template behavior. Check the runtime requirement in the [generated README template](../../../packages/twreporter/ddd/template/README.md.hbs).
+Read the current [DDD README](../../../ddd/README.md), [template README](../../../ddd/template/README.md), and [generator](../../../ddd/plopfile.mjs). They own the setup commands, validation, and template behavior. Check the runtime requirement in the [generated README template](../../../ddd/template/README.md.hbs).
 
-From the repository root, change to `packages/twreporter/ddd`. If the generator dependencies are missing, run `pnpm install` there. Set `project_slug` and `component_slug` to the agreed values, then run:
+From the repository root, change to `ddd`. If the generator dependencies are missing, run `pnpm install` there. Set `project_slug` and `component_slug` to the agreed values, then run:
 
 ```sh
 pnpm create-project "$project_slug" "$component_slug"
 ```
 
-The generator renders `template/**/*.hbs`, including hidden files, into the new project and adds its slug to `pnpm-workspace.yaml`. Let it perform both operations. Dependency versions come from `shared/package.json`.
+The generator renders `template/**/*.hbs`, including hidden files, into `ddd/projects/<project-slug>`. The workspace discovers the package automatically. Dependency versions come from `packages/shared/package.json`.
 
 If generation fails, inspect the error and any partial output before retrying. Do not overwrite an existing directory or delete files whose ownership is unclear.
 
