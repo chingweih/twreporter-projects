@@ -3,11 +3,14 @@
 Use Node 22 and the pnpm version pinned in `package.json`. Run `pnpm install` from `ddd`.
 
 - [`apps/cms`](apps/cms) contains the Keystone CMS.
+- [`packages/annotation`](packages/annotation) lets editors mark up graphics in CMS previews.
 - [`projects`](projects) contains editorial projects. The 2025 electricity story has separate `Table` and `WordCloud` packages.
 - [`tools/node-graph`](tools/node-graph) contains the graph editor.
 - [`packages/shared`](packages/shared) contains shared graphic components and build tools. [`packages/atlas`](packages/atlas) contains geographic data and helpers.
 
 Run `pnpm lint`, `pnpm format`, and `pnpm format:check` from `ddd` to lint, format, and check formatting with Biome. Biome skips the roundabouts demo HTML because its parser rejects the non-ASCII names of some custom attributes.
+
+CI runs lint and the format check across the workspace. The CSS specificity-order rule is off for Svelte and the PlayCanvas UI stylesheet because it flags scoped and state-specific overrides.
 
 ## Create a project
 

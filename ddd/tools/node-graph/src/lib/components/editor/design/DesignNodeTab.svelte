@@ -208,7 +208,11 @@
       disabled={!selectedNodeId}
       onclick={addSelectedNodeToDesign}
     >
-      <MaterialSymbols name="add" style="margin-right: 4px;" size={18} />新增節點
+      <MaterialSymbols
+        name="add"
+        style="margin-right: 4px;"
+        size={18}
+      />新增節點
     </Button>
   </SidebarSection>
 {/if}

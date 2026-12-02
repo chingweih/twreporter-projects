@@ -16,7 +16,7 @@ export const rectangles = {
     120.14837985134528,
     21.897146905114784,
     121.79268072509971,
-    25.45679248899884
+    25.45679248899884,
   ),
 }
 
@@ -91,9 +91,8 @@ export function useCesium({
     let cancelled = false
 
     async function initViewer() {
-      const terrainProvider = await Cesium.CesiumTerrainProvider.fromUrl(
-        terrainServer
-      )
+      const terrainProvider =
+        await Cesium.CesiumTerrainProvider.fromUrl(terrainServer)
 
       if (cancelled || result.viewer) return
 
@@ -107,7 +106,7 @@ export function useCesium({
           {
             brightness: 0.5,
             contrast: 1.2,
-          }
+          },
         ),
         timeline: false,
         animation: false,
@@ -156,8 +155,8 @@ export function useCesium({
             url: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
             tileHeight: 1,
             tileWidth: 1,
-          })
-        )
+          }),
+        ),
       )
 
       result.viewer.scene.globe.baseColor =
@@ -178,7 +177,7 @@ export function useCesium({
           new Cesium.UrlTemplateImageryProvider({
             url,
             maximumLevel: max,
-          })
+          }),
         )
       })
     }
@@ -197,7 +196,7 @@ export function useCesium({
             fill: Cesium.Color.TRANSPARENT,
             strokeWidth: 2,
             clampToGround: true,
-          })
+          }),
         )
       })
     }
@@ -211,9 +210,9 @@ export function useCesium({
               121.5353550179566,
               25.01039707562923,
               121.53852914474925,
-              25.012477589373418
+              25.012477589373418,
             ),
-          })
+          }),
         )
       })
     }

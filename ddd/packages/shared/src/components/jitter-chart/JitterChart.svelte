@@ -101,7 +101,8 @@
       font-size={`calc(var(--text-s) * ${plot.categoryFontSize / chartLayout.baseFontSize})`}
       x={plot.vertical ? plot.groupGutter / 2 : center}
       y={plot.vertical ? center : plot.secondLabelY}
-      text-anchor="middle">{name}</AxisTick
+      text-anchor="middle"
+      >{name}</AxisTick
     >
   {/each}
   {#each plot.bands as { name, category, center }}
@@ -113,7 +114,8 @@
       y={plot.vertical ? center : plot.firstLabelY}
       focused={focusCategoryAxis
         ? hovered?.category === category && (hovered.group ?? '') === name
-        : undefined}>{category}</AxisTick
+        : undefined}
+      >{category}</AxisTick
     >
   {/each}
 {/snippet}

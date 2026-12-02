@@ -13,15 +13,21 @@
   <div class="content" class:fullscreen={card.style === 'fullscreen'}>
     <h2>{card.title}</h2>
     {#if card.video}
-      <video src={card.video} autoplay muted loop style="width:100%;height:auto"
+      <video
+        src={card.video}
+        autoplay
+        muted
+        loop
+        style="width:100%;height:auto"
       ></video>
     {:else if card.audio}
+      <!-- biome-ignore lint/a11y/useMediaCaption: The terrain demo accepts optional audio without a caption track in its content format. -->
       <audio src={card.audio} controls style="width:300px"></audio>
     {:else if card.embed}
       {@html card.embed}
     {:else if card.photo}
       <!-- TODO: Replace alt caption -->
-      <img src={card.photo} style="width:100%;height:auto" alt="圖說" />
+      <img src={card.photo} style="width:100%;height:auto" alt="圖說">
     {/if}
     {#if card.contents}
       <p style="white-space: pre-line">{card.contents}</p>

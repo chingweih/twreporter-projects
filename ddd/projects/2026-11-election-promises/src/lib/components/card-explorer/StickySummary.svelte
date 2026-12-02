@@ -32,21 +32,25 @@
 </script>
 
 {#snippet stickySummaryLabels()}
-  <strong>{categoryLabel}</strong>｜<strong>{topic?.label}</strong
-  >{#if topic?.question}｜{/if}
+  <strong>{categoryLabel}</strong>｜<strong>{topic?.label}</strong>
+  {#if topic?.question}
+    ｜
+  {/if}
 {/snippet}
 {#snippet stickyScrollingText()}
-  {#if scrollLabels}{@render stickySummaryLabels()}{/if}{topic?.question ?? ''}
+  {#if scrollLabels}
+    {@render stickySummaryLabels()}
+  {/if}
+  {topic?.question ?? ''}
 {/snippet}
 <!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard users need focus to scroll this region.) -->
-<div
+<section
   class="sticky-top"
-  class:backdrop
+  class:backdrop={backdrop}
   class:scroll-labels={scrollLabels}
-  class:comparison
-  role="region"
+  class:comparison={comparison}
   aria-label="目前政見摘要"
-  tabindex="0"
+  tabindex={textWidth > availableWidth ? 0 : undefined}
   bind:clientWidth={headerWidth}
 >
   {#if hasFixedLabels}
@@ -78,7 +82,7 @@
       {/if}
     </div>
   {/if}
-</div>
+</section>
 
 <style>
   .sticky-top {
@@ -161,7 +165,7 @@
   }
 
   .sticky-top.comparison {
-    font-family: 'Noto Sans TC', sans-serif;
+    font-family: "Noto Sans TC", sans-serif;
   }
 
   .sticky-question-text {

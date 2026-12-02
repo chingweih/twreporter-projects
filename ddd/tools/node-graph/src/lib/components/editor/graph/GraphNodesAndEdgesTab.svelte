@@ -27,7 +27,7 @@
   <SidebarSection title="新增節點">
     <div class="field">
       <label for="new-node-label">名稱</label>
-      <input id="new-node-label" bind:value={nodeForm.label} />
+      <input id="new-node-label" bind:value={nodeForm.label}>
     </div>
     <div class="field">
       <label for="new-node-category">分類</label>
@@ -36,11 +36,11 @@
         bind:value={nodeForm.categoryLabel}
         list="category-options"
         placeholder="輸入新分類可自動新增"
-      />
+      >
     </div>
     <div class="field">
       <label for="new-node-source">資料來源</label>
-      <input id="new-node-source" bind:value={nodeForm.infoSource} />
+      <input id="new-node-source" bind:value={nodeForm.infoSource}>
     </div>
     <div class="field">
       <label for="new-node-note">備註</label>
@@ -48,7 +48,7 @@
     </div>
     <div class="field">
       <label for="new-node-note">照片 URL</label>
-      <input id="new-node-note" bind:value={nodeForm.imageUrl} />
+      <input id="new-node-note" bind:value={nodeForm.imageUrl}>
     </div>
     <Button variant="filled" onclick={onsubmitNode}>新增節點</Button>
   </SidebarSection>
@@ -74,12 +74,12 @@
     </div>
     <div class="field">
       <label for="new-edge-label">關係</label>
-      <input id="new-edge-label" bind:value={edgeForm.label} />
+      <input id="new-edge-label" bind:value={edgeForm.label}>
     </div>
     <SidebarCheckboxRow label="方向性" bind:checked={edgeForm.directed} />
     <div class="field">
       <label for="new-edge-source-note">資料來源</label>
-      <input id="new-edge-source-note" bind:value={edgeForm.infoSource} />
+      <input id="new-edge-source-note" bind:value={edgeForm.infoSource}>
     </div>
     <div class="field">
       <label for="new-edge-note">備註</label>

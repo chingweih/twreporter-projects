@@ -6,6 +6,7 @@
   import { resolveShellRatio } from '../../utils/graphic/shell-ratio.ts'
   import type { ComponentProps } from '../types.ts'
   import Shell from '../layout/Shell.svelte'
+  // biome-ignore lint/correctness/noUnusedImports: The script's generics attribute uses ChartConfig.
   import type { ChartConfig } from './config.ts'
 
   const {

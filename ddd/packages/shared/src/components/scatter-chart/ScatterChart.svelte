@@ -185,17 +185,21 @@
       <TitleParts bind:title {editable} placeholder={label} />
     </h2>
   {/if}
-  {#if showLegend && items.length > 1}<Legend
+  {#if showLegend && items.length > 1}
+    <Legend
       {items}
       active={active ?? hovered?.series}
       onhover={(value) => (active = value)}
-    />{/if}
+    />
+  {/if}
   <div class="chart-body">
-    {#if showYAxis && yLabel}<AxisTitle
+    {#if showYAxis && yLabel}
+      <AxisTitle
         text={yLabel}
         vertical
         horizontalTexts={yLabelHorizontalTexts}
-      />{/if}
+      />
+    {/if}
     <div class="plot" bind:clientWidth={width} bind:clientHeight={height}>
       <svg role="img" aria-label={label}>
         <PlotGrid
@@ -209,7 +213,8 @@
           y={showYGrid ? yTicks.map((tick) => yScale(tick)) : []}
         />
         {#each xTicks as tick}
-          {#if showXAxis}<AxisTick
+          {#if showXAxis}
+            <AxisTick
               visibility={hovered &&
               Math.abs(xScale(tick) - xScale(hovered.x)) <
                 (estimateLabelWidth(formatX(hovered.x), xAxisFontSize) +
@@ -224,11 +229,14 @@
               font-size={xAxisFontSize}
               x={xScale(tick)}
               y={height - layout.tickBaselineInset * xFontScale}
-              text-anchor="middle">{formatX(tick)}</AxisTick
-            >{/if}
+              text-anchor="middle"
+              >{formatX(tick)}</AxisTick
+            >
+          {/if}
         {/each}
         {#each yTicks as tick}
-          {#if showYAxis}<AxisTick
+          {#if showYAxis}
+            <AxisTick
               visibility={hovered &&
               Math.abs(yScale(tick) - yScale(hovered.y)) <
                 yAxisFontSize + layout.hoverLabelGapY
@@ -241,8 +249,10 @@
               x={left - chartLayout.tickLabelGap}
               y={yScale(tick)}
               text-anchor="end"
-              dominant-baseline="middle">{formatTickY(tick)}</AxisTick
-            >{/if}
+              dominant-baseline="middle"
+              >{formatTickY(tick)}</AxisTick
+            >
+          {/if}
         {/each}
         {#if showTrendLine && trend}
           {#if showXAxis && yScale.domain()[0] < 0 && yScale.domain()[1] > 0}
@@ -263,16 +273,16 @@
               y2={bottom}
             />
           {/if}
-          <defs
-            ><clipPath id={clipId}
-              ><rect
+          <defs>
+            <clipPath id={clipId}>
+              <rect
                 x={left}
                 y={chartLayout.plotTopPadding}
                 width={Math.max(0, right - left)}
                 height={Math.max(0, bottom - chartLayout.plotTopPadding)}
-              /></clipPath
-            ></defs
-          >
+              />
+            </clipPath>
+          </defs>
           <g clip-path={`url(#${clipId})`}>
             <AnnotationLine
               trend
@@ -326,8 +336,10 @@
               font-size={xAxisFontSize}
               x={xScale(hovered.x)}
               y={height - layout.tickBaselineInset * xFontScale}
-              text-anchor="middle">{formatX(hovered.x)}</text
+              text-anchor="middle"
             >
+              {formatX(hovered.x)}
+            </text>
           {/if}
           {#if showYAxis}
             <text
@@ -336,16 +348,21 @@
               x={left - chartLayout.tickLabelGap}
               y={yScale(hovered.y)}
               text-anchor="end"
-              dominant-baseline="middle">{formatY(hovered.y)}</text
+              dominant-baseline="middle"
             >
+              {formatY(hovered.y)}
+            </text>
           {/if}
         {/if}
       </svg>
     </div>
   </div>
-  {#if showXAxis && xLabel}<AxisTitle text={xLabel} />{/if}
+  {#if showXAxis && xLabel}
+    <AxisTitle text={xLabel} />
+  {/if}
 </div>
-{#if showTooltip && hovered}<TooltipOverlay
+{#if showTooltip && hovered}
+  <TooltipOverlay
     title={hovered.tooltip ? undefined : (hovered.label ?? hovered.series)}
     {...tooltipPosition}
     boundary={chart}
@@ -369,7 +386,8 @@
         },
       ]}
     />
-  </TooltipOverlay>{/if}
+  </TooltipOverlay>
+{/if}
 
 <style>
   .chart {

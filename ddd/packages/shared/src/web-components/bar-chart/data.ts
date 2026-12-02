@@ -57,7 +57,10 @@ export function parseBarChartCsv(
     const totalLabel = totalLabelColumn ? row[totalLabelColumn].trim() : ''
     if (totalLabel && mode !== 'grouped') {
       let groupTotals = totalLabels.get(group)
-      if (!groupTotals) totalLabels.set(group, (groupTotals = new Map()))
+      if (!groupTotals) {
+        groupTotals = new Map()
+        totalLabels.set(group, groupTotals)
+      }
       const previous = groupTotals.get(label)
       if (previous !== undefined && previous !== totalLabel)
         throw new Error(

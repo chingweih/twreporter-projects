@@ -5,6 +5,8 @@
 </script>
 
 <main>
-  <twreporter-3d-terrain edit={editMode} doc-id={docId ?? undefined}
+  <twreporter-3d-terrain
+    edit={editMode}
+    doc-id={docId ?? undefined}
   ></twreporter-3d-terrain>
 </main>

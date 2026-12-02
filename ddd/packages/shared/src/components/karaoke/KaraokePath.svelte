@@ -127,20 +127,25 @@
     style:font-family={fontFamily}
     style:font-size="{fontSize}px"
   >
+    <title>{text}</title>
     {#each layout.lines as line (line.id)}
       <g transform="translate({line.x} {line.y})">
         <path id={line.id} d={line.d} />
-        <text text-anchor={alignment[textAlign].anchor}
-          ><textPath href="#{line.id}" startOffset={alignment[textAlign].offset}
-            >{#each line.pieces as piece (piece.from)}<tspan
+        <text text-anchor={alignment[textAlign].anchor}>
+          <textPath href="#{line.id}" startOffset={alignment[textAlign].offset}>
+            {#each line.pieces as piece (piece.from)}
+              <tspan
                 bind:this={spans[piece.from]}
                 fill={currentTime > piece.start && currentTime < piece.end
                   ? `url(#${piece.gradientId}) currentColor`
                   : 'currentColor'}
-                class:pending={currentTime <= piece.start}>{piece.text}</tspan
-              >{/each}</textPath
-          ></text
-        >
+                class:pending={currentTime <= piece.start}
+              >
+                {piece.text}
+              </tspan>
+            {/each}
+          </textPath>
+        </text>
         {#each line.pieces as piece}
           {#if currentTime > piece.start && currentTime < piece.end}
             {@const box = spans[piece.from]?.getBBox()}

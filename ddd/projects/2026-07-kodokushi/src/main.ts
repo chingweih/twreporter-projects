@@ -22,27 +22,30 @@ async function main(): Promise<void> {
   if (location.hostname === 'keystone-editor.twreporter.org') return
 
   window.addEventListener('resize', () => {
-    if (getBreakpoint(window.innerWidth) !== INITIAL_BREAKPOINT) location.reload()
+    if (getBreakpoint(window.innerWidth) !== INITIAL_BREAKPOINT)
+      location.reload()
   })
   await document.fonts.ready
 
   let rendering = Promise.resolve()
   let cleanup: (() => void) | undefined
   const render = () => {
-    rendering = rendering.then(async () => {
-      cleanup?.()
-      cleanup = undefined
-      const start = document.querySelector('.ddd-anchor[data-type="start"]')
-      const end = document.querySelector('.ddd-anchor[data-type="end"]')
-      if (!start || !end) {
-        console.warn('[kodokushi] Missing start/end anchors')
-        return
-      }
+    rendering = rendering
+      .then(async () => {
+        cleanup?.()
+        cleanup = undefined
+        const start = document.querySelector('.ddd-anchor[data-type="start"]')
+        const end = document.querySelector('.ddd-anchor[data-type="end"]')
+        if (!start || !end) {
+          console.warn('[kodokushi] Missing start/end anchors')
+          return
+        }
 
-      const blocks = sectionBlocks(start, end)
-      if (!blocks.length) return
-      cleanup = await rewrapSection(blocks, getIllustrations())
-    }).catch(console.error)
+        const blocks = sectionBlocks(start, end)
+        if (!blocks.length) return
+        cleanup = await rewrapSection(blocks, getIllustrations())
+      })
+      .catch(console.error)
     return rendering
   }
   const sync = syncGraphic((value) => {
@@ -54,7 +57,8 @@ async function main(): Promise<void> {
   if (configUrl) {
     try {
       const response = await fetch(configUrl)
-      if (!response.ok) throw new Error(`Config request failed: ${response.status}`)
+      if (!response.ok)
+        throw new Error(`Config request failed: ${response.status}`)
       const value = configSchema.parse(await response.json())
       if (!sync.connected) setConfig(value)
     } catch (error) {

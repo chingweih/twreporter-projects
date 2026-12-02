@@ -1,4 +1,4 @@
 // Importing web components
 
-import Map from './wc/Map.wc.svelte'
-import Chart from './wc/Chart.wc.svelte'
+import './wc/Map.wc.svelte'
+import './wc/Chart.wc.svelte'

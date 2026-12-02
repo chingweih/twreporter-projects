@@ -70,7 +70,7 @@
   />
   <div class="workspace">
     <div class="page" bind:clientHeight={pageHeight}>
-      <img src={pages[pageIndex].src} alt={letter.title} draggable="false" />
+      <img src={pages[pageIndex].src} alt={letter.title} draggable="false">
       {#if translation}
         <div class="highlight" style:top="{top}%" style:height="{height}%">
           {#each handles as handle (handle.part)}
@@ -124,7 +124,7 @@
       {#if translation}
         <p>{translation.content}</p>
         <small>
-          起點 {top.toFixed(2)}%　高度 {height.toFixed(2)}%<br />
+          起點 {top.toFixed(2)}%　高度 {height.toFixed(2)}%<br>
           拖曳標記移動位置，拖曳上下緣調整高度。
         </small>
       {:else}
@@ -139,7 +139,7 @@
     display: grid;
     gap: 12px;
     text-align: start;
-    font-family: 'Noto Sans TC', sans-serif;
+    font-family: "Noto Sans TC", sans-serif;
   }
 
   .workspace {
@@ -174,7 +174,7 @@
     outline: 1px solid var(--photography-main);
   }
 
-  [role='slider'] {
+  [role="slider"] {
     position: absolute;
     inset-inline: 0;
     touch-action: none;
@@ -189,7 +189,7 @@
     cursor: grab;
 
     &::after {
-      content: '';
+      content: "";
       position: absolute;
       inset: 50% 40% auto;
       height: 20px;
@@ -208,7 +208,7 @@
     cursor: ns-resize;
 
     &::after {
-      content: '';
+      content: "";
       position: absolute;
       translate: -50% -50%;
       width: 36px;

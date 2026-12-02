@@ -52,7 +52,7 @@
     background: var(--neutral-white);
     cursor: pointer;
 
-    &[aria-pressed='true'] {
+    &[aria-pressed="true"] {
       border-color: var(--brand-main);
       color: var(--brand-main);
     }

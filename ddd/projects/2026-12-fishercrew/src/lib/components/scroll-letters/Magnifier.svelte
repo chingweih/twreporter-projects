@@ -20,7 +20,8 @@
   const size = $derived(width * 0.36)
 
   function at(event: PointerEvent) {
-    const rect = paper!.getBoundingClientRect()
+    if (!paper) return
+    const rect = paper.getBoundingClientRect()
     return {
       x: Math.min(Math.max(event.clientX - rect.left, 0), width),
       y: Math.min(Math.max(event.clientY - rect.top, 0), height),
@@ -45,7 +46,7 @@
     draggable="false"
     bind:clientWidth={width}
     bind:clientHeight={height}
-  />
+  >
   {#if lens}
     <div
       class="lens"
@@ -100,7 +101,7 @@
     touch-action: none;
 
     &::before {
-      content: '';
+      content: "";
       position: absolute;
       inset: calc(-1px - var(--ring));
       border-radius: 50%;
@@ -125,7 +126,7 @@
     }
 
     &::after {
-      content: '';
+      content: "";
       position: absolute;
       inset: 0;
       border-radius: 50%;

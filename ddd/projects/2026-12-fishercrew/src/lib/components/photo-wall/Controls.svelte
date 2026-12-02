@@ -26,7 +26,8 @@
 
   const photo = $derived('height' in position)
   let drag:
-    { x: number; y: number; start: Position; resize: boolean } | undefined
+    | { x: number; y: number; start: Position; resize: boolean }
+    | undefined
 
   function adjust(start: Position, dx: number, dy: number, resize: boolean) {
     if (!resize) {
@@ -114,7 +115,7 @@
     outline: 1px dashed var(--photography-pastel);
     outline-offset: -1px;
 
-    &[aria-pressed='true'],
+    &[aria-pressed="true"],
     &:hover,
     &:focus-visible {
       outline: 2px solid var(--brand-main);

@@ -3,7 +3,9 @@ import {
   colorSchema,
   createShellConfigSchema,
 } from '@lab-reporter/ddd-shared/components/layout/config.ts'
-import defaultConfig from '../../../../public/seatings.json' with { type: 'json' }
+import defaultConfig from '../../../../public/seatings.json' with {
+  type: 'json',
+}
 
 export const seatingsConfigSchema = createShellConfigSchema(defaultConfig)
   .extend({

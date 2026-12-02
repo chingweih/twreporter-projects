@@ -1,12 +1,9 @@
 import { toast } from 'svelte-sonner'
 
-type Awaited<T> = T extends PromiseLike<infer U> ? Awaited<U> : T
-type AsyncFn = (...args: any[]) => Promise<any>
-
-export function tryCatchToast<T extends AsyncFn>(
-  func: T,
-): (...args: Parameters<T>) => Promise<Awaited<ReturnType<T>> | null> {
-  return async (...args: Parameters<T>) => {
+export function tryCatchToast<Args extends unknown[], Result>(
+  func: (...args: Args) => Promise<Result>,
+) {
+  return async (...args: Args): Promise<Result | null> => {
     try {
       return await func(...args)
     } catch (error) {

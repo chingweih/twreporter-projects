@@ -46,13 +46,15 @@
     {#if questionLabel}
       <p class="sub-question">{questionLabel}</p>
     {/if}
-    {#if policy.title || editable}<strong
+    {#if policy.title || editable}
+      <strong
         >【<EditableText
           bind:value={policy.csvRow.title}
           {editable}
           placeholder="政見標題"
         />】</strong
-      >{/if}
+      >
+    {/if}
     {#if editable}
       <EditableText
         bind:value={policy.csvRow.content}
@@ -73,9 +75,8 @@
       />
     {:else if excerpt}
       <div class="excerpt">
-        <span class="edge-hint">{excerpt.start}</span>{excerpt.text}<span
-          class="edge-hint">{excerpt.end}</span
-        >
+        <span class="edge-hint">{excerpt.start}</span>{excerpt.text}
+        <span class="edge-hint">{excerpt.end}</span>
       </div>
     {:else}
       {brief}
@@ -155,7 +156,7 @@
   .sub-question {
     margin: 0;
     color: var(--neutral-gray-700);
-    font-family: 'Noto Sans TC', sans-serif;
+    font-family: "Noto Sans TC", sans-serif;
     font-size: 12px;
     font-weight: 500;
     letter-spacing: 0.05em;
@@ -193,12 +194,12 @@
     height: 24px;
     border-radius: 2px;
   }
-  .text-toggle[aria-expanded='true'] .toggle-icon {
+  .text-toggle[aria-expanded="true"] .toggle-icon {
     flex-direction: column-reverse;
   }
   .toggle-icon::before,
   .toggle-icon::after {
-    content: '';
+    content: "";
     width: 5px;
     height: 5px;
     border: solid currentColor;

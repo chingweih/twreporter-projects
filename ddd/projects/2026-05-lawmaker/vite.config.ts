@@ -1,7 +1,7 @@
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import { defineConfig } from 'vite'
 
-const timestamp = new Date().getTime()
+const timestamp = Date.now()
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -35,6 +35,6 @@ export default defineConfig({
     },
   },
   define: {
-    BUILD_TIME: JSON.stringify(new Date().valueOf()),
+    BUILD_TIME: JSON.stringify(Date.now()),
   },
 })

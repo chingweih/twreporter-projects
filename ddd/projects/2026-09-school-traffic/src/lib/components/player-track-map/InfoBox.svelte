@@ -21,8 +21,10 @@
         type="button"
         class="close"
         onclick={onclose}
-        aria-label="關閉資訊">×</button
+        aria-label="關閉資訊"
       >
+        ×
+      </button>
     </div>
     {#if info.inspectItemSequence}
       <p class="item">{info.inspectItemSequence}</p>

@@ -19,7 +19,7 @@ export function createGradient(stops: ColorStop[]): string {
   }))
 
   const gradientStops: string[] = sortedStops.map(
-    (item) => `${item.color} ${item.stop}${unit}`
+    (item) => `${item.color} ${item.stop}${unit}`,
   )
 
   return `linear-gradient(${direction}, ${gradientStops.join(', ')})`

@@ -34,8 +34,6 @@
     selected,
   }: EdgeProps<FlowEdge> = $props()
 
-  let isHovered = $state(false)
-
   const sourceNode = $derived(useInternalNode(source))
   const targetNode = $derived(useInternalNode(target))
 
@@ -164,6 +162,8 @@
   {/if}
 </defs>
 
+<!-- biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: The flow canvas owns edge focus and selection. This group tracks hover styling. -->
+<!-- biome-ignore lint/a11y/noStaticElementInteractions: The flow canvas owns focus and selection. This element tracks hover styling. -->
 <g
   role="presentation"
   onmouseenter={() => {
@@ -198,12 +198,6 @@
         class="edge-chip nodrag nopan"
         role="presentation"
         style={`transform: rotate(${labelAngle}deg); --edge-label-background-color: ${labelBackgroundColor}; --edge-label-text-color: ${labelTextColor};`}
-        onpointerenter={() => {
-          isHovered = true
-        }}
-        onpointerleave={() => {
-          isHovered = false
-        }}
         style:opacity
       >
         <span>{data.relationLabel}</span>
@@ -229,6 +223,7 @@
   }
 
   :global(.svelte-flow__edge-label.overlap) {
+    /* biome-ignore lint/complexity/noImportantStyles: Keep a hovered edge above the other canvas layers. */
     z-index: 100 !important;
   }
 </style>

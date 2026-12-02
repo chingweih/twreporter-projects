@@ -42,7 +42,7 @@
           {config.showAllLabel}
         </Button>
       {/if}
-      <div class="controls" role="group" aria-label="圖層">
+      <fieldset class="controls" aria-label="圖層">
         {#each group.layers as layer, index}
           <Button
             aria-pressed={focused === layer}
@@ -66,14 +66,14 @@
                 src={legend}
                 alt=""
                 onerror={() => failed.add(legend)}
-              />
+              >
             {:else if layer.color}
               <span class="swatch" style:background={layer.color}></span>
             {/if}
             <span>{layer.name}</span>
           </Button>
         {/each}
-      </div>
+      </fieldset>
       <div class="image">
         {#each group.bases as base}
           {#if !failed.has(base.src)}
@@ -82,7 +82,7 @@
               alt=""
               style:opacity={selected === 'all' ? 1 : base.opacity}
               onerror={() => failed.add(base.src)}
-            />
+            >
           {/if}
         {/each}
         {#if stacked}
@@ -91,7 +91,7 @@
             alt={group.name ?? ''}
             style:opacity={focused ? 0.3 : 1}
             onerror={() => failed.add(stacked)}
-          />
+          >
         {/if}
         {#each [...group.layers].reverse() as layer}
           {@const active = focused === layer}
@@ -108,13 +108,13 @@
                 if (active && src === layer.src) selected = undefined
                 failed.add(src)
               }}
-            />
+            >
           {/if}
         {/each}
         {#if group.legends.length}
           <div class="legends">
             {#each group.legends as legend}
-              <div><img src={legend.src} alt="" />{legend.name}</div>
+              <div><img src={legend.src} alt="">{legend.name}</div>
             {/each}
           </div>
         {/if}
@@ -123,7 +123,7 @@
         {/if}
       </div>
       {#if config.groups.length > 1}
-        <div class="controls groups" role="group" aria-label="圖片群組">
+        <fieldset class="controls groups" aria-label="圖片群組">
           {#each config.groups as item, index}
             <Button
               aria-pressed={group === item}
@@ -136,7 +136,7 @@
               {item.name || `第 ${index + 1} 組`}
             </Button>
           {/each}
-        </div>
+        </fieldset>
       {/if}
     </div>
   {/snippet}
@@ -168,15 +168,19 @@
   .controls {
     display: flex;
     gap: 5px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
   }
   .controls > :global(button) {
     flex: 1 1 0;
     min-width: 0;
   }
-  .groups > :global(button[aria-pressed='true']) {
+  .groups > :global(button[aria-pressed="true"]) {
     font-weight: 600;
   }
-  .photos > :global(button[aria-pressed='true']) {
+  .photos > :global(button[aria-pressed="true"]) {
     box-shadow: inset 0 -2px currentColor;
   }
   .swatch,

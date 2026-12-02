@@ -22,7 +22,7 @@
   } = $props()
 </script>
 
-<g pointer-events="none" class:trend>
+<g pointer-events="none" class:trend={trend}>
   <line {x1} {x2} {y1} {y2} />
   {#if label}
     {#if x1 === x2}
@@ -31,14 +31,18 @@
         x={x1 + (alignEnd ? -labelOffset.horizontal : labelOffset.horizontal)}
         y={y1}
         text-anchor={alignEnd ? 'end' : 'start'}
-        dominant-baseline="middle">{label}</text
+        dominant-baseline="middle"
       >
+        {label}
+      </text>
     {:else}
       <text
         x={centered ? (x1 + x2) / 2 : x2 - labelOffset.endInset}
         y={y1 - labelOffset.vertical}
-        text-anchor={centered ? 'middle' : 'end'}>{label}</text
+        text-anchor={centered ? 'middle' : 'end'}
       >
+        {label}
+      </text>
     {/if}
   {/if}
 </g>

@@ -3,7 +3,9 @@ import {
   createShellConfigSchema,
   shellConfigSchema,
 } from '@lab-reporter/ddd-shared/components/layout/config.ts'
-import defaultConfig from '../../../../public/player-track-map.json' with { type: 'json' }
+import defaultConfig from '../../../../public/player-track-map.json' with {
+  type: 'json',
+}
 
 export const playerTrackMapCardSchema = z
   .object({

@@ -132,7 +132,9 @@ function extractInlineContent(target: HTMLElement): InlineContent {
   }
   const numericContent: InlineContent = { items: [], annotations: new Map() }
   for (const [index, item] of content.items.entries()) {
-    const parts = item.text.split(/([（(]?[0-9０-９]+(?:[,.，．][0-9０-９]+)*[）)]?)/u)
+    const parts = item.text.split(
+      /([（(]?[0-9０-９]+(?:[,.，．][0-9０-９]+)*[）)]?)/u,
+    )
     const annotation = content.annotations.get(index)
     for (const [partIndex, text] of parts.entries()) {
       if (!text) continue

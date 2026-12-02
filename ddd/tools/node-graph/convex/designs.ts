@@ -1,5 +1,5 @@
 import { v } from 'convex/values'
-import { defaultEdgeStyle, defaultNodeStyle } from '../src/lib/constants/styles'
+import { defaultEdgeStyle } from '../src/lib/constants/styles'
 import { mergePatch } from '../src/lib/utils/merge-patch'
 import type { Doc, Id } from './_generated/dataModel'
 import type { MutationCtx } from './_generated/server'

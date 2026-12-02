@@ -387,11 +387,13 @@
 </script>
 
 <div class="chart" bind:this={chart} class:plain={!chartBackdrop}>
-  {#if showLegend && items.length > 1}<Legend
+  {#if showLegend && items.length > 1}
+    <Legend
       {items}
       active={focused ?? hovered?.rows?.map((row) => row.series)}
       onhover={(name) => (active = name)}
-    />{/if}
+    />
+  {/if}
   <div class="chart-body">
     {#if showYAxis && yLabel}
       <AxisTitle
@@ -415,9 +417,10 @@
           />
           {#if showXGrid && gridHover}
             {#each xTicks as tick}
+              <!-- biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: This line extends the hover area of the keyboard-accessible tick. -->
               <line
                 class="x-grid-hit"
-                role="group"
+                role="graphics-symbol"
                 aria-label={formatX(tick)}
                 x1={xScale(tick)}
                 x2={xScale(tick)}
@@ -439,12 +442,14 @@
                 x={left - chartLayout.tickLabelGap}
                 y={yScale(tick)}
                 text-anchor="end"
-                dominant-baseline="middle">{formatTick(tick)}</AxisTick
+                dominant-baseline="middle"
+                >{formatTick(tick)}</AxisTick
               >
             {/each}
           {/if}
           {#if showXAxis}
             {#each xTicks as tick}
+              <!-- biome-ignore lint/a11y/useSemanticElements: The button groups the tick and its label in SVG coordinates. -->
               <g
                 role="button"
                 tabindex="0"
@@ -468,7 +473,8 @@
                   font-size={xAxisFontSize}
                   x={xScale(tick)}
                   y={height - layout.edgePadding * xFontScale}
-                  text-anchor="middle">{formatX(tick)}</AxisTick
+                  text-anchor="middle"
+                  >{formatX(tick)}</AxisTick
                 >
               </g>
             {/each}
@@ -534,8 +540,9 @@
                 {/each}
               {/if}
               {#each group.segments as segment}
+                <!-- biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: The line handles hover while the points handle keyboard input. -->
                 <g
-                  role="group"
+                  role="graphics-symbol"
                   aria-label={group.label}
                   onpointerenter={() => {
                     hoveredLine = group.label
@@ -565,6 +572,7 @@
                 {/each}
               {/each}
               {#each group.points as point}
+                <!-- biome-ignore lint/a11y/useSemanticElements: The button groups the point and its hit area in SVG coordinates. -->
                 <g
                   style:--point-hover-radius={`${hoverRadius}px`}
                   role="button"
@@ -668,8 +676,9 @@
                         <tspan
                           x={labelX}
                           dy={`${lineIndex === 0 ? -chartLayout.labelLineHeightEm : chartLayout.labelLineHeightEm}em`}
-                          >{line}</tspan
                         >
+                          {line}
+                        </tspan>
                       {/each}
                     {:else}
                       {labelFor(point)}
@@ -683,7 +692,9 @@
       </svg>
     </div>
   </div>
-  {#if showXAxis && xLabel}<AxisTitle text={xLabel} />{/if}
+  {#if showXAxis && xLabel}
+    <AxisTitle text={xLabel} />
+  {/if}
 </div>
 {#if showTooltip && hovered}
   {@const pointX = hovered.x}
@@ -711,7 +722,8 @@
         }
       })}
     /></TooltipOverlay
-  >{/if}
+  >
+{/if}
 
 <style>
   .hover-indicator {
@@ -796,7 +808,7 @@
   g {
     transition: opacity 150ms ease;
   }
-  g[role='button'] {
+  g[role="button"] {
     cursor: pointer;
   }
   .point-ring {
@@ -808,12 +820,12 @@
   .plain .point-ring {
     fill: var(--background, var(--neutral-white, #fff));
   }
-  g[role='button']:hover .point-ring,
-  g[role='button']:focus .point-ring {
+  g[role="button"]:hover .point-ring,
+  g[role="button"]:focus .point-ring {
     opacity: 1;
   }
-  g[role='button']:hover circle:last-child,
-  g[role='button']:focus circle:last-child {
+  g[role="button"]:hover circle:last-child,
+  g[role="button"]:focus circle:last-child {
     r: var(--point-hover-radius);
   }
   @media (prefers-reduced-motion: reduce) {

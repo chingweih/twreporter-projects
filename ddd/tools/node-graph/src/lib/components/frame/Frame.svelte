@@ -39,7 +39,9 @@
     <div class="top">
       <div class="header">
         <h1 class="title">{title}</h1>
-        {#if description}<h2 class="description">{description}</h2>{/if}
+        {#if description}
+          <h2 class="description">{description}</h2>
+        {/if}
 
         {#if legends}
           <Legends {legends} />
@@ -63,7 +65,7 @@
       {#if controls}
         <Controls />
       {/if}
-      <img class="logo" src={assets.logo} alt="報導者" />
+      <img class="logo" src={assets.logo} alt="報導者">
     </div>
 
     {#if footnotes}
@@ -110,16 +112,8 @@
     /* 'Tauhu Oo' will be served by twreporter.org */
     /* 'Noto Sans SC' will be served from Google Fonts via custom script as fallback */
     font-family:
-      'Roboto Slab',
-      'Noto Sans TC',
-      'Noto Sans SC',
-      'Microsoft JhengHei',
-      '微軟正黑體',
-      'Segoe UI',
-      system-ui,
-      -apple-system,
-      sans-serif,
-      'Tauhu Oo';
+      "Roboto Slab", "Noto Sans TC", "Noto Sans SC", "Microsoft JhengHei",
+      "微軟正黑體", "Segoe UI", system-ui, -apple-system, sans-serif, "Tauhu Oo";
     --top: 25px;
     --left: 40px;
     --right: 40px;
@@ -141,7 +135,6 @@
     --gap: 15px;
 
     position: absolute;
-    width: fit-content;
     height: fit-content;
 
     top: 0;

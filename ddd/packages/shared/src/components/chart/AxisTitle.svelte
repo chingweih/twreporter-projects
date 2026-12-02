@@ -15,7 +15,11 @@
 {#if vertical}
   <div class="vertical">
     {#each verticalLabelParts(text, horizontalTexts) as part}
-      {#if part.horizontal}<span>{part.text}</span>{:else}{part.text}{/if}
+      {#if part.horizontal}
+        <span>{part.text}</span>
+      {:else}
+        {part.text}
+      {/if}
     {/each}
   </div>
 {:else}

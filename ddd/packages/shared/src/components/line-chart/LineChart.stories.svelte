@@ -23,7 +23,9 @@
 </script>
 
 {#snippet template(args: ComponentProps<typeof LineChart>)}
-  <Layout><div style="max-width: 730px"><LineChart {...args} /></div></Layout>
+  <Layout
+    ><div style="max-width: 730px"><LineChart {...args} /></div></Layout
+  >
 {/snippet}
 <Story name="Line" />
 <Story name="Area" args={{ showArea: true }} />

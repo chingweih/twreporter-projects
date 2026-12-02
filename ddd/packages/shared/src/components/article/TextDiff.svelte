@@ -53,14 +53,15 @@
   const briefText = $derived(startHint + brief + endHint)
 
   function observeViewport(node: HTMLElement) {
-    const observer = (viewportObserver ??= new IntersectionObserver(
+    viewportObserver ??= new IntersectionObserver(
       (entries) => {
         for (const { target, isIntersecting } of entries) {
           viewportCallbacks.get(target)?.(isIntersecting)
         }
       },
       { rootMargin: '500px 0px' },
-    ))
+    )
+    const observer = viewportObserver
     viewportCallbacks.set(node, (visible) => (nearViewport = visible))
     observer.observe(node)
     return () => {
@@ -198,7 +199,7 @@
 
 <div
   class="text-diff"
-  class:animating
+  class:animating={animating}
   class:resizing
   style:font-family={fontFamily}
   style:font-size={`${fontSize}px`}
@@ -209,8 +210,12 @@
   {@attach nearViewport ? observeWidth : undefined}
 >
   <span class:sr-only={placed && !resizing}
-    >{#if showFull}{full}{:else}<span class="edge-hint">{startHint}</span
-      >{brief}<span class="edge-hint">{endHint}</span>{/if}</span
+    >{#if showFull}
+      {full}
+    {:else}
+      <span class="edge-hint">{startHint}</span>{brief}
+      <span class="edge-hint">{endHint}</span>
+    {/if}</span
   >
   {#each segments as [key, segment] (key)}
     {@const position = segment[side] ?? segment.brief ?? segment.full}
@@ -221,7 +226,8 @@
       class:edge-hint={!showFull && segment.hint}
       style:--i={segment.offset}
       style:transform="translate({position?.x}px, {position?.y}px)"
-      aria-hidden="true">{segment.text}</span
+      aria-hidden="true"
+      >{segment.text}</span
     >
   {/each}
 </div>

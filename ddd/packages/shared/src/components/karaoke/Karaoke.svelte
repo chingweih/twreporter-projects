@@ -124,6 +124,7 @@
   }
 </script>
 
+<!-- biome-ignore lint/a11y/useMediaCaption: The component renders synchronized captions below the player. -->
 <audio
   bind:this={audio}
   {@attach (player) => () => player.pause()}
@@ -163,8 +164,10 @@
       <span
         class:pending={progress === 0}
         class:sweeping={progress > 0 && progress < 1}
-        style:--progress="{progress * 100}%">{cue.text}</span
-      >{/each}
+        style:--progress="{progress * 100}%"
+        >{cue.text}</span
+      >
+    {/each}
   </p>
 {/snippet}
 
@@ -182,7 +185,7 @@
   style:--alternative-font={fontFamily(config.alternativeFont ?? 'default')}
 >
   {#if config.backgroundImageUrl}
-    <img src={config.backgroundImageUrl} alt="" />
+    <img src={config.backgroundImageUrl} alt="">
   {:else}
     {@render divider()}
   {/if}
@@ -276,7 +279,7 @@
     overflow: hidden;
     color: var(--ddd-text-muted);
     font:
-      18px / 1 'Noto Sans TC',
+      18px / 1 "Noto Sans TC",
       sans-serif;
     white-space: nowrap;
   }
@@ -312,7 +315,7 @@
     padding: 0 0.3em 0.3em;
     border-bottom: 1px solid currentColor;
     font:
-      var(--text-m) / 2.1 'Noto Sans TC',
+      var(--text-m) / 2.1 "Noto Sans TC",
       sans-serif;
     text-align: center;
   }

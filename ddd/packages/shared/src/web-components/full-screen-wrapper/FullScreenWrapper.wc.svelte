@@ -9,11 +9,8 @@
   import { createWrapperController } from '../../components/full-screen-wrapper/controller.svelte.ts'
   import { WrapperConnection } from './connection.ts'
 
-  const {
-    src,
-    config,
-    children,
-  }: ComponentPropsWithChildren<FullScreenWrapperConfig> = $props()
+  const { src, config }: ComponentPropsWithChildren<FullScreenWrapperConfig> =
+    $props()
   const controller = createWrapperController()
   const connection = new WrapperConnection($host(), controller)
   onMount(() => connection.mount())

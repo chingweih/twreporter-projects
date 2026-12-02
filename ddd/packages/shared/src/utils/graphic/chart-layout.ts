@@ -17,7 +17,7 @@ export function estimateLabelWidth(
   label: string,
   fontSize: number = chartLayout.baseFontSize,
 ) {
-  const wide = label.match(/[^\x00-\x7f]/g)?.length ?? 0
+  const wide = label.match(/[\x80-\uffff]/g)?.length ?? 0
   const width =
     (label.length - wide) * chartLayout.estimatedCharWidth +
     wide * chartLayout.estimatedWideCharWidth

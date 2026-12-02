@@ -209,7 +209,7 @@ export class CoordinateCalibration {
   exportMap() {
     if (this.result.kind !== 'valid') return
     const url = URL.createObjectURL(
-      new Blob([JSON.stringify(this.result.map, null, 2) + '\n'], {
+      new Blob([`${JSON.stringify(this.result.map, null, 2)}\n`], {
         type: 'application/json',
       }),
     )

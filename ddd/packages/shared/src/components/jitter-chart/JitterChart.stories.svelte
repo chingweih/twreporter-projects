@@ -26,7 +26,9 @@
 </script>
 
 {#snippet template(args: ComponentProps<typeof JitterChart>)}
-  <Layout><div style="max-width: 730px"><JitterChart {...args} /></div></Layout>
+  <Layout
+    ><div style="max-width: 730px"><JitterChart {...args} /></div></Layout
+  >
 {/snippet}
 
 <Story name="Categories" />

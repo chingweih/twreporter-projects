@@ -433,7 +433,7 @@ export const keys: Record<
           },
           { 縣市: '高雄市', 標籤名稱: '住宅安全', 占比: '5.70%' },
         ],
-        filter: (row) => row['縣市'] === city,
+        filter: (row) => row.縣市 === city,
         columns: [
           { key: '標籤名稱', label: '主題' },
           { key: '占比', label: '占比', width: 0.25, align: 'center' },

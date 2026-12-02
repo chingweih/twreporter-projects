@@ -65,10 +65,11 @@ export function areaFill(
   comparisonMax = 20,
 ) {
   if (comparison) {
-    const kmt = result?.majorPartyCandidates.find(
+    if (!result) return `var(${noLeader})`
+    const kmt = result.majorPartyCandidates.find(
       ({ 政黨 }) => 政黨.trim() === '中國國民黨',
     )
-    const dpp = result?.majorPartyCandidates.find(
+    const dpp = result.majorPartyCandidates.find(
       ({ 政黨 }) => 政黨.trim() === '民主進步黨',
     )
     if (!kmt || !dpp) return `var(${noLeader})`
@@ -78,7 +79,7 @@ export function areaFill(
       leader: difference > 0 ? kmt : dpp,
       tied: false,
       intensity: Math.abs(difference) / comparisonMax,
-      majorPartyCandidates: result!.majorPartyCandidates,
+      majorPartyCandidates: result.majorPartyCandidates,
     })
   }
   if (!result?.leader || result.tied) return `var(${noLeader})`

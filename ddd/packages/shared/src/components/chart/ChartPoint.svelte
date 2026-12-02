@@ -36,11 +36,12 @@
   }
 </script>
 
+<!-- biome-ignore lint/a11y/useSemanticElements: The button groups two circles in SVG coordinates. -->
 <g
   role="button"
   tabindex="0"
   aria-label={label}
-  class:dimmed
+  class:dimmed={dimmed}
   onpointerenter={track}
   onpointermove={track}
   onpointerleave={(e) => {

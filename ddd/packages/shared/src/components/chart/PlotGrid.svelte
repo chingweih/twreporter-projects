@@ -28,7 +28,11 @@
     <line x1={left} x2={right} y1={value} y2={value} />
   {/each}
   <g stroke="var(--neutral-gray-500)">
-    {#if showXAxis}<line x1={left} x2={right} y1={bottom} y2={bottom} />{/if}
-    {#if showYAxis}<line x1={left} x2={left} y1={top} y2={bottom} />{/if}
+    {#if showXAxis}
+      <line x1={left} x2={right} y1={bottom} y2={bottom} />
+    {/if}
+    {#if showYAxis}
+      <line x1={left} x2={left} y1={top} y2={bottom} />
+    {/if}
   </g>
 </g>

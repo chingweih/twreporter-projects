@@ -172,12 +172,12 @@
 
   $effect(() => {
     if (!xAxisEl || !singleData.length) return
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const formatYear = utcFormat('%Y')
     const axis = axisBottom(xScale)
       .tickSize(0)
       .tickPadding(4)
       .tickSizeOuter(0)
-      .tickFormat(utcFormat('%Y') as any)
+      .tickFormat((date) => formatYear(new Date(date.valueOf())))
     if (xTickCountActual !== undefined) axis.ticks(xTickCountActual)
     select(xAxisEl).call(axis)
     select(xAxisEl).select('.domain').attr('d', `M0,0H${width}`)
@@ -275,6 +275,7 @@
       viewBox={`0 0 ${totalWidth} ${totalHeight}`}
       overflow="visible"
     >
+      <title>法案統計折線圖</title>
       <g transform={`translate(${margin.left}, ${margin.top})`}>
         <g bind:this={yAxisEl} class="y-axis" />
         <g
@@ -303,6 +304,7 @@
           {/if}
           {#each seriesMap.get(lbl) ?? [] as d (d.date)}
             {#if d.show !== false}
+              <!-- biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: Pointer events reveal supplemental chart values without making the graphic a control. -->
               <circle
                 role="img"
                 cx={xScale(new Date(d.date))}
@@ -332,7 +334,7 @@
       src="https://www.twreporter.org/images/spinner-logo.gif"
       alt="Loading..."
       class="loading-spinner"
-    />
+    >
   {/if}
 
   {#if tooltip}
@@ -382,7 +384,7 @@
 
   .line-chart :global(.tick text),
   .line-chart :global(.domain) {
-    font-family: 'Roboto Slab', 'Noto Sans TC', sans-serif;
+    font-family: "Roboto Slab", "Noto Sans TC", sans-serif;
   }
 
   .line-chart :global(.tick text) {
@@ -406,7 +408,7 @@
 
   .axis-label {
     font-size: var(--text-s);
-    font-family: 'Roboto Slab', 'Noto Sans TC', sans-serif;
+    font-family: "Roboto Slab", "Noto Sans TC", sans-serif;
     color: var(--neutral-gray-600);
     line-height: 1.2;
   }

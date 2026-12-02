@@ -64,14 +64,14 @@
               : STACK_ROTATIONS[Math.min(depth, 2)]}deg"
             style:z-index={pages.length - i}
           >
-            <img src={page.src} alt="" />
+            <img src={page.src} alt="">
           </div>
         {/each}
       </div>
     </div>
     <aside>
       <div class="caption">
-        {step.letter.title}<br />{step.letter.description}
+        {step.letter.title}<br>{step.letter.description}
         <div class="progress" style:--progress={progress}></div>
       </div>
       <ol class="ticks" aria-label="翻譯進度">
@@ -95,7 +95,7 @@
     text-align: start;
     background: #08192d;
     color: var(--neutral-gray-300);
-    font-family: 'Noto Sans TC', sans-serif;
+    font-family: "Noto Sans TC", sans-serif;
     letter-spacing: 0.006em;
   }
 
@@ -116,7 +116,7 @@
     background: #061220;
 
     &::before {
-      content: '';
+      content: "";
       position: absolute;
       inset: 0;
       background: var(--texture) center / cover;
@@ -153,7 +153,7 @@
     }
 
     &.current-letter::after {
-      content: '';
+      content: "";
       position: absolute;
       inset: 0;
       clip-path: inset(
@@ -213,7 +213,7 @@
     background: rgb(255 255 255 / 0.25);
 
     &::after {
-      content: '';
+      content: "";
       display: block;
       height: 100%;
       background: var(--photography-pastel);

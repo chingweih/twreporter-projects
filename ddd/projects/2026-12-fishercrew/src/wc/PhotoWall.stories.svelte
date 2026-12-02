@@ -18,7 +18,8 @@
 
 <Story name="Default">
   {#snippet template(args)}
-    <twreporter-2026-12-fishercrew-photo-wall config={args.config}
+    <twreporter-2026-12-fishercrew-photo-wall
+      config={args.config}
     ></twreporter-2026-12-fishercrew-photo-wall>
     {#if !editing}
       <EmbedCode

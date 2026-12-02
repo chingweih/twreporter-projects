@@ -2,7 +2,9 @@
   import EmbedCode from '@lab-reporter/ddd-shared/components/editor/EmbedCode.svelte'
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import { components } from '../../components.config.ts'
-  import defaultConfig from '../../public/scroll-letters.json' with { type: 'json' }
+  import defaultConfig from '../../public/scroll-letters.json' with {
+    type: 'json',
+  }
   import { scrollLettersConfigSchema } from '../lib/components/scroll-letters/types.ts'
   import ScrollLetters from './ScrollLetters.wc.svelte'
 
@@ -26,12 +28,15 @@
     <!-- ArticleSegments moves these blocks into the host when it mounts. -->
     {#key JSON.stringify(stepIds)}
       <article class="sample">
-        <twreporter-2026-12-fishercrew-scroll-letters config={args.config}
+        <twreporter-2026-12-fishercrew-scroll-letters
+          config={args.config}
         ></twreporter-2026-12-fishercrew-scroll-letters>
         {#if !editing}
           {#each stepIds as id, i (i)}
-            {#if i > 0}<div class="ddd-anchor" data-step={id}></div>{/if}
-            {#each { length: 4 }, p (p)}
+            {#if i > 0}
+              <div class="ddd-anchor" data-step={id}></div>
+            {/if}
+            {#each { length: 4 } as _, p (p)}
               <p>{id}：{paragraph}</p>
             {/each}
           {/each}

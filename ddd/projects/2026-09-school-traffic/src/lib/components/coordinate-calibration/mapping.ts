@@ -1,5 +1,5 @@
 import { Delaunay } from 'd3-delaunay'
-import { type CoordinateMap } from '../../coordinate-map.ts'
+import type { CoordinateMap } from '../../coordinate-map.ts'
 
 export function fitCoordinateMap({
   width,

@@ -587,7 +587,7 @@
             layout.glyphPadding
           )
         }
-        const wideCharacters = label.match(/[^\x00-\x7f]/g)?.length ?? 0
+        const wideCharacters = label.match(/[\x80-\uffff]/g)?.length ?? 0
         const narrowCharacters = label.length - wideCharacters
         return Math.ceil(
           ((narrowCharacters * layout.estimatedCharWidth +
@@ -752,6 +752,7 @@
                 {/if}
                 {#each group.bars as bar, barIndex}
                   {@const { center, visibleStart, visibleLength } = bar}
+                  <!-- biome-ignore lint/a11y/useSemanticElements: The button groups the bar and its labels in SVG coordinates. -->
                   <g
                     role="button"
                     tabindex="0"
@@ -814,8 +815,9 @@
                             <tspan
                               x={-tickLabelGap - negativeValueGutter}
                               dy={`${index === 0 ? layout.categoryBaselineEm - ((lines.length - 1) * chartLayout.labelLineHeightEm) / 2 : chartLayout.labelLineHeightEm}em`}
-                              >{line}</tspan
                             >
+                              {line}
+                            </tspan>
                           {/each}
                         </AxisTick>
                       {/if}
@@ -846,11 +848,12 @@
                       : valueScale(group.positive) - layout.outsideValueGap}
                     text-anchor={horizontal ? 'start' : 'middle'}
                     dominant-baseline={horizontal ? 'middle' : undefined}
-                    >{group.totalLabel ??
+                  >
+                    {group.totalLabel ??
                       (mode === 'stacked-percent'
                         ? formatNumber(group.rawTotal)
-                        : formatValue(group.positive))}</text
-                  >
+                        : formatValue(group.positive))}
+                  </text>
                 {/if}
                 {#if groupedStacks && group.stackLabel && (horizontal || showXAxis) && categoryTickVisible(groupIndex, plottedGroups.length)}
                   {@const lines = horizontal
@@ -874,8 +877,10 @@
                           : group.center}
                         dy={horizontal
                           ? `${index === 0 ? layout.categoryBaselineEm - ((lines.length - 1) * chartLayout.labelLineHeightEm) / 2 : chartLayout.labelLineHeightEm}em`
-                          : undefined}>{line}</tspan
+                          : undefined}
                       >
+                        {line}
+                      </tspan>
                     {/each}
                   </AxisTick>
                 {/if}
@@ -909,8 +914,9 @@
                             barLabelGutter -
                             negativeValueGutter}
                           dy={`${index === 0 ? firstBaseline : chartLayout.labelLineHeightEm}em`}
-                          >{line}</tspan
                         >
+                          {line}
+                        </tspan>
                       {/each}
                     </AxisTick>
                   {:else}
@@ -930,10 +936,9 @@
                   {/if}
                 {/if}
               {/each}
-              {#if !horizontal || showXAxis}<line
-                  class="baseline"
-                  {...axisLine(baseline)}
-                />{/if}
+              {#if !horizontal || showXAxis}
+                <line class="baseline" {...axisLine(baseline)} />
+              {/if}
               {#each annotations as annotation, index}
                 {@const position = valueScale(annotation.value)}
                 {#if horizontal}
@@ -1059,8 +1064,10 @@
                           dominant-baseline={!horizontal &&
                           position === 'outside'
                             ? undefined
-                            : 'middle'}>{valueLabel.text}</text
+                            : 'middle'}
                         >
+                          {valueLabel.text}
+                        </text>
                       {/if}
                     {/each}
                   {/each}

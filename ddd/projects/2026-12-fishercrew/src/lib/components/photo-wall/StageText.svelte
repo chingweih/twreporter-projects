@@ -90,7 +90,8 @@
     <span
       style:left="{line.x}px"
       style:top="{line.y}px"
-      style:width="{line.width}px">{line.text}</span
+      style:width="{line.width}px"
+      >{line.text}</span
     >
   {/each}
 </p>

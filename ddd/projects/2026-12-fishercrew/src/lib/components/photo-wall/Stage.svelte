@@ -119,7 +119,8 @@
             )
           else input.value = String(stageHeight)
         }}
-      /> px
+      >
+      px
     </label>
     <select
       aria-label="選取圖片或文字"
@@ -206,10 +207,10 @@
               const image = event.currentTarget
               if (image instanceof HTMLImageElement && image.crossOrigin) {
                 image.removeAttribute('crossorigin')
-                image.src = image.src
+                image.src = item.src
               }
             }}
-          />
+          >
         {:else if referenceWidth}
           <p
             style:font-size="{fontSize}px"
@@ -271,7 +272,7 @@
     }
 
     &:not(.composed)::before {
-      content: '';
+      content: "";
       position: fixed;
       z-index: -1;
       pointer-events: none;
@@ -292,7 +293,7 @@
     isolation: isolate;
 
     &::after {
-      content: '';
+      content: "";
       position: absolute;
       inset: 0;
       pointer-events: none;
@@ -322,7 +323,7 @@
   p {
     margin: 0;
     color: #cdcdcd;
-    font-family: 'Noto Sans TC', sans-serif;
+    font-family: "Noto Sans TC", sans-serif;
     font-weight: 400;
     letter-spacing: 0.05em;
     white-space: pre-wrap;

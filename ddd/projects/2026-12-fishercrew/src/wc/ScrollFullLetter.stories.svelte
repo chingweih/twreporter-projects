@@ -2,7 +2,9 @@
   import EmbedCode from '@lab-reporter/ddd-shared/components/editor/EmbedCode.svelte'
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import { components } from '../../components.config.ts'
-  import defaultConfig from '../../public/scroll-full-letter.json' with { type: 'json' }
+  import defaultConfig from '../../public/scroll-full-letter.json' with {
+    type: 'json',
+  }
   import { scrollFullLetterConfigSchema } from '../lib/components/scroll-full-letter/types.ts'
   import ScrollFullLetter from './ScrollFullLetter.wc.svelte'
 
@@ -18,8 +20,11 @@
 
 <Story name="Default">
   {#snippet template(args)}
-    {#if !editing}<p class="spacer">往下捲動</p>{/if}
-    <twreporter-2026-12-fishercrew-scroll-full-letter config={args.config}
+    {#if !editing}
+      <p class="spacer">往下捲動</p>
+    {/if}
+    <twreporter-2026-12-fishercrew-scroll-full-letter
+      config={args.config}
     ></twreporter-2026-12-fishercrew-scroll-full-letter>
     {#if !editing}
       <p class="spacer">結束</p>

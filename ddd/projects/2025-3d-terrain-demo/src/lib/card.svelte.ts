@@ -144,7 +144,7 @@ export class CardState {
         position.z,
       ]),
       orientation,
-      duration: animation ? parseInt(animation) : 2.5,
+      duration: animation ? parseInt(animation, 10) : 2.5,
       maximumHeight: 100,
       easingFunction: Cesium.EasingFunction.QUADRATIC_IN_OUT,
     })
@@ -181,7 +181,7 @@ export class CardState {
       loaded: this.markerLabels,
       add: (source) => this.addMarkers(JSON.parse(source)),
       remove: (labels) => {
-        labels.forEach((label) => this.labelCollection?.remove(label))
+        for (const label of labels) this.labelCollection?.remove(label)
       },
     })
   }
@@ -219,11 +219,14 @@ export class CardState {
   private addMarkers(markers: NonNullable<Card['markers']>) {
     if (!this.viewer) return
 
-    const collection =
-      this.labelCollection ??
-      (this.labelCollection = this.viewer.scene.primitives.add(
-        new Cesium.LabelCollection({ scene: this.viewer.scene }),
-      ))
+    if (!this.labelCollection) {
+      const collection = new Cesium.LabelCollection({
+        scene: this.viewer.scene,
+      })
+      this.viewer.scene.primitives.add(collection)
+      this.labelCollection = collection
+    }
+    const collection = this.labelCollection
 
     return markers.flatMap(({ x, y, label }) => {
       const longitude = Number(x)
@@ -291,12 +294,12 @@ export class CardState {
 
   private destroyResources() {
     if (this.viewer && !this.viewer.isDestroyed()) {
-      this.tileLayers.forEach(({ value }) =>
-        this.viewer?.imageryLayers.remove(value),
-      )
-      this.imageLayers.forEach(({ value }) =>
-        this.viewer?.imageryLayers.remove(value),
-      )
+      this.tileLayers.forEach(({ value }) => {
+        this.viewer?.imageryLayers.remove(value)
+      })
+      this.imageLayers.forEach(({ value }) => {
+        this.viewer?.imageryLayers.remove(value)
+      })
       this.vectors.forEach(({ dataSource }) => {
         if (dataSource) this.viewer?.dataSources.remove(dataSource)
       })

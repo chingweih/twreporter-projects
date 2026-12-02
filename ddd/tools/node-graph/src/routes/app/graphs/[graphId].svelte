@@ -42,7 +42,7 @@
     onUndoMoveNodes: (moves) => persistNodeMoves(moves, 'from'),
   })
   const canvasState = getCanvasContext()
-  const tabsState = getTabsContext('add')
+  const tabsState = getTabsContext()
 
   const graphId = graphApi.params.graphId
 

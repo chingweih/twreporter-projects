@@ -3,7 +3,7 @@
 <script lang="ts">
   import { QueryClient, QueryClientProvider } from '@tanstack/svelte-query'
 
-  import Map from './Map.svelte'
+  import ElectionMap from './Map.svelte'
 
   const queryClient = new QueryClient()
 
@@ -14,5 +14,5 @@
 </script>
 
 <QueryClientProvider client={queryClient}>
-  <Map map-area={area} data-area={dataArea} />
+  <ElectionMap map-area={area} data-area={dataArea} />
 </QueryClientProvider>

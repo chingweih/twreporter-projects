@@ -42,7 +42,8 @@
   /** Viewport center, width, and rotation of a letter on a stage. */
   function measure(element: HTMLElement) {
     const rect = element.getBoundingClientRect()
-    const artboard = element.parentElement!
+    const artboard = element.parentElement
+    if (!artboard) return
     const scale = artboard.getBoundingClientRect().width / artboard.offsetWidth
     return {
       x: rect.left + rect.width / 2,
@@ -93,8 +94,8 @@
     const rect = flight?.getBoundingClientRect()
     focus = undefined
     dialog?.close()
-    if (!origin || !rect || reducedMotion.current) return
-    const artboard = origin.parentElement!
+    const artboard = origin?.parentElement
+    if (!origin || !artboard || !rect || reducedMotion.current) return
     const box = artboard.getBoundingClientRect()
     const scale = box.width / artboard.offsetWidth
     const x = (rect.left + rect.width / 2 - box.left) / scale
@@ -148,7 +149,9 @@
         focused={focus?.letter.id}
         onopen={open}
       />
-      {#if step.hint}<p class="hint">{step.hint}</p>{/if}
+      {#if step.hint}
+        <p class="hint">{step.hint}</p>
+      {/if}
     </div>
   {/if}
   <div class="text">
@@ -207,6 +210,12 @@
     class:side={desktop.current}
     onclick={(event) => {
       if (event.target === event.currentTarget) close()
+    }}
+    onkeydown={(event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        close()
+      }
     }}
     onclose={() => {
       if (!dialog?.open) focus = undefined

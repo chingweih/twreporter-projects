@@ -110,25 +110,31 @@
       }
     />
     <button
+      type="button"
       onclick={() => {
         fields.legends.value = fields.legends.value?.filter(
           (l) => l.id !== legend.id,
         )
-      }}>刪除</button
+      }}
     >
+      刪除
+    </button>
   {/each}
   <button
+    type="button"
     onclick={() => {
       fields.legends.value = [
         ...(fields.legends.value ?? []),
         {
-          id: new Date().getTime().toString(),
+          id: Date.now().toString(),
           color: '#fafafa',
           label: '圖例',
         },
       ]
-    }}>新增</button
+    }}
   >
+    新增
+  </button>
   <Button
     onclick={() => {
       if (!categoryQuery.data) {
@@ -152,7 +158,8 @@
             label: category.label,
           })),
       ]
-    }}>匯入平台圖例色票</Button
+    }}
+    >匯入平台圖例色票</Button
   >
 </SidebarSection>
 
@@ -162,7 +169,8 @@
       await convex.mutation(api.designs.cleanupDesignNodeStyles, {
         designId: designApi.params.designId,
       })
-    }}>重設所有節點樣式</Button
+    }}
+    >重設所有節點樣式</Button
   >
 </SidebarSection>
 
@@ -174,8 +182,8 @@
     />
     {#if isOverrideActive && overrideRatio}
       <SidebarCard title="寬／高">
-        <input bind:value={overrideRatio[0]} />
-        <input bind:value={overrideRatio[1]} />
+        <input bind:value={overrideRatio[0]}>
+        <input bind:value={overrideRatio[1]}>
       </SidebarCard>
     {/if}
   </SidebarSection>
@@ -191,7 +199,7 @@
     background: var(--neutral-gray-50);
     color: var(--neutral-gray-800);
     box-sizing: border-box;
-    font-family: 'Noto Sans TC', sans-serif;
+    font-family: "Noto Sans TC", sans-serif;
     font-size: 14px;
     line-height: 1.45;
   }

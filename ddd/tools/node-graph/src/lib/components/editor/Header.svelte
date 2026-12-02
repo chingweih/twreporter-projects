@@ -31,7 +31,7 @@
 
   .title {
     margin: 0;
-    font-family: 'Noto Serif TC';
+    font-family: "Noto Serif TC", serif;
     font-size: var(--text-l);
     font-weight: 700;
     overflow: hidden;

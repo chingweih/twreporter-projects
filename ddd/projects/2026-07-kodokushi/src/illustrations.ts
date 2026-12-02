@@ -1,4 +1,8 @@
-import { configSchema, type GraphicConfig, type IllustrationSpec } from './config'
+import {
+  configSchema,
+  type GraphicConfig,
+  type IllustrationSpec,
+} from './config'
 import { createElement } from './lib/dom'
 import {
   imageIntervals,
@@ -20,8 +24,7 @@ export const INITIAL_BREAKPOINT = getBreakpoint(window.innerWidth)
 const IOS =
   /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-const USE_WEBM =
-  !IOS && createElement('video').canPlayType(WEBM_TYPE) !== ''
+const USE_WEBM = !IOS && createElement('video').canPlayType(WEBM_TYPE) !== ''
 
 export type IndexedSpec = Pick<IllustrationSpec, 'src' | 'anchor'> &
   IllustrationSpec['desktop'] & {

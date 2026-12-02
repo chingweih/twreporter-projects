@@ -52,22 +52,22 @@
             banner ? candidate.photo.mobile : candidate.photo.desktop,
           )}
           alt=""
-        />
+        >
       {/if}
       <div class="identity">
-        {#if candidate.number !== undefined}<span class="number"
-            >{candidate.number}</span
-          >{/if}
+        {#if candidate.number !== undefined}
+          <span class="number">{candidate.number}</span>
+        {/if}
         <span class="name">{candidate.name}</span>
       </div>
-      {#if candidate.party}<div class="party">
-          {#if partyBadge}<img
-              class="party-badge"
-              src={partyBadge}
-              alt={candidate.party}
-            />{/if}
+      {#if candidate.party}
+        <div class="party">
+          {#if partyBadge}
+            <img class="party-badge" src={partyBadge} alt={candidate.party}>
+          {/if}
           <span class="party-name">{candidate.party}</span>
-        </div>{/if}
+        </div>
+      {/if}
     </div>
   </div>
   <div class="policies">

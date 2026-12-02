@@ -62,7 +62,8 @@
 >
   {#snippet children(entry, editable)}
     {@const titles = entry.scatterTitles}
-    {#if titles}<div class="panels">
+    {#if titles}
+      <div class="panels">
         {#each charts as chart (chart.id)}
           <section>
             <ScatterChart
@@ -95,7 +96,8 @@
             />
           </section>
         {/each}
-      </div>{/if}
+      </div>
+    {/if}
   {/snippet}
 </ElectionGraphic>
 

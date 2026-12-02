@@ -8,7 +8,7 @@
   aria-hidden="true"
   class:dot={!!symbol}
   class:hollow={symbol === 'hollow-circle'}
-  style:color
+  style:color={color}
 ></span>
 
 <style>

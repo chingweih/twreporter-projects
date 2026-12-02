@@ -17,7 +17,8 @@ type FieldName<Config> = keyof Config & string
 export type EditorRows<Key> = readonly (Key | readonly [Key, Key])[]
 export type EditorGroup<Key> = { title: string; rows: EditorRows<Key> }
 type EditorGroups<Key> = readonly (
-  EditorGroup<Key> | readonly EditorGroup<Key>[]
+  | EditorGroup<Key>
+  | readonly EditorGroup<Key>[]
 )[]
 type Match<Value> = Value | readonly [Value, ...Value[]]
 
@@ -53,17 +54,20 @@ export type OptionsFrom<Schema extends z.ZodObject> = ListOptions<
 
 type ShowWhen<Config> = {
   [Key in FieldName<Config>]-?: NonNullable<Config[Key]> extends
-    string | boolean
-    ? | Key
-      | (Record<Key, Match<NonNullable<Config[Key]>>> &
-          Partial<Record<Exclude<FieldName<Config>, Key>, never>>)
+    | string
+    | boolean
+    ?
+        | Key
+        | (Record<Key, Match<NonNullable<Config[Key]>>> &
+            Partial<Record<Exclude<FieldName<Config>, Key>, never>>)
     : never
 }[FieldName<Config>]
 
 type ListTitle<Value> =
   NonNullable<Value> extends readonly (infer Item extends object)[]
-    ? | { titleKey?: FieldName<Item>; titleTemplate?: never }
-      | { titleTemplate: string; titleKey?: never }
+    ?
+        | { titleKey?: FieldName<Item>; titleTemplate?: never }
+        | { titleTemplate: string; titleKey?: never }
     : { titleKey?: never; titleTemplate?: never }
 
 type FieldOptions<

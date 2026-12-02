@@ -2,7 +2,6 @@
   import { styleOptions } from '../../lib/constants/styles'
   import Loading from '../Loading.svelte'
 
-  let innerWidth = $state<number>(window.innerWidth)
   let {
     card = $bindable(),
     loading = $bindable(false),
@@ -13,8 +12,8 @@
 <div
   class="card"
   style:transform={`scale(${scale})`}
-  style:width={styleOptions.width + 'px'}
-  style:height={styleOptions.height + 'px'}
+  style:width={`${styleOptions.width}px`}
+  style:height={`${styleOptions.height}px`}
   bind:this={card}
 >
   {#if loading}

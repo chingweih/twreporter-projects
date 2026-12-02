@@ -17,9 +17,11 @@
     />
   </p>
   <footer>
-    {#if verdict}<span class="badge" style:background={verdict.color}
+    {#if verdict}
+      <span class="badge" style:background={verdict.color}
         >{verdict.label}</span
-      >{/if}
+      >
+    {/if}
     <cite><EditableText bind:value={review.csvRow.source} {editable} /></cite>
   </footer>
 </blockquote>

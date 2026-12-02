@@ -19,8 +19,10 @@
   {...attributes}
   class:strong={focused || emphasized}
   class:dimmed={focused === false}
-  class:vertical>{@render children?.()}</text
+  class:vertical
 >
+  {@render children?.()}
+</text>
 
 <style>
   text {

@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import { donorStackedBarConfigSchema } from '../src/lib/components/donor-stacked-bar/types.ts'
 import { buildDonorStackedBar } from '../src/lib/components/donor-stacked-bar/data.ts'
-import defaultConfig from '../public/donor-stacked-bar.json' with { type: 'json' }
+import defaultConfig from '../public/donor-stacked-bar.json' with {
+  type: 'json',
+}
 
 assert.deepEqual(donorStackedBarConfigSchema.parse({}).axis, defaultConfig.axis)
 const config = donorStackedBarConfigSchema.parse({

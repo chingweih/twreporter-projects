@@ -165,7 +165,7 @@
 
 <div
   class="stage"
-  class:background
+  class:background={background}
   class:bottom={fit === 'bottom'}
   bind:clientWidth={width}
   bind:clientHeight={height}
@@ -216,7 +216,7 @@
             const image = event.currentTarget as HTMLImageElement
             ratios[letter.id] = image.naturalHeight / image.naturalWidth
           }}
-        />
+        >
       </button>
     {/each}
   </div>
@@ -238,7 +238,7 @@
     background: #061220;
 
     &::before {
-      content: '';
+      content: "";
       position: absolute;
       inset: 0;
       background: var(--texture) center / cover;
@@ -279,7 +279,7 @@
     }
 
     &::after {
-      content: '';
+      content: "";
       position: absolute;
       inset: 0;
       border-radius: 3px;

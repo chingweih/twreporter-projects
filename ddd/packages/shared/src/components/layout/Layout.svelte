@@ -78,7 +78,7 @@
   rel="stylesheet"
   href="https://cdn.jsdelivr.net/npm/tailwindcss-preflight@1.0.1/preflight.min.css"
   crossorigin="anonymous"
-/>
+>
 
 <QueryClientProvider client={queryClient}>
   <div class="theme" style="{presetStyle};{themeStyle}">

@@ -89,8 +89,9 @@
       const diagonal =
         (event.clientX - bounds.x) / bounds.width +
         (event.clientY - bounds.y) / bounds.height
-      const city = parts.find((part) => part.area.endsWith('市'))!
-      const county = parts.find((part) => part.area.endsWith('縣'))!
+      const city = parts.find((part) => part.area.endsWith('市'))
+      const county = parts.find((part) => part.area.endsWith('縣'))
+      if (!city || !county) return
       // Hit-test the fixed cell, so the animation cannot change its hover target.
       target =
         hovered === city
@@ -134,6 +135,7 @@
           (hovered?.party === '未有資料' ? undefined : hovered?.party)}
         onhover={(party) => (activeParty = party)}
       />
+      <!-- biome-ignore lint/a11y/useSemanticElements: Use an ARIA group for related graphic content. -->
       <div
         class="grid"
         role="group"
@@ -144,7 +146,8 @@
       >
         {#if entry.showXAxis}
           <span aria-hidden="true"></span>
-          {#each years as year}<span
+          {#each years as year}
+            <span
               class="axis year"
               class:last-year={year === years.at(-1)}
               class:mobile-hidden={!(touchInput && hovered?.year === year) &&
@@ -158,8 +161,10 @@
                 hovered.year !== year}
               style:font-size={entry.xAxisFontSize
                 ? `${entry.xAxisFontSize}px`
-                : undefined}>{year}</span
-            >{/each}
+                : undefined}
+              >{year}</span
+            >
+          {/each}
         {/if}
         {#each rows as row}
           <span
@@ -171,9 +176,11 @@
               hovered.city !== row.city}
             style:font-size={entry.yAxisFontSize
               ? `${entry.yAxisFontSize}px`
-              : undefined}>{row.city}</span
+              : undefined}
+            >{row.city}</span
           >
           {#each row.cells as cell}
+            <!-- biome-ignore lint/a11y/useSemanticElements: Use an ARIA group for related graphic content. -->
             <div
               class="cell-slot"
               role="group"
@@ -259,7 +266,8 @@
         {/each}
       </div>
     </div>
-    {#if entry.showTooltip && hovered}<TooltipOverlay
+    {#if entry.showTooltip && hovered}
+      <TooltipOverlay
         title={`${hovered.area} · ${hovered.year}`}
         {...tooltipPosition}
         boundary={chart}
@@ -273,7 +281,8 @@
             },
           ]}
         />
-      </TooltipOverlay>{/if}
+      </TooltipOverlay>
+    {/if}
   {/snippet}
 </ElectionGraphic>
 

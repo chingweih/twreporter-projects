@@ -16,8 +16,10 @@
       } catch {
         status = 'Could not copy. Select and copy the code manually.'
       }
-    }}>Copy</button
+    }}
   >
+    Copy
+  </button>
 </div>
 
 <style>
@@ -25,7 +27,7 @@
     font-weight: bold;
   }
 
-  .label > [role='status'] {
+  .label > [role="status"] {
     font-weight: initial;
     font-size: 12px;
   }

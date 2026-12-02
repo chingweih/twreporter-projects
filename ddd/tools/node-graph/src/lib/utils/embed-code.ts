@@ -25,8 +25,8 @@ export function buildNodeGraphEmbedCode({
   const dumpedBounds = JSON.stringify(bounds)
 
   // TODO: Remove ?t=<currentTimestamp> once we've sorted out js caching on cloudflare
-  return `<script src="${assets.webComponentScript}?t=${new Date().getTime()}"></script>
-<link rel="stylesheet" href="${assets.embedCSS}?t=${new Date().getTime()}">
+  return `<script src="${assets.webComponentScript}?t=${Date.now()}"></script>
+<link rel="stylesheet" href="${assets.embedCSS}?t=${Date.now()}">
 <div class="embed-code-container${withControl ? ' right-only' : ''}">
 <twreporter-node-graph data="${escapeHtmlAttribute(dumpedDesignData)}"${withControl ? ' control="true"' : ''}${bounds ? ` bounds="${escapeHtmlAttribute(dumpedBounds)}"` : ''}></twreporter-node-graph>
 </div>`

@@ -2,7 +2,8 @@ const STEP_ANCHOR = '.ddd-anchor[data-step]'
 
 function childOf(parent: Element, node: Element): Element {
   let child = node
-  while (child.parentElement !== parent) child = child.parentElement!
+  while (child.parentElement && child.parentElement !== parent)
+    child = child.parentElement
   return child
 }
 
