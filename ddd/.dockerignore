@@ -1,0 +1,14 @@
+.git
+.DS_Store
+node_modules
+**/node_modules
+**/.env
+**/.env.*
+**/.keystone
+apps/cms/generated
+apps/cms/storage
+**/*.log
+packages
+projects
+template
+tools
