@@ -1,6 +1,6 @@
 import type { FunctionArgs } from 'convex/server'
 import type { Doc, Id } from '~convex/dataModel'
-import { api } from '~convex/api'
+import type { api } from '~convex/api'
 
 export type NodeFormState = {
   label: string

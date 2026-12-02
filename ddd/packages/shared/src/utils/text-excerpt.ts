@@ -28,9 +28,9 @@ export function textExcerpt(full: string, brief: string) {
   return {
     text,
     start: prefix
-      ? Array.from(graphemes.segment(prefix), ({ segment }) => segment)
+      ? `${Array.from(graphemes.segment(prefix), ({ segment }) => segment)
           .slice(0, edgeHintLength)
-          .join('') + '⋯'
+          .join('')}⋯`
       : '',
     end: suffix
       ? '⋯' +

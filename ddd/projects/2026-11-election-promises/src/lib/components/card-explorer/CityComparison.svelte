@@ -58,7 +58,7 @@
     margin: 0;
     padding: 10px 12px;
     border-block-end: 1px solid var(--neutral-gray-300);
-    font-family: 'Noto Sans TC', sans-serif;
+    font-family: "Noto Sans TC", sans-serif;
     font-size: 20px;
     font-weight: 600;
     line-height: 1;
@@ -76,7 +76,7 @@
       position: absolute;
       inset: 0 50% 0 auto;
       border-inline-start: 1px solid var(--neutral-gray-500);
-      content: '';
+      content: "";
     }
 
     .comparison-city:nth-child(2) {

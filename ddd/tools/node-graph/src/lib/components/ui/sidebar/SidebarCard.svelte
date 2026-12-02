@@ -33,7 +33,7 @@
 
   .title {
     color: var(--neutral-gray-800);
-    font-family: 'Noto Sans TC', sans-serif;
+    font-family: "Noto Sans TC", sans-serif;
     font-size: 14px;
     font-weight: 500;
     letter-spacing: 0.6px;

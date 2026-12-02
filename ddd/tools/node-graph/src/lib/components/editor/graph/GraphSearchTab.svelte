@@ -16,7 +16,7 @@
 <div class="tab-body">
   <div class="field sticky-search">
     <label for="node-search">搜尋節點</label>
-    <input id="node-search" bind:value={searchTerm} />
+    <input id="node-search" bind:value={searchTerm}>
   </div>
   <div class="result-list">
     {#each nodes as node (node._id)}
@@ -25,7 +25,9 @@
         type="button"
         onclick={() => onselect(node._id)}
       >
-        <span class="category-dot" style={`background: ${node.categoryColor};`}
+        <span
+          class="category-dot"
+          style={`background: ${node.categoryColor};`}
         ></span>
         <span class="result-main">
           <span>{node.label}</span>

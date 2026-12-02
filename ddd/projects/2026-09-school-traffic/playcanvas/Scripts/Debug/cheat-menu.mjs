@@ -1,19 +1,20 @@
-import { Script, Vec3 } from 'playcanvas';
-import { scoreTotals } from '../Mission/stats.mjs';
+import { Script, Vec3 } from 'playcanvas'
+import { scoreTotals } from '../Mission/stats.mjs'
 
-const CODE = 'twreporter';
+const CODE = 'twreporter'
 
 export class CheatMenu extends Script {
-    static scriptName = 'cheatMenu';
+  static scriptName = 'cheatMenu'
 
-    initialize() {
-        this._player = this.entity.script.playerController;
-        if (!this._player) throw new Error('CheatMenu: attach after playerController on Player.');
-        this._code = '';
-        this._host = document.createElement('div');
-        this._host.id = 'cheat-menu';
-        const root = this._host.attachShadow({ mode: 'open' });
-        root.innerHTML = `
+  initialize() {
+    this._player = this.entity.script.playerController
+    if (!this._player)
+      throw new Error('CheatMenu: attach after playerController on Player.')
+    this._code = ''
+    this._host = document.createElement('div')
+    this._host.id = 'cheat-menu'
+    const root = this._host.attachShadow({ mode: 'open' })
+    root.innerHTML = `
             <style>
                 :host { position:fixed; right:max(12px, env(safe-area-inset-right)); bottom:max(12px, env(safe-area-inset-bottom));
                     z-index:10000; display:none; pointer-events:auto;
@@ -77,159 +78,187 @@ export class CheatMenu extends Script {
                 <label class="row"><span>傳送到目標<small>依任務順序</small></span><select id="goal"></select></label>
                 <p>關閉飛行會回到啟用前的位置・<kbd>Enter</kbd> 套用速度・<kbd>Esc</kbd> 釋放滑鼠<br>輸入 twreporter + <kbd>Enter</kbd> 再次開啟</p>
                 <footer><button id="restore">恢復預設速度</button><button id="apply">OK</button><button id="play">繼續試玩</button><button id="close">關閉</button></footer>
-            </section>`;
-        document.body.appendChild(this._host);
-        this._speed = root.querySelector('#speed');
-        this._speedRange = root.querySelector('#speedRange');
-        this._fly = root.querySelector('#fly');
-        this._wheelchair = root.querySelector('#wheelchair');
-        this._goal = root.querySelector('#goal');
-        this._score = root.querySelector('#score');
-        this._goals = [];
-        this._speed.addEventListener('change', () => this._applySpeed());
-        root.querySelector('#apply').addEventListener('click', () => this._applySpeed());
-        this._speedRange.addEventListener('input', () => {
-            this._player.speed = this._speedRange.valueAsNumber;
-            this.showSpeed();
-        });
-        this._fly.addEventListener('change', () => this._player.setDebugFlying(this._fly.checked));
-        this._wheelchair.addEventListener('change', () => {
-            this._player.setWheelchair(this._wheelchair.checked);
-            this.showSpeed();
-        });
-        this._goal.addEventListener('change', () => {
-            const goal = this._goals[this._goal.selectedIndex - 1];
-            this._goal.selectedIndex = 0;
-            if (!goal) return;
-            const p = goal.getPosition();
-            const bottom = p.y - goal.collision.halfExtents.y;
-            this._player.respawn(new Vec3(p.x, bottom + this._player.entity.collision.height / 2 + 0.05, p.z));
-            this._fly.checked = false;
-        });
-        root.querySelector('#restore').addEventListener('click', () => {
-            this._player.setWheelchair(this._player.wheelchair);
-            this.showSpeed();
-        });
-        root.addEventListener('keydown', event => event.stopPropagation());
-        root.querySelector('#play').addEventListener('click', () => {
-            root.activeElement?.blur();
-            const canvas = this.app.graphicsDevice.canvas;
-            canvas.focus();
-            if (!window.matchMedia('(pointer: coarse)').matches) {
-                canvas.requestPointerLock?.()?.catch(() => {});
-            }
-        });
-        root.querySelector('#close').addEventListener('click', () => this._close());
-        this._keydown = event => this._onKey(event);
-        window.addEventListener('keydown', this._keydown, true);
-        this.on('disable', () => {
-            this._close();
-            this._player.setDebugFlying(false);
-        });
-        this.on('destroy', this._cleanup, this);
-    }
+            </section>`
+    document.body.appendChild(this._host)
+    this._speed = root.querySelector('#speed')
+    this._speedRange = root.querySelector('#speedRange')
+    this._fly = root.querySelector('#fly')
+    this._wheelchair = root.querySelector('#wheelchair')
+    this._goal = root.querySelector('#goal')
+    this._score = root.querySelector('#score')
+    this._goals = []
+    this._speed.addEventListener('change', () => this._applySpeed())
+    root
+      .querySelector('#apply')
+      .addEventListener('click', () => this._applySpeed())
+    this._speedRange.addEventListener('input', () => {
+      this._player.speed = this._speedRange.valueAsNumber
+      this.showSpeed()
+    })
+    this._fly.addEventListener('change', () =>
+      this._player.setDebugFlying(this._fly.checked),
+    )
+    this._wheelchair.addEventListener('change', () => {
+      this._player.setWheelchair(this._wheelchair.checked)
+      this.showSpeed()
+    })
+    this._goal.addEventListener('change', () => {
+      const goal = this._goals[this._goal.selectedIndex - 1]
+      this._goal.selectedIndex = 0
+      if (!goal) return
+      const p = goal.getPosition()
+      const bottom = p.y - goal.collision.halfExtents.y
+      this._player.respawn(
+        new Vec3(
+          p.x,
+          bottom + this._player.entity.collision.height / 2 + 0.05,
+          p.z,
+        ),
+      )
+      this._fly.checked = false
+    })
+    root.querySelector('#restore').addEventListener('click', () => {
+      this._player.setWheelchair(this._player.wheelchair)
+      this.showSpeed()
+    })
+    root.addEventListener('keydown', (event) => event.stopPropagation())
+    root.querySelector('#play').addEventListener('click', () => {
+      root.activeElement?.blur()
+      const canvas = this.app.graphicsDevice.canvas
+      canvas.focus()
+      if (!window.matchMedia('(pointer: coarse)').matches) {
+        canvas.requestPointerLock?.()?.catch(() => {})
+      }
+    })
+    root.querySelector('#close').addEventListener('click', () => this._close())
+    this._keydown = (event) => this._onKey(event)
+    window.addEventListener('keydown', this._keydown, true)
+    this.on('disable', () => {
+      this._close()
+      this._player.setDebugFlying(false)
+    })
+    this.on('destroy', this._cleanup, this)
+  }
 
-    _onKey(event) {
-        if (this.app.timeScale === 0) return;
-        if (!this.enabled || !this.entity.enabled) return;
-        if (event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
-        if (this._host.hasAttribute('open')) {
-            if (event.key === 'Enter' && this._host.shadowRoot.activeElement === this._speed) {
-                event.preventDefault();
-                event.stopImmediatePropagation();
-                this._applySpeed();
-            }
-            return;
-        }
-        if (event.target.closest?.('input,textarea,select,[contenteditable="true"]')) return;
-        if (event.repeat) return;
-        const key = event.key.toLowerCase();
-        if (key === 'enter') {
-            const unlock = this._code === CODE;
-            this._clearCode();
-            if (unlock) {
-                event.preventDefault();
-                event.stopImmediatePropagation();
-                this._open();
-            }
-            return;
-        }
-        if (key === 'escape') { this._clearCode(); return; }
-        if (key.length !== 1 && key !== 'backspace') return;
-        const next = key === 'backspace' ? this._code.slice(0, -1) : this._code + key;
-        this._code = CODE.startsWith(next) ? next : (key === CODE[0] ? key : '');
-        clearTimeout(this._timer);
-        this._player.debugPaused = !!this._code;
-        if (this._code) {
-            event.preventDefault();
-            event.stopImmediatePropagation();
-            this._timer = setTimeout(() => this._clearCode(), 3000);
-        }
+  _onKey(event) {
+    if (this.app.timeScale === 0) return
+    if (!this.enabled || !this.entity.enabled) return
+    if (event.isComposing || event.ctrlKey || event.altKey || event.metaKey)
+      return
+    if (this._host.hasAttribute('open')) {
+      if (
+        event.key === 'Enter' &&
+        this._host.shadowRoot.activeElement === this._speed
+      ) {
+        event.preventDefault()
+        event.stopImmediatePropagation()
+        this._applySpeed()
+      }
+      return
     }
+    if (
+      event.target.closest?.('input,textarea,select,[contenteditable="true"]')
+    )
+      return
+    if (event.repeat) return
+    const key = event.key.toLowerCase()
+    if (key === 'enter') {
+      const unlock = this._code === CODE
+      this._clearCode()
+      if (unlock) {
+        event.preventDefault()
+        event.stopImmediatePropagation()
+        this._open()
+      }
+      return
+    }
+    if (key === 'escape') {
+      this._clearCode()
+      return
+    }
+    if (key.length !== 1 && key !== 'backspace') return
+    const next =
+      key === 'backspace' ? this._code.slice(0, -1) : this._code + key
+    this._code = CODE.startsWith(next) ? next : key === CODE[0] ? key : ''
+    clearTimeout(this._timer)
+    this._player.debugPaused = !!this._code
+    if (this._code) {
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      this._timer = setTimeout(() => this._clearCode(), 3000)
+    }
+  }
 
-    _clearCode() {
-        clearTimeout(this._timer);
-        this._code = '';
-        this._player.debugPaused = false;
-    }
+  _clearCode() {
+    clearTimeout(this._timer)
+    this._code = ''
+    this._player.debugPaused = false
+  }
 
-    _open() {
-        this._host.setAttribute('open', '');
-        document.exitPointerLock?.();
-        this.showSpeed();
-        this._fly.checked = this._player.debugFlying;
-        this._wheelchair.checked = this._player.wheelchair;
-        const scripts = this.app.root.findComponents('script');
-        this._stats = scripts.find(s => s.stats)?.stats;
-        this.showScore();
-        const catalog = scripts.find(s => s.csvContent)?.csvContent;
-        this._goals = scripts.find(s => s.mission)?.mission.goals ?? [];
-        this._goal.replaceChildren(new Option('選擇目標', ''), ...this._goals.map((g, i) =>
-            new Option(`${i + 1}. ${catalog?.infoFor(g.script.goalZone)?.editorNote || g.name}`)));
-        this._speed.focus();
-        console.info('[CheatMenu] Open');
-    }
+  _open() {
+    this._host.setAttribute('open', '')
+    document.exitPointerLock?.()
+    this.showSpeed()
+    this._fly.checked = this._player.debugFlying
+    this._wheelchair.checked = this._player.wheelchair
+    const scripts = this.app.root.findComponents('script')
+    this._stats = scripts.find((s) => s.stats)?.stats
+    this.showScore()
+    const catalog = scripts.find((s) => s.csvContent)?.csvContent
+    this._goals = scripts.find((s) => s.mission)?.mission.goals ?? []
+    this._goal.replaceChildren(
+      new Option('選擇目標', ''),
+      ...this._goals.map(
+        (g, i) =>
+          new Option(
+            `${i + 1}. ${catalog?.infoFor(g.script.goalZone)?.editorNote || g.name}`,
+          ),
+      ),
+    )
+    this._speed.focus()
+    console.info('[CheatMenu] Open')
+  }
 
-    update() {
-        if (this._host.hasAttribute('open')) this.showScore();
-    }
+  update() {
+    if (this._host.hasAttribute('open')) this.showScore()
+  }
 
-    showScore() {
-        const { score, roadSeconds, warningSeconds, totalSeconds, collisions } = scoreTotals(
-            this._stats?.stats ?? { segments: [], hitPenalty: 0 }
-        );
-        this._score.textContent = [
-            `score          ${score.toFixed(2)}`,
-            `roadSeconds    ${roadSeconds.toFixed(1)}`,
-            `warningSeconds ${warningSeconds.toFixed(1)}`,
-            `totalSeconds   ${totalSeconds.toFixed(1)}`,
-            `collisions     ${collisions}`
-        ].join('\n');
-    }
+  showScore() {
+    const { score, roadSeconds, warningSeconds, totalSeconds, collisions } =
+      scoreTotals(this._stats?.stats ?? { segments: [], hitPenalty: 0 })
+    this._score.textContent = [
+      `score          ${score.toFixed(2)}`,
+      `roadSeconds    ${roadSeconds.toFixed(1)}`,
+      `warningSeconds ${warningSeconds.toFixed(1)}`,
+      `totalSeconds   ${totalSeconds.toFixed(1)}`,
+      `collisions     ${collisions}`,
+    ].join('\n')
+  }
 
-    _applySpeed() {
-        const value = this._speed.valueAsNumber;
-        if (Number.isFinite(value) && value >= 0.1 && value <= 50) this._player.speed = value;
-        this.showSpeed();
-    }
+  _applySpeed() {
+    const value = this._speed.valueAsNumber
+    if (Number.isFinite(value) && value >= 0.1 && value <= 50)
+      this._player.speed = value
+    this.showSpeed()
+  }
 
-    showSpeed() {
-        this._speed.value = this._player.speed;
-        this._speedRange.value = this._player.speed;
-    }
+  showSpeed() {
+    this._speed.value = this._player.speed
+    this._speedRange.value = this._player.speed
+  }
 
-    _close() {
-        this._host.removeAttribute('open');
-        this._speed.blur();
-        this._clearCode();
-        this.app.graphicsDevice.canvas.focus();
-    }
+  _close() {
+    this._host.removeAttribute('open')
+    this._speed.blur()
+    this._clearCode()
+    this.app.graphicsDevice.canvas.focus()
+  }
 
-    _cleanup() {
-        clearTimeout(this._timer);
-        window.removeEventListener('keydown', this._keydown, true);
-        this._player.setDebugFlying(false);
-        this._player.debugPaused = false;
-        this._host.remove();
-    }
+  _cleanup() {
+    clearTimeout(this._timer)
+    window.removeEventListener('keydown', this._keydown, true)
+    this._player.setDebugFlying(false)
+    this._player.debugPaused = false
+    this._host.remove()
+  }
 }

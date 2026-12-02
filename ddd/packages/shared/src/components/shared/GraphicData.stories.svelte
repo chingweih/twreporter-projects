@@ -39,17 +39,17 @@
               <table>
                 <thead>
                   <tr>
-                    {#each graphic.csv.headers as header (header)}<th
-                        scope="col">{header}</th
-                      >{/each}
+                    {#each graphic.csv.headers as header (header)}
+                      <th scope="col">{header}</th>
+                    {/each}
                   </tr>
                 </thead>
                 <tbody>
                   {#each graphic.csv.rows.slice(0, 3) as row}
                     <tr>
-                      {#each graphic.csv.headers as header (header)}<td
-                          >{row[header]}</td
-                        >{/each}
+                      {#each graphic.csv.headers as header (header)}
+                        <td>{row[header]}</td>
+                      {/each}
                     </tr>
                   {/each}
                 </tbody>

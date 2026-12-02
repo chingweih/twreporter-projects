@@ -1,6 +1,10 @@
 <script module lang="ts">
-  import districts from '@lab-reporter/ddd-atlas/taiwan/counties/63000/districts' with { type: 'json' }
-  import villages from '@lab-reporter/ddd-atlas/taiwan/counties/63000/villages' with { type: 'json' }
+  import districts from '@lab-reporter/ddd-atlas/taiwan/counties/63000/districts' with {
+    type: 'json',
+  }
+  import villages from '@lab-reporter/ddd-atlas/taiwan/counties/63000/villages' with {
+    type: 'json',
+  }
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import { MapDrilldown } from '../../utils/map-drilldown.svelte.ts'
   import D3DrilldownMap from './D3DrilldownMap.svelte'
@@ -40,8 +44,10 @@
       <button
         type="button"
         bind:this={drilldown.backButton}
-        onclick={() => drilldown.back()}>Back to Taipei</button
+        onclick={() => drilldown.back()}
       >
+        Back to Taipei
+      </button>
     {/if}
     <D3DrilldownMap
       geometry={districts}

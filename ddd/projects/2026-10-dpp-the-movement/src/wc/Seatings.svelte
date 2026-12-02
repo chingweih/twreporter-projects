@@ -62,16 +62,21 @@
           <div class="section-heading">
             <h2>{group.label}</h2>
             <span
-              >{group.count} 人{#if config.focusCategory}｜<strong
+              >{group.count}
+              人
+              {#if config.focusCategory}
+                ｜<strong
                   >{chart.data.categories.find(
                     (category) => category.value === config.focusCategory,
                   )?.label ?? config.focusCategory}
-                  {group.focusCount} 席</strong
-                >｜占 {group.focusPercent}%{/if}</span
+                  {group.focusCount}
+                  席</strong
+                >｜占 {group.focusPercent}%
+              {/if}</span
             >
           </div>
           <ScrollFade>
-            <div class="track" style:min-width={group.count * 26 + 'px'}>
+            <div class="track" style:min-width={`${group.count * 26}px`}>
               {#each group.sections as section}
                 <div
                   class="category"
@@ -92,7 +97,7 @@
                             class="seat"
                             style:background={section.category.color}
                             style:color={section.category.textColor}
-                            aria-label={`${seat.label}，${seat.category}，${seat.group}${seat.description ? '，' + seat.description : ''}`}
+                            aria-label={`${seat.label}，${seat.category}，${seat.group}${seat.description ? `，${seat.description}` : ''}`}
                           >
                             <span>{seat.label}</span>
                           </button>
@@ -101,9 +106,11 @@
                           <div class="popup">
                             <div class="popup-header">
                               <strong>{seat.label}</strong>
-                              {#if seat.description}<p>
+                              {#if seat.description}
+                                <p>
                                   {seat.description}
-                                </p>{/if}
+                                </p>
+                              {/if}
                             </div>
                             <div class="popup-body">
                               <p class="popup-meta">

@@ -35,7 +35,8 @@ export function syncGraphic(setConfig: (config: GraphicConfig) => void) {
       return editorOrigin !== undefined
     },
     update(config: GraphicConfig) {
-      if (!editorOrigin || !new URLSearchParams(location.search).has('edit')) return
+      if (!editorOrigin || !new URLSearchParams(location.search).has('edit'))
+        return
       const json = JSON.stringify(config)
       if (json === lastConfig) return
       lastConfig = json

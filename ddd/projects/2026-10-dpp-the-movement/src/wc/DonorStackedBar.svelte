@@ -72,18 +72,21 @@
   }
 
   function positionMobileAmount(track: HTMLElement) {
-    const label = track.querySelector<HTMLElement>('.total')!
+    const label = track.querySelector<HTMLElement>('.total')
+    if (!label) return
     const update = () => {
       const faction = track.querySelector<HTMLElement>('.segment.faction')
       const bounds = track.getBoundingClientRect()
       const segment = faction?.getBoundingClientRect()
       const labelWidth = label.getBoundingClientRect().width
       const inside = !!segment && segment.width >= labelWidth + 12
-      const stack = track.querySelector<HTMLElement>('.stack')!
+      const stack = track.querySelector<HTMLElement>('.stack')
+      if (!stack) return
       const stackEnd = stack.getBoundingClientRect().right - bounds.left
-      const left = inside
-        ? segment!.left - bounds.left + 6
-        : bounds.width - labelWidth
+      const left =
+        inside && segment
+          ? segment.left - bounds.left + 6
+          : bounds.width - labelWidth
       track.classList.toggle('amount-inside', inside)
       track.classList.toggle('amount-below', !inside && left < stackEnd + 6)
       track.style.setProperty(
@@ -129,7 +132,8 @@
     emptyMessage="資料中沒有政治獻金。"
   >
     <div class="chart">
-      <div class="filters" aria-label="捐款排序">
+      <!-- biome-ignore lint/a11y/useSemanticElements: Use an ARIA group for related graphic content. -->
+      <div class="filters" role="group" aria-label="捐款排序">
         {#each [{ value: 'faction', label: '新潮流捐款' }, { value: 'total', label: '總捐款' }, { value: 'share', label: '新潮流占比' }] as option}
           <button
             type="button"
@@ -137,11 +141,14 @@
             aria-pressed={sortBy === option.value}
             onclick={() => {
               sortBy = option.value as typeof sortBy
-            }}>{option.label}</button
+            }}
           >
+            {option.label}
+          </button>
         {/each}
       </div>
-      <div class="legend" aria-label="政黨圖例">
+      <!-- biome-ignore lint/a11y/useSemanticElements: Use an ARIA group for related graphic content. -->
+      <div class="legend" role="group" aria-label="政黨圖例">
         {#each config.series as series}
           <span class="legend-item"
             ><i style:background={series.color}></i>{series.label}</span
@@ -154,7 +161,8 @@
       <div class="axis" aria-hidden="true">
         <span></span>
         <div class="axis-ticks">
-          {#each ticks as tick}<span style:left={tick * 100 + '%'}
+          {#each ticks as tick}
+            <span style:left={`${tick * 100}%`}
               >{percentage
                 ? `${numberFormat.format(tick * 100)}%`
                 : mobile.current
@@ -162,7 +170,8 @@
                       (axisMin + (axisMax - axisMin) * tick) / 10000,
                     )
                   : amount(axisMin + (axisMax - axisMin) * tick)}</span
-            >{/each}
+            >
+          {/each}
         </div>
         <span></span>
       </div>
@@ -171,7 +180,7 @@
           <span></span>
           <div class="grid-lines-track">
             {#each ticks as tick}
-              <span style:left={tick * 100 + '%'}></span>
+              <span style:left={`${tick * 100}%`}></span>
             {/each}
           </div>
           <span class="grid-lines-total"></span>
@@ -193,7 +202,9 @@
           >
             <div class="label">
               <strong>{row.label}</strong>
-              {#if row.description}<span>{row.description}</span>{/if}
+              {#if row.description}
+                <span>{row.description}</span>
+              {/if}
             </div>
             <Tooltip
               variant="light"
@@ -210,7 +221,7 @@
                   role="img"
                   aria-label={`${row.label}，總計 ${amount(row.total)}，民進黨新潮流占比 ${numberFormat.format(row.share * 100)}%`}
                 >
-                  <div class="stack" style:width={width + '%'}>
+                  <div class="stack" style:width={`${width}%`}>
                     {#each row.values as series, index}
                       {@const start = row.values
                         .slice(0, index)
@@ -236,7 +247,7 @@
                   </div>
                   <strong
                     class="total"
-                    style:left={mobile.current ? undefined : width + '%'}
+                    style:left={mobile.current ? undefined : `${width}%`}
                     >{percentage
                       ? `${numberFormat.format(row.share * 100)}%（${amount(row.total)}）`
                       : `${amount(row.total)}（${numberFormat.format(row.share * 100)}%）`}</strong
@@ -247,14 +258,15 @@
                 <div class="popup">
                   <div class="popup-header">
                     <strong>{row.label}</strong>
-                    {#if row.description}<p>{row.description}</p>{/if}
+                    {#if row.description}
+                      <p>{row.description}</p>
+                    {/if}
                   </div>
                   <div class="popup-body">
                     {#each row.values.filter((series) => series.value > 0) as series}
                       <p>
-                        <i style:background={series.color}></i>{series.label}<b
-                          >{amount(series.value)}</b
-                        >
+                        <i style:background={series.color}></i>{series.label}
+                        <b>{amount(series.value)}</b>
                       </p>
                     {/each}
                   </div>
@@ -273,10 +285,11 @@
           onclick={() => {
             showAll = !showAll
           }}
-          >{showAll
-            ? '僅顯示前15筆'
-            : `展開顯示全部${rows.length}家企業（集團）`}</button
         >
+          {showAll
+            ? '僅顯示前15筆'
+            : `展開顯示全部${rows.length}家企業（集團）`}
+        </button>
       {/if}
     </div>
   </Shell>

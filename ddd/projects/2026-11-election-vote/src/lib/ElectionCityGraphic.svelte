@@ -41,7 +41,9 @@
       empty={!content}
     >
       {#snippet children(graphicConfig)}
-        {@render content?.(entry.city!, graphicConfig)}
+        {#if entry.city}
+          {@render content?.(entry.city, graphicConfig)}
+        {/if}
       {/snippet}
     </ElectionGraphic>
   {:else}

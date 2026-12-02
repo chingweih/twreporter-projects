@@ -8,9 +8,7 @@
 
   const footnotesQuery = useChartFootnotes()
 
-  const footnotes = $derived(
-    $footnotesQuery.data?.['Chart']['Text'].split('\n') ?? []
-  )
+  const footnotes = $derived($footnotesQuery.data?.Chart.Text.split('\n') ?? [])
 
   // Web Components 輸入的資料
   let {

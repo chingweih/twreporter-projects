@@ -50,7 +50,10 @@
 </script>
 
 <div class="viewport">
-  {#if background}{@render background(viewport.view)}{/if}
+  {#if background}
+    {@render background(viewport.view)}
+  {/if}
+  <!-- biome-ignore lint/a11y/useSemanticElements: Use SVG geometry to keep the graphic and its interaction in the same coordinate system. -->
   <svg use:viewport.mount role="group" aria-label={label}>
     <g transform={`${viewport.transform.toString()} rotate(${rotation})`}>
       {#if image}
@@ -73,6 +76,7 @@
         />
       {/each}
     </g>
+    <!-- biome-ignore lint/a11y/useSemanticElements: Use SVG geometry to keep the graphic and its interaction in the same coordinate system. -->
     <rect
       width="100%"
       height="100%"
@@ -110,6 +114,7 @@
     />
     <g transform={`${viewport.transform.toString()} rotate(${rotation})`}>
       {#each markers as marker (marker.index)}
+        <!-- biome-ignore lint/a11y/useSemanticElements: Use SVG geometry to keep the graphic and its interaction in the same coordinate system. -->
         <g
           transform={`translate(${marker.x},${marker.y}) scale(${1 / viewport.transform.k}) rotate(${-rotation})`}
           role="button"
@@ -141,8 +146,10 @@
             stroke="#111"
             stroke-width="3"
             paint-order="stroke"
-            font-size="12">{marker.index + 1}</text
+            font-size="12"
           >
+            {marker.index + 1}
+          </text>
           <title>{marker.label}</title>
         </g>
       {/each}
@@ -159,17 +166,22 @@
       {/if}
     </g>
   </svg>
-  <div class="controls" aria-label={`${label} navigation`}>
+  <!-- biome-ignore lint/a11y/useSemanticElements: Use an ARIA group for related graphic content. -->
+  <div class="controls" role="group" aria-label={`${label} navigation`}>
     <button
       type="button"
       onclick={() => viewport.scale(1.5)}
-      aria-label={`Zoom in ${label}`}>+</button
+      aria-label={`Zoom in ${label}`}
     >
+      +
+    </button>
     <button
       type="button"
       onclick={() => viewport.scale(1 / 1.5)}
-      aria-label={`Zoom out ${label}`}>−</button
+      aria-label={`Zoom out ${label}`}
     >
+      −
+    </button>
     <button type="button" onclick={() => viewport.fit()}>Fit</button>
   </div>
   <span class="label">{label}</span>

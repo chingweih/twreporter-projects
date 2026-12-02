@@ -35,7 +35,8 @@
         }
         return
       }
-      const content = node.querySelector<HTMLElement>('.chart-content')!
+      const content = node.querySelector<HTMLElement>('.chart-content')
+      if (!content) return
       const style = getComputedStyle(node)
       const available =
         node.clientHeight -
@@ -55,12 +56,12 @@
       // Measure the real layout: each year must also fit its statistics column.
       for (let i = 0; i < 12; i++) {
         const height = (low + high) / 2
-        node.style.setProperty('--unit-height', height + 'px')
+        node.style.setProperty('--unit-height', `${height}px`)
         if (content.getBoundingClientRect().height / scale <= available)
           low = height
         else high = height
       }
-      node.style.setProperty('--unit-height', Math.floor(low * 64) / 64 + 'px')
+      node.style.setProperty('--unit-height', `${Math.floor(low * 64) / 64}px`)
     }
     function schedule() {
       cancelAnimationFrame(frame)
@@ -153,7 +154,12 @@
                 <div class="year-summary">
                   <span class="year">{row.year}</span>
                   {#if entry.showTotals}
-                    <div class="summary" aria-label={`${row.year} 人數統計`}>
+                    <!-- biome-ignore lint/a11y/useSemanticElements: Use an ARIA group for related graphic content. -->
+                    <div
+                      class="summary"
+                      role="group"
+                      aria-label={`${row.year} 人數統計`}
+                    >
                       <div class="stat">
                         <span>當選</span><strong>{row.elected ?? '-'}</strong>
                       </div>
@@ -161,7 +167,8 @@
                         <span>提名</span><strong>{row.total}</strong>
                       </div>
                       <div class="stat">
-                        <span>當選率</span><strong
+                        <span>當選率</span
+                        ><strong
                           >{row.elected === null || !row.total
                             ? '-'
                             : `${Number(((row.elected / row.total) * 100).toFixed(1))}%`}</strong
@@ -192,6 +199,7 @@
                             }}
                           >
                             {#snippet children()}
+                              <!-- biome-ignore lint/a11y/useSemanticElements: Use an ARIA group for related graphic content. -->
                               <div
                                 class="units"
                                 role="group"

@@ -126,6 +126,7 @@
     viewBox={`0 0 ${width} ${height}`}
     preserveAspectRatio="xMinYMin"
   >
+    <title>法案關鍵字文字雲</title>
     <g transform={`translate(${width / 2}, ${height / 2})`}>
       {#each computedTokens as word (word.text)}
         <text
@@ -145,7 +146,7 @@
       src="https://www.twreporter.org/images/spinner-logo.gif"
       alt="Loading..."
       class="loading-spinner"
-    />
+    >
   {/if}
 </div>
 

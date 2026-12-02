@@ -1,5 +1,7 @@
 import { z } from 'zod'
-import defaults from '../../../public/bar-chart/defaults.json' with { type: 'json' }
+import defaults from '../../../public/bar-chart/defaults.json' with {
+  type: 'json',
+}
 import {
   barChartAnnotationSchema,
   barChartBackdropSchema,

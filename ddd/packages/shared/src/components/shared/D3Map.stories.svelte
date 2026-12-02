@@ -1,6 +1,10 @@
 <script module lang="ts">
-  import taiwanCounties from '@lab-reporter/ddd-atlas/taiwan/counties' with { type: 'json' }
-  import taipeiDistricts from '@lab-reporter/ddd-atlas/taiwan/counties/63000/districts' with { type: 'json' }
+  import taiwanCounties from '@lab-reporter/ddd-atlas/taiwan/counties' with {
+    type: 'json',
+  }
+  import taipeiDistricts from '@lab-reporter/ddd-atlas/taiwan/counties/63000/districts' with {
+    type: 'json',
+  }
   import {
     splitTaiwanCounties,
     type TaiwanDistrictCollection,
@@ -130,7 +134,9 @@
         />
       {/each}
     {/snippet}
-    {#snippet tooltip(region)}{region}{/snippet}
+    {#snippet tooltip(region)}
+      {region}
+    {/snippet}
   </D3Map>
 {/snippet}
 

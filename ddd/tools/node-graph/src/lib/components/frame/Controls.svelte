@@ -16,15 +16,15 @@
 <div class="container">
   <MaterialSymbols name="pinch_zoom_in" size={16} />
   <div class="controls">
-    <button onclick={() => zoomIn(transitionConfig)}
-      ><MaterialSymbols name="add" size={16} /></button
-    >
-    <button onclick={() => zoomOut(transitionConfig)}
-      ><MaterialSymbols name="remove" size={16} /></button
-    >
-    <button onclick={() => fitView(transitionConfig)}
-      ><MaterialSymbols name="expand_content" size={16} /></button
-    >
+    <button type="button" onclick={() => zoomIn(transitionConfig)}>
+      <MaterialSymbols name="add" size={16} />
+    </button>
+    <button type="button" onclick={() => zoomOut(transitionConfig)}>
+      <MaterialSymbols name="remove" size={16} />
+    </button>
+    <button type="button" onclick={() => fitView(transitionConfig)}>
+      <MaterialSymbols name="expand_content" size={16} />
+    </button>
   </div>
 </div>
 

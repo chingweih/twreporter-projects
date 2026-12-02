@@ -8,7 +8,7 @@
   import { createWrapperController } from './controller.svelte.ts'
   import { WrapperConnection } from './connection.ts'
 
-  const { src, config, children }: ComponentPropsWithChildren = $props()
+  const { src, config }: ComponentPropsWithChildren = $props()
   const controller = createWrapperController()
   const connection = new WrapperConnection($host(), controller)
   onMount(() => connection.mount())

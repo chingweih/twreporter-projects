@@ -6,7 +6,7 @@
     "target": "ES2022",
     "useDefineForClassFields": true,
     "module": "ESNext",
-    "types": ["svelte"],
+    "types": ["svelte", "vite/client"],
     /**
      * Typecheck JS in `.svelte` and `.js` files by default.
      * Disable checkJs if you'd like to use dynamic types in JS.
@@ -16,8 +16,7 @@
     "allowJs": true,
     "checkJs": true,
     "moduleDetection": "force",
-    "esModuleInterop": true,
-    "typeRoots": ["./node_modules/@types", "./src/types"]
+    "esModuleInterop": true
   },
   "include": ["src/**/*.ts", "src/**/*.js", "src/**/*.svelte"]
 }

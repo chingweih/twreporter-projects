@@ -21,11 +21,11 @@
   {#if !controller.scrollLock}
     <div class="splash-screen">
       {config.splashScreenText}
-      <button onclick={controller.lock}>開始體驗</button>
+      <button type="button" onclick={controller.lock}>開始體驗</button>
     </div>
   {:else if controller.buttonVisible}
     <div class="footer">
-      <button onclick={controller.release}>繼續閱讀</button>
+      <button type="button" onclick={controller.release}>繼續閱讀</button>
     </div>
   {/if}
   {@render children()}

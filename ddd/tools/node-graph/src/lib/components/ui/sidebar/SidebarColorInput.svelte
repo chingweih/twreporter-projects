@@ -19,6 +19,7 @@
 
 <SidebarCard title={label}>
   <SidebarInputBox>
+    <!-- biome-ignore lint/a11y/noLabelWithoutControl: Both branches render a color input with the matching label ID. -->
     <label
       for={colorInputId}
       class="color-box"
@@ -30,12 +31,12 @@
           id={colorInputId}
           bind:value={color}
           aria-label={label}
-        />
+        >
       {:else}
-        <input type="color" id={colorInputId} bind:value aria-label={label} />
+        <input type="color" id={colorInputId} bind:value aria-label={label}>
       {/if}
     </label>
-    <input class="hex" type="text" bind:value spellcheck="false" />
+    <input class="hex" type="text" bind:value spellcheck="false">
   </SidebarInputBox>
 </SidebarCard>
 
@@ -58,7 +59,7 @@
     cursor: pointer;
   }
 
-  input[type='color'] {
+  input[type="color"] {
     width: 0px;
     visibility: hidden;
   }

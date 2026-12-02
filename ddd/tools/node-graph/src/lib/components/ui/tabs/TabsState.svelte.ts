@@ -26,7 +26,7 @@ class TabsState {
 
 const contextKey = '$_tabs_state'
 
-export function getTabsContext(defaultValue?: string): TabsState {
+export function getTabsContext(): TabsState {
   return getContext(contextKey)
 }
 

@@ -13,7 +13,9 @@
 </script>
 
 <div class="content" class:light={variant === 'light'}>
-  {#if title}<div class="header"><strong>{title}</strong></div>{/if}
+  {#if title}
+    <div class="header"><strong>{title}</strong></div>
+  {/if}
   <div class="body">{@render children()}</div>
 </div>
 
@@ -33,7 +35,7 @@
   }
   .content :global(*) {
     color: inherit;
-    font-family: 'Roboto Slab', 'Noto Sans TC', sans-serif;
+    font-family: "Roboto Slab", "Noto Sans TC", sans-serif;
   }
   .light {
     border: 1px solid var(--neutral-gray-200, #ddd);

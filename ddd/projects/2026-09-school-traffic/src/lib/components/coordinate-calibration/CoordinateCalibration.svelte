@@ -90,7 +90,7 @@
       }}
     >
       <label for="sog-url">Streamed SOG URL</label>
-      <input id="sog-url" type="url" required bind:value={editor.sogUrlInput} />
+      <input id="sog-url" type="url" required bind:value={editor.sogUrlInput}>
       <button type="submit">Load SOG</button>
     </form>
   </header>
@@ -100,21 +100,28 @@
       type="button"
       onclick={() => {
         editor.selection = { kind: 'pick-world' }
-      }}>Add reference</button
+      }}
     >
+      Add reference
+    </button>
     <button
       type="button"
       onclick={() => {
         editor.selection = { kind: 'inspect' }
-      }}>Inspect</button
+      }}
     >
+      Inspect
+    </button>
     <button
       type="button"
       disabled={!editor.history.length}
-      onclick={() => editor.undo()}>Undo</button
+      onclick={() => editor.undo()}
     >
+      Undo
+    </button>
     <label
-      ><input type="checkbox" bind:checked={editor.showMesh} /> Show mesh</label
+      ><input type="checkbox" bind:checked={editor.showMesh}>
+      Show mesh</label
     >
     <span class="grow"></span>
     <label class="file"
@@ -126,40 +133,54 @@
           if (file) void editor.importMap(file)
           event.currentTarget.value = ''
         }}
-      /></label
+      ></label
     >
     <button
       type="button"
       disabled={!editor.points.length}
-      onclick={() => editor.reset()}>Clear all points</button
+      onclick={() => editor.reset()}
     >
+      Clear all points
+    </button>
     <button
       class="primary"
       type="button"
       disabled={editor.result.kind !== 'valid'}
-      onclick={() => editor.exportMap()}>Export coordinate-map.json</button
+      onclick={() => editor.exportMap()}
     >
+      Export coordinate-map.json
+    </button>
   </div>
 
   <p class="instruction" role="status">
-    {#if editor.selection.kind === 'pick-world'}1. Click a ground landmark in
-      the SOG view.
-    {:else if editor.selection.kind === 'pick-image'}2. Click the same landmark
-      in the drone image. The new pair will be added.
-    {:else if editor.selection.kind === 'point'}Editing reference {editor
+    {#if editor.selection.kind === 'pick-world'}
+      1. Click a ground landmark in the SOG view.
+    {:else if editor.selection.kind === 'pick-image'}
+      2. Click the same landmark in the drone image. The new pair will be added.
+    {:else if editor.selection.kind === 'point'}
+      Editing reference
+      {editor
         .selection.index + 1}. Click in either view to replace that side of the
       pair. Choose Inspect when finished.
-    {:else}Select a numbered reference to correct it, or add a new pair. Drafts
-      save in this browser automatically.{/if}
+    {:else}
+      Select a numbered reference to correct it, or add a new pair. Drafts save
+      in this browser automatically.
+    {/if}
   </p>
-  {#if editor.message}<p class="message" role="status">{editor.message}</p>{/if}
-  {#if editor.result.kind === 'incomplete'}<p class="message">
+  {#if editor.message}
+    <p class="message" role="status">{editor.message}</p>
+  {/if}
+  {#if editor.result.kind === 'incomplete'}
+    <p class="message">
       Add at least three reference pairs that enclose an area to preview and
       export the mapping.
-    </p>{/if}
-  {#if editor.result.kind === 'invalid'}<p class="error" role="alert">
+    </p>
+  {/if}
+  {#if editor.result.kind === 'invalid'}
+    <p class="error" role="alert">
       {editor.result.error}
-    </p>{/if}
+    </p>
+  {/if}
 
   <div class="views">
     <CalibrationViewport
@@ -179,7 +200,9 @@
       }}
     >
       {#snippet background(view)}
-        {#key editor.sogUrl}<SogScene url={editor.sogUrl} {view} />{/key}
+        {#key editor.sogUrl}
+          <SogScene url={editor.sogUrl} {view} />
+        {/key}
       {/snippet}
     </CalibrationViewport>
     <CalibrationViewport
@@ -210,34 +233,40 @@
   </p>
   <div class="table-scroll">
     <table>
-      <thead
-        ><tr
-          ><th>Point</th><th>Name</th><th>World X</th><th>World Z</th><th
-            >Image U</th
-          ><th>Image V</th><th>Actions</th></tr
-        ></thead
-      >
+      <thead>
+        <tr>
+          <th>Point</th>
+          <th>Name</th>
+          <th>World X</th>
+          <th>World Z</th>
+          <th>Image U</th>
+          <th>Image V</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
       <tbody>
         {#each editor.points as point, index (index)}
           <tr class:selected={editor.selectedIndex === index}>
-            <td
-              ><button
+            <td>
+              <button
                 type="button"
                 aria-pressed={editor.selectedIndex === index}
-                onclick={() => editor.select(index)}>{index + 1}</button
-              ></td
-            >
-            <td
-              ><input
+                onclick={() => editor.select(index)}
+              >
+                {index + 1}
+              </button>
+            </td>
+            <td>
+              <input
                 aria-label={`Reference ${index + 1} name`}
                 value={point.landmark}
                 onchange={(event) =>
                   editor.update(index, { landmark: event.currentTarget.value })}
-              /></td
-            >
+              >
+            </td>
             {#each coordinateFields as field}
-              <td
-                ><input
+              <td>
+                <input
                   type="number"
                   step="any"
                   aria-label={`Reference ${index + 1} ${field}`}
@@ -247,18 +276,20 @@
                     if (Number.isFinite(value))
                       editor.update(index, { [field]: value })
                   }}
-                /></td
-              >
+                >
+              </td>
             {/each}
-            <td class="actions"
-              ><button type="button" onclick={() => editor.focusPoint(index)}
-                >Focus</button
-              ><button
+            <td class="actions">
+              <button type="button" onclick={() => editor.focusPoint(index)}>
+                Focus
+              </button><button
                 type="button"
                 aria-label={`Delete reference ${index + 1}`}
-                onclick={() => editor.remove(index)}>Delete</button
-              ></td
-            >
+                onclick={() => editor.remove(index)}
+              >
+                Delete
+              </button>
+            </td>
           </tr>
         {/each}
       </tbody>
@@ -279,7 +310,7 @@
     color: #182126;
     background: #f6f7f8;
     font:
-      14px/1.5 system-ui,
+      14px / 1.5 system-ui,
       sans-serif;
   }
   h1 {
@@ -317,7 +348,7 @@
     color: inherit;
     font: inherit;
   }
-  input[type='checkbox'] {
+  input[type="checkbox"] {
     margin: 0 4px 0 0;
   }
   button,

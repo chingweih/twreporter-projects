@@ -61,7 +61,9 @@
 
 <style>
   :global(svelte-scroller-background-container) {
+    /* biome-ignore lint/complexity/noImportantStyles: Override the scroller or map layer styles during direct manipulation. */
     pointer-events: auto !important;
+    /* biome-ignore lint/complexity/noImportantStyles: Override the scroller or map layer styles during direct manipulation. */
     will-change: auto !important;
   }
 

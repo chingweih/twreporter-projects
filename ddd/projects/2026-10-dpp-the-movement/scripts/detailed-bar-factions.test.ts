@@ -10,11 +10,11 @@ const readCsv = (name: string) =>
   )
 const csv = readCsv('detailed-bar-chart')
 const factions = new Map(
-  readCsv('seatings').rows.map((row) => [row['姓名'], row['派系']]),
+  readCsv('seatings').rows.map((row) => [row.姓名, row.派系]),
 )
 for (const row of csv.rows) {
-  const faction = factions.get(row['候選人'])
-  if (faction) assert.equal(row['是否流員'], faction === '新潮流' ? '是' : '否')
+  const faction = factions.get(row.候選人)
+  if (faction) assert.equal(row.是否流員, faction === '新潮流' ? '是' : '否')
 }
 assert.ok(!csv.headers.includes('派系'))
 const config = detailedBarChartConfigSchema.parse(
@@ -42,23 +42,26 @@ assert.equal(
     .filter((row) => row.highlighted)
     .reduce((sum, row) => sum + row.amount, 0),
   csv.rows
-    .filter((row) => row['是否流員'] === '是')
-    .reduce((sum, row) => sum + Number(row['金額']), 0),
+    .filter((row) => row.是否流員 === '是')
+    .reduce((sum, row) => sum + Number(row.金額), 0),
 )
-const taichung = chart.filters.find((filter) => filter.value === '台中')!
-const jiang = taichung.roster.find((candidate) => candidate.label === '江肇國')!
+const taichung = chart.filters.find((filter) => filter.value === '台中')
+assert.ok(taichung)
+const jiang = taichung.roster.find((candidate) => candidate.label === '江肇國')
+assert.ok(jiang)
 assert.ok(jiang.donations.some((row) => row.amount > 0))
 assert.ok(jiang.donations.every((row) => !row.highlighted))
 assert.equal(
   chart.filters
-    .find((filter) => filter.value === '高雄')!
-    .sections.find((section) => section.label === '市長與立委')!.candidates
+    .find((filter) => filter.value === '高雄')
+    ?.sections?.find((section) => section.label === '市長與立委')?.candidates
     .length,
   10,
 )
 const li = chart.filters
-  .find((filter) => filter.value === '高雄')!
-  .roster.find((candidate) => candidate.label === '李柏毅')!
+  .find((filter) => filter.value === '高雄')
+  ?.roster.find((candidate) => candidate.label === '李柏毅')
+assert.ok(li)
 assert.equal(li.section, '市長與立委')
 assert.ok(li.details.some((detail) => /^2018\s*議員$/.test(detail)))
 assert.ok(li.details.some((detail) => /^2024\s*立委$/.test(detail)))
@@ -68,15 +71,15 @@ for (const separator of ['', ' ', '年']) {
       ...csv,
       rows: csv.rows.map((row) => ({
         ...row,
-        選舉名稱: row['選舉名稱'].replace(/^(\d{4})\s*/, `$1${separator}`),
+        選舉名稱: row.選舉名稱.replace(/^(\d{4})\s*/, `$1${separator}`),
       })),
     },
     config,
   )
   assert.equal(
     formatted.filters
-      .find((filter) => filter.value === '高雄')!
-      .roster.find((candidate) => candidate.label === '李柏毅')!.section,
+      .find((filter) => filter.value === '高雄')
+      ?.roster.find((candidate) => candidate.label === '李柏毅')?.section,
     '市長與立委',
   )
 }
@@ -86,12 +89,12 @@ const reversed = buildDetailedBarChart(
 )
 assert.equal(
   reversed.filters
-    .find((filter) => filter.value === '高雄')!
-    .roster.find((candidate) => candidate.label === '李柏毅')!.section,
+    .find((filter) => filter.value === '高雄')
+    ?.roster.find((candidate) => candidate.label === '李柏毅')?.section,
   li.section,
 )
 const conflictingRows = csv.rows
-  .filter((row) => row['候選人'] === '李柏毅')
+  .filter((row) => row.候選人 === '李柏毅')
   .map((row) => ({ ...row, 選舉名稱: '2024 選舉' }))
 assert.throws(
   () => buildDetailedBarChart({ ...csv, rows: conflictingRows }, config),

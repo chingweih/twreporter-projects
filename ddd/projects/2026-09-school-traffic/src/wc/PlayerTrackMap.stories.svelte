@@ -121,7 +121,8 @@
       ></iframe>
     </twreporter-full-screen-wrapper>
     <p class="spacer">內文內文內文</p>
-    <twreporter-player-track config={args.config ?? ''}
+    <twreporter-player-track
+      config={args.config ?? ''}
     ></twreporter-player-track>
     <p class="spacer">內文內文內文</p>
     <EmbedCode

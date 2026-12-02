@@ -4,7 +4,7 @@ export type ConvexField<T> = {
 
 export function useConvexOptimisticUpdateValue<T>(
   getState: () => T,
-  setState: (newState: T) => any,
+  setState: (newState: T) => void,
 ) {
   return {
     get value() {

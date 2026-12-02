@@ -57,6 +57,7 @@
   })
 </script>
 
+<!-- biome-ignore lint/a11y/useSemanticElements: This role groups related content in a graphic, without a form fieldset. -->
 <div
   role="group"
   class="anchor"

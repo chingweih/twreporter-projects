@@ -17,7 +17,9 @@ export const breakpointFallbacks = {
 } as const satisfies Record<Breakpoint, Breakpoint | null>
 
 export type ResponsiveValue<T> = {
-  [K in Breakpoint as (typeof breakpointFallbacks)[K] extends null ? K : never]: T
+  [K in Breakpoint as (typeof breakpointFallbacks)[K] extends null
+    ? K
+    : never]: T
 } & Partial<Record<Breakpoint, T>>
 
 export const mq = {
@@ -46,5 +48,7 @@ export function resolveResponsiveValue<T>(
     if (value !== undefined) return value
     candidate = breakpointFallbacks[candidate]
   }
-  throw new Error(`Missing responsive value for ${breakpoint} and its fallbacks`)
+  throw new Error(
+    `Missing responsive value for ${breakpoint} and its fallbacks`,
+  )
 }

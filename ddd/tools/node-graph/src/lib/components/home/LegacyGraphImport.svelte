@@ -55,7 +55,7 @@
   type="file"
   accept="application/json,.json"
   onchange={importLegacyGraph}
-/>
+>
 
 <style>
   .file-input {

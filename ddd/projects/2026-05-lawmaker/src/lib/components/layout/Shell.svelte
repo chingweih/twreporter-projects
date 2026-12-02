@@ -30,7 +30,7 @@
   rel="stylesheet"
   href="https://cdn.jsdelivr.net/npm/tailwindcss-preflight@1.0.1/preflight.min.css"
   crossorigin="anonymous"
-/>
+>
 
 <QueryClientProvider client={queryClient}>
   <div class="outer">
@@ -50,13 +50,14 @@
           src="https://projects.twreporter.org/twreporter/ddd/2025-0823-vote/assets/logo-black.png"
           class="logo"
           alt="報導者 The Reporter"
-        />
+        >
       </div>
     </div>
 
     {#if showDownload}
       <div class="download-control">
         <button
+          type="button"
           class="dl-button"
           onclick={() =>
             container &&
@@ -68,8 +69,10 @@
               a.href = dataUrl
               a.download = `${name ?? '圖表'}／報導者.png`
               a.click()
-            })}>下載 PNG</button
+            })}
         >
+          下載 PNG
+        </button>
       </div>
     {/if}
   </div>
@@ -185,7 +188,8 @@
 
     color: var(--text-color);
 
-    font-family: 'Roboto Slab', 'Noto Sans TC', sans-serif;
+    font-family: "Roboto Slab", "Noto Sans TC", sans-serif;
+    /* biome-ignore lint/complexity/noImportantStyles: Keep graphic text alignment when the host article applies its own styles. */
     text-align: left !important;
   }
 
@@ -213,7 +217,6 @@
     max-width: 1024px;
   }
   .container.backdrop {
-    background: none;
     background: var(--backgrouond-color);
   }
 

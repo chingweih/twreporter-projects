@@ -50,25 +50,25 @@
         </div>
       {/if}
       <ScrollFade>
-        <table style:--mobile-width={(config.mobileWidth ?? 100) + '%'}>
+        <table style:--mobile-width={`${config.mobileWidth ?? 100}%`}>
           <colgroup>
             {#each config.columns as column}
               <col
                 style:width={column.width === undefined
                   ? undefined
-                  : column.width * 100 + '%'}
-              />
+                  : `${column.width * 100}%`}
+              >
             {/each}
           </colgroup>
           <thead>
             <tr>
               {#each config.columns as column}
-                <th style:text-align={column.align ?? 'left'}
-                  ><EditableText
+                <th style:text-align={column.align ?? 'left'}>
+                  <EditableText
                     bind:value={column.label}
                     editable={graphic.editable}
-                  /></th
-                >
+                  />
+                </th>
               {/each}
             </tr>
           </thead>
@@ -76,8 +76,8 @@
             {#each table.rows as row}
               <tr>
                 {#each config.columns as column}
-                  <td style:text-align={column.align ?? 'left'}
-                    ><EditableText
+                  <td style:text-align={column.align ?? 'left'}>
+                    <EditableText
                       editable={graphic.editable}
                       bind:value={
                         () => row[column.key] ?? '—',
@@ -85,8 +85,8 @@
                           row[column.key] = value ?? ''
                         }
                       }
-                    /></td
-                  >
+                    />
+                  </td>
                 {/each}
               </tr>
             {/each}
@@ -112,6 +112,7 @@
     color: var(--neutral-gray-800);
     font-size: var(--text-m);
     font-weight: 700;
+    /* biome-ignore lint/complexity/noImportantStyles: Keep graphic text alignment when the host article applies its own styles. */
     text-align: center !important;
   }
 

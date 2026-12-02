@@ -11,5 +11,5 @@ window.addEventListener('message', (event) => {
 
   if (!iframe || !event.data.bodyHeight) return
 
-  iframe.style.height = event.data.bodyHeight + 'px'
+  iframe.style.height = `${event.data.bodyHeight}px`
 })

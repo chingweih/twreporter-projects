@@ -116,9 +116,9 @@ export function buildDetailedBarChart(
             .join('：')
           const value = row.descriptionParts.at(-1) ?? ''
           if (!prefix && !value) continue
-          if (!descriptionGroups.has(prefix))
-            descriptionGroups.set(prefix, new Set())
-          if (value) descriptionGroups.get(prefix)!.add(value)
+          const group = descriptionGroups.get(prefix) ?? new Set<string>()
+          if (value) group.add(value)
+          descriptionGroups.set(prefix, group)
         }
         const descriptions = [...descriptionGroups].map(([prefix, values]) =>
           [prefix, [...values].sort().join(' · ')].filter(Boolean).join('：'),

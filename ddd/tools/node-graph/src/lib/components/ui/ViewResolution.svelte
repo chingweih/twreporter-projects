@@ -17,9 +17,7 @@
         <MaterialSymbols name="close" size={20} />
         <p>{height}</p>
       </div>
-      <div class="ratio-block">
-        {ratioW}:{ratioH}
-      </div>
+      <div class="ratio-block">{ratioW}:{ratioH}</div>
     {:else}
       <div class="ratio-block">滿版模式</div>
     {/if}

@@ -31,9 +31,9 @@
     border-radius: 5px;
     background:
       linear-gradient(var(--paper-grid-line) 1px, transparent 1px) 0 0 / 25px
-        25px,
+      25px,
       linear-gradient(90deg, var(--paper-grid-line) 1px, transparent 1px) 0 0 /
-        25px 25px,
+      25px 25px,
       var(--map-panel);
     color: var(--map-text);
     box-shadow:

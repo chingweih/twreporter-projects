@@ -22,7 +22,9 @@
   }
 
   $effect(() => {
-    wrappers.forEach((_, i) => updateFade(i))
+    wrappers.forEach((_, index) => {
+      updateFade(index)
+    })
   })
 </script>
 
@@ -51,7 +53,7 @@
                 style:width={col.width != null
                   ? `${col.width * 100}%`
                   : undefined}
-              />
+              >
             {/each}
           </colgroup>
           <thead>
@@ -121,7 +123,6 @@
     position: relative;
     min-height: 60px;
   }
-
 
   .table-group {
     overflow-x: none;

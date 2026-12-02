@@ -30,8 +30,7 @@ export class MouseDrag {
     const dx = e.clientX - this.#start.x
     const dy = e.clientY - this.#start.y
     if (!this.isDragging) {
-      if (Math.abs(dx) < DRAG_THRESHOLD && Math.abs(dy) < DRAG_THRESHOLD)
-        return
+      if (Math.abs(dx) < DRAG_THRESHOLD && Math.abs(dy) < DRAG_THRESHOLD) return
       this.isDragging = true
     }
     this.offset = { x: this.#start.offsetX + dx, y: this.#start.offsetY + dy }

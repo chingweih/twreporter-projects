@@ -31,9 +31,11 @@
   } = $props()
 </script>
 
+<!-- biome-ignore lint/a11y/useSemanticElements: This role groups related content in a graphic, without a form fieldset. -->
 <div
   class="chips"
   class:selector={variant === 'selector'}
+  role="group"
   aria-label={label}
   style:--chip-count-color={countColor}
 >
@@ -49,16 +51,23 @@
       style:--chip-text-color={option.textColor}
       onclick={() => onchange(option.value)}
     >
-      {#if option.color}<span class="swatch" style:background={option.color}
-        ></span>{/if}
+      {#if option.color}
+        <span class="swatch" style:background={option.color}></span>
+      {/if}
       <span
-        >{#if optionLabel}{@render optionLabel(
+        >{#if optionLabel}
+          {@render optionLabel(
             option,
-          )}{:else}{option.label}{/if}</span
+          )}
+        {:else}
+          {option.label}
+        {/if}</span
       >
-      {#if option.count !== undefined}<span class="count"
+      {#if option.count !== undefined}
+        <span class="count"
           >{option.count}{countUnit ? ` ${countUnit}` : ''}</span
-        >{/if}
+        >
+      {/if}
     </button>
   {/each}
 </div>

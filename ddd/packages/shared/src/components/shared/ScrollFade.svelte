@@ -24,6 +24,7 @@
 
 <div class="scroll-container">
   <!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard users need to focus an overflowing scroll region.) -->
+  <!-- biome-ignore lint/a11y/useAriaPropsSupportedByRole: The accessible name is present only when the viewport has the region role. -->
   <div
     class="viewport"
     bind:this={viewport}

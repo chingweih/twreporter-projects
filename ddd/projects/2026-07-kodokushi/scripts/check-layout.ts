@@ -1,10 +1,17 @@
 import assert from 'node:assert/strict'
 import { subtractIntervals } from '../src/lib/layout.ts'
 
-assert.deepEqual(subtractIntervals(580, [[120, 240], [220, 320], [460, 700]]), [
-  [0, 120],
-  [320, 460],
-])
+assert.deepEqual(
+  subtractIntervals(580, [
+    [120, 240],
+    [220, 320],
+    [460, 700],
+  ]),
+  [
+    [0, 120],
+    [320, 460],
+  ],
+)
 
 // Results are [start, end], so the usable width is end - start.
 for (const [start, end] of subtractIntervals(580, [[0, 355]])) {
