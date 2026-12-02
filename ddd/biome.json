@@ -90,6 +90,19 @@
   },
   "overrides": [
     {
+      "includes": [
+        "**/*.svelte",
+        "projects/2026-09-school-traffic/playcanvas/Scripts/UI/ui.css"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDescendingSpecificity": "off"
+          }
+        }
+      }
+    },
+    {
       "includes": ["apps/cms/**"],
       "linter": {
         "rules": {

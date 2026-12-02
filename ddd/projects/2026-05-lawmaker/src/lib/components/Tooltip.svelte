@@ -31,7 +31,7 @@
         <span class="legend-label">{seriesName}</span>
       </div>
     </div>
-    <div class="content">    
+    <div class="content">
       <span class="label">{label}</span>
       <span class="value">{value.toLocaleString()}</span>
     </div>
@@ -55,7 +55,7 @@
     background: rgba(250, 250, 250, 0.95);
     color: var(--neutral-gray-700);
     border-radius: 4px;
-    font-family: 'Roboto Slab', 'Noto Sans TC', sans-serif;
+    font-family: "Roboto Slab", "Noto Sans TC", sans-serif;
     font-size: var(--text-s);
     white-space: nowrap;
     border: 1px solid var(--neutral-gray-200);

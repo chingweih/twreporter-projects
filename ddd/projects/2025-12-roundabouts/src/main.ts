@@ -1,1 +1,1 @@
-import LayeredPhotos from './wc/LayeredPhotos.wc.svelte'
+import './wc/LayeredPhotos.wc.svelte'

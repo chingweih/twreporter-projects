@@ -217,7 +217,7 @@
 >
   <g
     bind:this={mapLayer}
-    style:transform
+    style:transform={transform}
     ontransitionrun={updateZoom}
     ontransitionend={updateZoom}
     ontransitioncancel={updateZoom}

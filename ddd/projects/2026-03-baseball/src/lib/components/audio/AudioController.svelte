@@ -1,15 +1,15 @@
 <script lang="ts">
-    import type { Snippet } from "svelte";
-    import { getAudioContext } from "svelte-audio-player";
-    import { setAudioElementContext } from "../../contexts/audio-element";
-    const { children }: { children: Snippet } = $props();
+  import type { Snippet } from 'svelte'
+  import { getAudioContext } from 'svelte-audio-player'
+  import { setAudioElementContext } from '../../contexts/audio-element'
+  const { children }: { children: Snippet } = $props()
 
-    const { paused } = getAudioContext();
-    const audioElementRef = setAudioElementContext();
+  const { paused } = getAudioContext()
+  const audioElementRef = setAudioElementContext()
 </script>
 
 <div
-    {@attach (el) => {
+  {@attach (el) => {
         const audioEl = el.parentElement?.querySelector(':scope > audio');
         if (audioEl instanceof HTMLAudioElement) {
             audioEl.preload = 'auto';
@@ -36,5 +36,5 @@
         };
     }}
 >
-    {@render children()}
+  {@render children()}
 </div>

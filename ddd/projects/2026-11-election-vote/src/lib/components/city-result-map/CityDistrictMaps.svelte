@@ -13,7 +13,7 @@
     type HistoricalCityGeometry,
   } from './data.ts'
   import DistrictVillageMap from './DistrictVillageMap.svelte'
-  import { type CityGeometry } from './geometry.ts'
+  import type { CityGeometry } from './geometry.ts'
 
   const {
     current,
@@ -239,7 +239,7 @@
       : query}
   {@const districtResult = focus
     ? tableQuery.data?.get(
-        villageSelected ? selectedVillage! : focus.properties.districtCode,
+        (villageSelected && selectedVillage) || focus.properties.districtCode,
       )
     : undefined}
   <header class="panel-heading">
@@ -253,8 +253,8 @@
     >
       <thead>
         {#if mobileTabs}
-          <tr
-            ><th colspan="2">
+          <tr>
+            <th colspan="2">
               <div
                 class="summary-tabs"
                 role="tablist"
@@ -266,8 +266,9 @@
                   role="tab"
                   aria-selected={!villageSelected}
                   onclick={() => (summaryTab = 'district')}
-                  >{focus?.properties.name}</button
                 >
+                  {focus?.properties.name}
+                </button>
                 <button
                   class="summary-tab"
                   type="button"
@@ -275,17 +276,20 @@
                   aria-selected={Boolean(villageSelected)}
                   disabled={!selectedVillage}
                   onclick={() => (summaryTab = 'village')}
-                  >{villageName ?? '點選村里'}</button
                 >
+                  {villageName ?? '點選村里'}
+                </button>
               </div>
-            </th></tr
-          >
+            </th>
+          </tr>
         {:else}
-          <tr
-            ><th scope="col"><span class="sr-only">政黨</span></th><th
-              scope="col">{focus?.properties.name ?? '票數最高'}</th
-            >{#if !focus && year === 2026}<th scope="col">翻轉</th>{/if}</tr
-          >
+          <tr>
+            <th scope="col"><span class="sr-only">政黨</span></th>
+            <th scope="col">{focus?.properties.name ?? '票數最高'}</th>
+            {#if !focus && year === 2026}
+              <th scope="col">翻轉</th>
+            {/if}
+          </tr>
         {/if}
       </thead>
       <tbody>
@@ -312,9 +316,9 @@
             <tr>
               <th scope="row">{shortPartyName(row.party)}</th>
               <td>{count === null ? '—' : `${count} 區`}</td>
-              {#if year === 2026}<td
-                  >{row.flipped === null ? '—' : `${row.flipped} 區`}</td
-                >{/if}
+              {#if year === 2026}
+                <td>{row.flipped === null ? '—' : `${row.flipped} 區`}</td>
+              {/if}
             </tr>
           {/each}
         {/if}
@@ -327,6 +331,7 @@
 {#snippet gradientLegend()}
   <div
     class="gradient-legend"
+    role="img"
     aria-label={`兩黨催票率差：左為國民黨勝出，右為民進黨勝出；中央為0，兩端為${comparisonMax}個百分點以上`}
   >
     <div class="gradient-labels">
@@ -648,7 +653,7 @@
     font-size: 12px;
     white-space: normal;
   }
-  .summary-tab[aria-selected='true'] {
+  .summary-tab[aria-selected="true"] {
     border-bottom-color: var(--neutral-gray-800);
     color: var(--neutral-gray-800);
     font-weight: 600;
@@ -720,7 +725,7 @@
     transform: translateX(-50%);
   }
   .gradient-ticks span::before {
-    content: '';
+    content: "";
     position: absolute;
     top: -4px;
     left: 50%;

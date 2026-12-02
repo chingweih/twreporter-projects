@@ -24,12 +24,12 @@
   rel="stylesheet"
   href="https://cdn.jsdelivr.net/npm/tailwindcss-preflight@1.0.1/preflight.min.css"
   crossorigin="anonymous"
-/>
+>
 <div class="outer" bind:clientWidth={innerWidth}>
   <div
     bind:this={container}
-    style:width={styleOptions.width * scale + 'px'}
-    style:height={styleOptions.height * scale + 'px'}
+    style:width={`${styleOptions.width * scale}px`}
+    style:height={`${styleOptions.height * scale}px`}
   >
     <Card bind:card bind:loading bind:scale>
       <slot />
@@ -39,10 +39,9 @@
 
 {#if showDownload}
   <div class="download-control">
-    <p>
-      視窗寬度：{innerWidth}px（下載前請拉寬到超過730px）
-    </p>
+    <p>視窗寬度：{innerWidth}px（下載前請拉寬到超過730px）</p>
     <button
+      type="button"
       class="dl-button"
       onclick={() =>
         container &&
@@ -55,8 +54,10 @@
           a.href = dataUrl
           a.download = `${title ?? '圖表'}／報導者.png`
           a.click()
-        })}>下載 PNG</button
+        })}
     >
+      下載 PNG
+    </button>
   </div>
 {/if}
 
@@ -64,7 +65,8 @@
   :global(*) {
     --tr-text: #404040;
     color: var(--tr-text);
-    font-family: 'Roboto Slab', 'Noto Sans TC', sans-serif;
+    font-family: "Roboto Slab", "Noto Sans TC", sans-serif;
+    /* biome-ignore lint/complexity/noImportantStyles: Keep graphic text alignment when the host article applies its own styles. */
     text-align: left !important;
   }
 
@@ -83,7 +85,8 @@
   :global(.maplibregl-popup-content) {
     color: var(--tr-text);
     --tw-shadow: 0 0 #0000;
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow),
+    box-shadow:
+      var(--tw-inset-shadow), var(--tw-inset-ring-shadow),
       var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
     -webkit-backdrop-filter: blur(5px);
     backdrop-filter: blur(5px);
@@ -97,7 +100,7 @@
   }
 
   .dl-button {
-    font-family: 'Roboto Slab', 'Noto Sans TC', sans-serif;
+    font-family: "Roboto Slab", "Noto Sans TC", sans-serif;
     padding: 5px 15px;
     background-color: #404040;
     color: white;

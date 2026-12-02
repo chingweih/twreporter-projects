@@ -1,7 +1,7 @@
 <script lang="ts">
   import { defaultFadedOpacity, defaultNodeStyle } from '@/lib/constants/styles'
   import type { FlowNode } from '@/lib/features/canvas/types'
-  import { Handle, Panel, Position, type NodeProps } from '@xyflow/svelte'
+  import { Handle, Position, type NodeProps } from '@xyflow/svelte'
   import { getCanvasContext } from './CanvasState.svelte'
 
   let {
@@ -13,11 +13,10 @@
     id,
   }: NodeProps<FlowNode> = $props()
 
-  let isPopupOpen = $state(false)
-
   const canvasState = getCanvasContext()
 </script>
 
+<!-- biome-ignore lint/a11y/noStaticElementInteractions: The flow canvas owns focus and selection. This element tracks hover styling. -->
 <div
   class={['graph-node', { image: !!data.imageUrl }]}
   style:--node-background-color={data.backgroundColor ??
@@ -30,7 +29,7 @@
   style:--node-description-text-color={data.descriptionTextColor ??
     defaultNodeStyle.descriptionTextColor}
   class:expanded={data.expanded}
-  class:selected
+  class:selected={selected}
   style:z-index={zIndex}
   style:opacity={canvasState.fadeNotConnectedNodes &&
   canvasState.selectedItem?.type === 'graph-node'
@@ -62,7 +61,7 @@
 
   {#if data.imageUrl}
     <div class="image-wrapper">
-      <img alt={data.label} src={data.imageUrl} />
+      <img alt={data.label} src={data.imageUrl}>
     </div>
     <div class="card">
       {#if data?.label}

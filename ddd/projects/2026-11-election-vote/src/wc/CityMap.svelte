@@ -1,6 +1,8 @@
 <script lang="ts">
   import Legend from '@lab-reporter/ddd-shared/components/shared/Legend.svelte'
-  import counties from '@lab-reporter/ddd-atlas/taiwan/counties' with { type: 'json' }
+  import counties from '@lab-reporter/ddd-atlas/taiwan/counties' with {
+    type: 'json',
+  }
   import { splitTaiwanCounties } from '@lab-reporter/ddd-atlas/taiwan/map'
   import MapCanvas from '@lab-reporter/ddd-shared/components/shared/MapCanvas.svelte'
   import type { ComponentProps } from '@lab-reporter/ddd-shared/components/types.ts'
@@ -138,9 +140,9 @@
                 ? '*'
                 : ''}</span
             >
-            {#if candidate.name && candidate.share != null}<span class="share"
-                >({candidate.share.text}%)</span
-              >{/if}
+            {#if candidate.name && candidate.share != null}
+              <span class="share">({candidate.share.text}%)</span>
+            {/if}
           </div>
         {/each}
       </li>
@@ -238,7 +240,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) max-content;
     grid-template-rows: auto 1fr;
-    grid-template-areas: 'legend legend' 'map results';
+    grid-template-areas: "legend legend" "map results";
     gap: 12px 0;
     align-items: start;
     font-size: var(--text-s);
@@ -376,7 +378,7 @@
     .composition {
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto auto auto;
-      grid-template-areas: 'legend' 'results' 'map';
+      grid-template-areas: "legend" "results" "map";
       gap: 12px 6px;
     }
     .main-map,

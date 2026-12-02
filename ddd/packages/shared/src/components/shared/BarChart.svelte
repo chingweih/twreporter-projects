@@ -393,7 +393,10 @@
           // Leave room for glyph edges beyond the measured advance width.
           return Math.ceil(measureContext.measureText(label).width) + 4
         }
-        const wideCharacters = label.match(/[^\x00-\x7f]/g)?.length ?? 0
+        let wideCharacters = 0
+        for (let index = 0; index < label.length; index++) {
+          if (label.charCodeAt(index) > 0x7f) wideCharacters++
+        }
         const narrowCharacters = label.length - wideCharacters
         return Math.ceil(
           ((narrowCharacters * estimatedCharacterWidth +
@@ -432,11 +435,11 @@
     if (valueTicks) {
       return hovered.bar.axisValue === tick
     }
+    const { value } = hovered.bar
     return (
       ticks.reduce(
         (closest, candidate) =>
-          Math.abs(candidate - hovered!.bar.value) <
-          Math.abs(closest - hovered!.bar.value)
+          Math.abs(candidate - value) < Math.abs(closest - value)
             ? candidate
             : closest,
         ticks[0],
@@ -495,10 +498,9 @@
           <g transform="translate({leftGutter}, {topGutter})">
             {#each horizontal && !showXAxis ? [] : ticks as tick (tick)}
               {@const position = valueScale(tick)}
-              {#if !horizontal || showXGrid}<line
-                  class="grid"
-                  {...axisLine(position)}
-                />{/if}
+              {#if !horizontal || showXGrid}
+                <line class="grid" {...axisLine(position)} />
+              {/if}
               <text
                 class="tick"
                 class:axis-focus-disabled={!(horizontal
@@ -520,9 +522,10 @@
                   : position}
                 text-anchor={horizontal ? 'middle' : 'end'}
                 dominant-baseline={horizontal ? undefined : 'middle'}
-                >{valueTicks?.find((item) => item.value === tick)?.label ??
-                  formatValue(tick)}</text
               >
+                {valueTicks?.find((item) => item.value === tick)?.label ??
+                  formatValue(tick)}
+              </text>
             {/each}
             {#each plottedGroups as group, groupIndex}
               {#if group.separatorAfter && plottedGroups[groupIndex + 1]}
@@ -582,6 +585,7 @@
                 {@const inset = horizontal === bar.value >= 0 ? before : after}
                 {@const visibleLength = Math.max(0, length - before - after)}
                 {@const center = bar.offset + band / 2}
+                <!-- biome-ignore lint/a11y/useSemanticElements: Use SVG geometry to keep the graphic and its interaction in the same coordinate system. -->
                 <g
                   role="button"
                   tabindex="0"
@@ -640,8 +644,10 @@
                         x={-axisLabelOffset - negativeValueGutter}
                         y={center}
                         dy={`${categoryBaselineOffset}em`}
-                        text-anchor="end">{bar.label}</text
+                        text-anchor="end"
                       >
+                        {bar.label}
+                      </text>
                     {/if}
                   {:else if !stacked}
                     {#if bar.label && showXAxis && categoryTickVisible(groupIndex, plottedGroups.length) && categoryTickVisible(barIndex, group.bars.length)}
@@ -654,8 +660,10 @@
                           : undefined}
                         x={center}
                         y={categoryLabelY}
-                        text-anchor="middle">{bar.label}</text
+                        text-anchor="middle"
                       >
+                        {bar.label}
+                      </text>
                     {/if}
                   {/if}
                 </g>
@@ -667,8 +675,9 @@
                   y={horizontal ? group.center : valueScale(group.positive) - 6}
                   text-anchor={horizontal ? 'start' : 'middle'}
                   dominant-baseline={horizontal ? 'middle' : undefined}
-                  >{formatValue(group.positive)}</text
                 >
+                  {formatValue(group.positive)}
+                </text>
               {/if}
               {#if group.label && (horizontal || showXAxis) && categoryTickVisible(groupIndex, plottedGroups.length)}
                 {#if horizontal}
@@ -693,8 +702,10 @@
                           negativeValueGutter}
                         dy={index === 0
                           ? `${categoryBaselineOffset - ((group.label.split('\n').length - 1) * 1.2) / 2}em`
-                          : '1.2em'}>{line}</tspan
+                          : '1.2em'}
                       >
+                        {line}
+                      </tspan>
                     {/each}
                   </text>
                 {:else}
@@ -712,15 +723,16 @@
                       (hasBarLabels
                         ? Math.max(20, (xAxisFontSize ?? 14) + 6)
                         : 0)}
-                    text-anchor="middle">{group.label}</text
+                    text-anchor="middle"
                   >
+                    {group.label}
+                  </text>
                 {/if}
               {/if}
             {/each}
-            {#if !horizontal || showXAxis}<line
-                class="baseline"
-                {...axisLine(baseline)}
-              />{/if}
+            {#if !horizontal || showXAxis}
+              <line class="baseline" {...axisLine(baseline)} />
+            {/if}
             {#each annotations as annotation, index}
               {@const position = valueScale(annotation.value)}
               {#if horizontal}
@@ -739,7 +751,8 @@
                   y1={lane}
                   y2={plotHeight}
                 />
-                {#if annotation.label}<circle
+                {#if annotation.label}
+                  <circle
                     class="annotation-point"
                     cx={position}
                     cy={lane}
@@ -750,16 +763,21 @@
                     x={position + (alignEnd ? -8 : 8)}
                     y={lane}
                     text-anchor={alignEnd ? 'end' : 'start'}
-                    dominant-baseline="middle">{annotation.label}</text
-                  >{/if}
+                    dominant-baseline="middle"
+                  >
+                    {annotation.label}
+                  </text>
+                {/if}
               {:else}
                 <line class="annotation" {...axisLine(position)} />
                 <text
                   class="annotation-label"
                   x={plotWidth - 2}
                   y={position - 6}
-                  text-anchor="end">{annotation.label}</text
+                  text-anchor="end"
                 >
+                  {annotation.label}
+                </text>
               {/if}
             {/each}
             <g class="value-layer" pointer-events="none">
@@ -858,8 +876,10 @@
                               : 'middle'}
                         dominant-baseline={!horizontal && position === 'outside'
                           ? undefined
-                          : 'middle'}>{valueLabel.text}</text
+                          : 'middle'}
                       >
+                        {valueLabel.text}
+                      </text>
                     {/if}
                   {/each}
                 {/each}

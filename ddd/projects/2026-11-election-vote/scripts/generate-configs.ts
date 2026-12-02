@@ -7,7 +7,7 @@ await Promise.all(
   electionBatches.map(({ configUrl, defaults }) =>
     writeFile(
       new URL(configUrl, outputDirectory),
-      JSON.stringify(defaults, null, 2) + '\n',
+      `${JSON.stringify(defaults, null, 2)}\n`,
     ),
   ),
 )

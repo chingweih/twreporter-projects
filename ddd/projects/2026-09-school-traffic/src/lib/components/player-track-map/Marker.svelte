@@ -26,7 +26,7 @@
   type="button"
   class="marker"
   class:selected
-  class:highlighted
+  class:highlighted={highlighted}
   style:left={`${(pixel.u / mapWidth) * 100}%`}
   style:top={`${(pixel.v / mapHeight) * 100}%`}
   aria-label={`${info.infoName} ${info.inspectItemSequence}`.trim()}
@@ -72,7 +72,7 @@
   }
 
   .pin::before {
-    content: '';
+    content: "";
     position: absolute;
     box-sizing: border-box;
     left: 50%;

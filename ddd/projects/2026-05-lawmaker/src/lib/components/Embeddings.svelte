@@ -53,7 +53,7 @@
       </div>
     {/each}
   </div>
-  <button class="pause-btn" onclick={() => (paused = !paused)}>
+  <button type="button" class="pause-btn" onclick={() => (paused = !paused)}>
     {paused ? '▶ 繼續自動切換' : '⏸ 暫停自動切換'}
   </button>
 </div>

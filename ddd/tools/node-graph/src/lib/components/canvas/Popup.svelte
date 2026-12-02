@@ -50,9 +50,7 @@
   {@const { data } = popup}
   <div class={['popup', 'edge-popup', { active: data.tooltipsEnabled }]}>
     {#if data.sourceLabel && data.targetLabel}
-      <div class="title">
-        {data.sourceLabel} → {data.targetLabel}
-      </div>
+      <div class="title">{data.sourceLabel} → {data.targetLabel}</div>
     {/if}
 
     {#if data.relationLabel}

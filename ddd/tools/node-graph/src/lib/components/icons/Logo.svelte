@@ -2,7 +2,7 @@
   import { assets } from '../../../lib/constants/assets'
 </script>
 
-<img src={assets.logo} alt="報導者 The Reporter" />
+<img src={assets.logo} alt="報導者 The Reporter">
 
 <style>
   img {

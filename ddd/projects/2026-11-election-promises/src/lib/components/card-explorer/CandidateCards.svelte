@@ -106,8 +106,10 @@
           type="button"
           aria-label="收合政見全文"
           {@attach (button) => button.focus({ preventScroll: true })}
-          onclick={close}><span aria-hidden="true">×</span></button
+          onclick={close}
         >
+          <span aria-hidden="true">×</span>
+        </button>
       </div>
     </div>
   {/if}
@@ -152,7 +154,8 @@
 
   .dialog {
     --dialog-top: calc(
-      var(--site-header-offset, 0px) + var(--sticky-top-height, 0px)
+      var(--site-header-offset, 0px) +
+      var(--sticky-top-height, 0px)
     );
     position: sticky;
     inset-block-start: var(--dialog-top);
@@ -177,7 +180,7 @@
     background: transparent;
     color: var(--neutral-gray-800);
     font:
-      24px/1 'Noto Sans TC',
+      24px / 1 "Noto Sans TC",
       sans-serif;
     cursor: pointer;
   }
@@ -191,7 +194,7 @@
       position: absolute;
       inset: 0 auto 0 -20px;
       border-inline-start: 1px solid var(--neutral-gray-300);
-      content: '';
+      content: "";
     }
   }
 

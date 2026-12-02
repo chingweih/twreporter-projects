@@ -4,7 +4,7 @@ export async function fetchCSV({ url, key }: { url: string; key: string }) {
   const modifiedUrl = new URL(url)
   modifiedUrl.searchParams.set(
     't',
-    Math.floor(Date.now() / 1000 / 120).toString()
+    Math.floor(Date.now() / 1000 / 120).toString(),
   )
 
   return await fetch(modifiedUrl.toString()).then(async (res) => {
@@ -36,7 +36,7 @@ export async function fetchCSVArray({ url }: { url: string }) {
   const modifiedUrl = new URL(url)
   modifiedUrl.searchParams.set(
     't',
-    Math.floor(Date.now() / 1000 / 120).toString()
+    Math.floor(Date.now() / 1000 / 120).toString(),
   )
 
   return await fetch(modifiedUrl.toString()).then(async (res) => {
@@ -58,7 +58,7 @@ export async function fetchCSVArray({ url }: { url: string }) {
   })
 }
 
-export async function fetchJSON<T = any>(url: string): Promise<T> {
+export async function fetchJSON<T>(url: string): Promise<T> {
   const res = await fetch(url)
 
   if (!res.ok) {

@@ -3,17 +3,17 @@ import { cardExplorerConfigSchema } from './src/lib/components/card-explorer/typ
 import { citySelectorConfigSchema } from './src/lib/components/city-selector/types.ts'
 
 export const components = {
-  ['city-selector']: {
+  'city-selector': {
     entry: 'src/wc/city-selector.ts',
     outputDirectory: 'components/city-selector',
     configSchema: citySelectorConfigSchema,
   },
-  ['card-explorer']: {
+  'card-explorer': {
     entry: 'src/wc/card-explorer.ts',
     outputDirectory: 'components/card-explorer',
     configSchema: cardExplorerConfigSchema,
   },
-  ['card-comparison']: {
+  'card-comparison': {
     entry: 'src/wc/card-comparison.ts',
     outputDirectory: 'components/card-comparison',
     configSchema: cardExplorerConfigSchema,

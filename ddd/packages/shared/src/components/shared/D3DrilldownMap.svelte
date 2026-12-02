@@ -64,6 +64,7 @@
   {#snippet children(path)}
     {#each regions as region (region.key)}
       {@const isSelected = region === selected}
+      <!-- biome-ignore lint/a11y/useSemanticElements: Use SVG geometry to keep the graphic and its interaction in the same coordinate system. -->
       <path
         class:context
         class:selected={isSelected}
@@ -89,6 +90,7 @@
       />
     {/each}
     {#each details as detail (detail.key)}
+      <!-- biome-ignore lint/a11y/useSemanticElements: Use SVG geometry to keep the graphic and its interaction in the same coordinate system. -->
       <path
         d={path(detail.geometry)}
         fill={detail.fill}
@@ -120,16 +122,16 @@
     vector-effect: non-scaling-stroke;
   }
 
-  path[role='button'] {
+  path[role="button"] {
     cursor: pointer;
   }
 
-  path[role='button']:focus {
+  path[role="button"]:focus {
     outline: none;
   }
 
-  path[role='button']:hover,
-  path[role='button']:focus-visible {
+  path[role="button"]:hover,
+  path[role="button"]:focus-visible {
     filter: brightness(0.86);
   }
 

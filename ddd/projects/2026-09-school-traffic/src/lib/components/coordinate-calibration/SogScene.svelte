@@ -11,10 +11,11 @@
 </script>
 
 <canvas bind:this={canvas} aria-label="Overhead streamed SOG scene"></canvas>
-{#if scene.error}<p class="status error" role="alert">{scene.error}</p>
-{:else if scene.loading}<p class="status" role="status">
-    Loading SOG detail…
-  </p>{/if}
+{#if scene.error}
+  <p class="status error" role="alert">{scene.error}</p>
+{:else if scene.loading}
+  <p class="status" role="status">Loading SOG detail…</p>
+{/if}
 
 <style>
   canvas {

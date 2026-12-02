@@ -2,8 +2,7 @@
   import * as Cesium from 'cesium'
   import { rectangles, useCesium } from './lib/runes/cesium.svelte'
 
-  let { containerId, docId }: { containerId: string; docId?: string } =
-    $props()
+  let { containerId, docId }: { containerId: string; docId?: string } = $props()
 
   Cesium.Camera.DEFAULT_VIEW_RECTANGLE = rectangles.taiwan
   Cesium.Camera.DEFAULT_VIEW_FACTOR = 0
@@ -36,7 +35,7 @@
   let position: string | undefined = $state()
   let perspective: string | undefined = $state()
   let cameraString = $derived(
-    position && perspective ? `${position}|${perspective}` : ''
+    position && perspective ? `${position}|${perspective}` : '',
   )
   let copied: boolean = $state(false)
 </script>
@@ -47,6 +46,7 @@
   <p>按住 Control 可拖動視角</p>
   <div class="camera-control">
     <button
+      type="button"
       onclick={() => {
         if (!viewer) return
 
@@ -55,9 +55,12 @@
             heading: 0,
           },
         })
-      }}>轉回正北</button
+      }}
     >
+      轉回正北
+    </button>
     <button
+      type="button"
       onclick={() => {
         if (!result.toStart) return
 
@@ -67,17 +70,21 @@
       回敘事起點
     </button>
     <button
+      type="button"
       onclick={() => {
         if (!viewer) return
 
         viewer.camera.flyHome(0)
-      }}>回全景</button
+      }}
     >
+      回全景
+    </button>
   </div>
   <h1>鏡頭資訊</h1>
   <textarea disabled>{cameraString}</textarea>
   <div style="display:flex;gap:10px;align-items:center">
     <button
+      type="button"
       onclick={() => {
         position = result.viewer?.camera.position.toString()
         perspective = `${result.viewer?.camera.heading.toString()};${result.viewer?.camera.pitch.toString()};${result.viewer?.camera.roll.toString()}`
@@ -87,8 +94,10 @@
             copied = false
           }, 3000)
         })
-      }}>複製</button
+      }}
     >
+      複製
+    </button>
     {#if copied}
       <span>已複製成功</span>
     {/if}

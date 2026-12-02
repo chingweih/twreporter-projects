@@ -1,8 +1,16 @@
 <script lang="ts">
-  import taipeiDistricts from '@lab-reporter/ddd-atlas/taiwan/2022/counties/63000/districts' with { type: 'json' }
-  import taipeiVillages from '@lab-reporter/ddd-atlas/taiwan/2022/counties/63000/villages' with { type: 'json' }
-  import newTaipeiDistricts from '@lab-reporter/ddd-atlas/taiwan/2022/counties/65000/districts' with { type: 'json' }
-  import newTaipeiVillages from '@lab-reporter/ddd-atlas/taiwan/2022/counties/65000/villages' with { type: 'json' }
+  import taipeiDistricts from '@lab-reporter/ddd-atlas/taiwan/2022/counties/63000/districts' with {
+    type: 'json',
+  }
+  import taipeiVillages from '@lab-reporter/ddd-atlas/taiwan/2022/counties/63000/villages' with {
+    type: 'json',
+  }
+  import newTaipeiDistricts from '@lab-reporter/ddd-atlas/taiwan/2022/counties/65000/districts' with {
+    type: 'json',
+  }
+  import newTaipeiVillages from '@lab-reporter/ddd-atlas/taiwan/2022/counties/65000/villages' with {
+    type: 'json',
+  }
   import type { ComponentProps } from '@lab-reporter/ddd-shared/components/types.ts'
   import { secondBatch } from '../lib/batches/second.ts'
   import type { HistoricalCityGeometry } from '../lib/components/city-result-map/data.ts'

@@ -1,7 +1,6 @@
 <script lang="ts">
   import EmptyState from '@/lib/components/ui/EmptyState.svelte'
   import Sidebar from '@/lib/components/ui/Sidebar.svelte'
-  import { buildNodeGraphEmbedCode } from '@/lib/utils/embed-code'
 
   import { DesignApi } from '@/lib/apis/design.svelte'
   import Canvas from '@/lib/components/canvas/Canvas.svelte'
@@ -22,7 +21,7 @@
   import { buildDesignFlow } from '@/lib/features/canvas/adapter'
 
   const canvasState = getCanvasContext()
-  const tabsState = getTabsContext('nodes')
+  const tabsState = getTabsContext()
 
   const designApi = new DesignApi()
 

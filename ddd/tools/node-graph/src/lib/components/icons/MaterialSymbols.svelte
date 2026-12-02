@@ -17,5 +17,6 @@
   class={['material-symbols-outlined', clasName]}
   style:color="inherit"
   style:font-size={size && `${size}px`}
-  {...rest}>{name}</span
+  {...rest}
+  >{name}</span
 >

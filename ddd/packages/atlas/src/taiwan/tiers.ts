@@ -1,102 +1,102 @@
-import { mkdirSync } from "node:fs";
-import { join } from "node:path";
-import mapshaper from "mapshaper";
+import { mkdirSync } from 'node:fs'
+import { join } from 'node:path'
+import mapshaper from 'mapshaper'
 import {
   collectionSchema,
   featureCode,
   readJsonFile,
-} from "../generate/geojson.ts";
-import { outputSchemas } from "./schema.ts";
+} from '../generate/geojson.ts'
+import { outputSchemas } from './schema.ts'
 
 // Zoom-tier Douglas-Peucker tolerances. Levels in the same tier are dissolved
 // upward from one simplified topology so their shared borders sit flush.
-const nationwideIntervalMeters = 200;
-const countyIntervalMeters = 43;
-const precisionDegrees = 0.000001;
+const nationwideIntervalMeters = 200
+const countyIntervalMeters = 43
+const precisionDegrees = 0.000001
 
 export async function buildTiers(work: string, rawPath: string) {
-  const nationwideDir = join(work, "nationwide");
-  const countyDir = join(work, "county");
-  mkdirSync(nationwideDir, { recursive: true });
-  mkdirSync(countyDir, { recursive: true });
+  const nationwideDir = join(work, 'nationwide')
+  const countyDir = join(work, 'county')
+  mkdirSync(nationwideDir, { recursive: true })
+  mkdirSync(countyDir, { recursive: true })
 
   await mapshaper.runCommands([
-    "-i",
+    '-i',
     rawPath,
-    "-quiet",
-    "-clean",
-    "-dissolve",
-    "TOWNCODE",
-    "copy-fields=COUNTYCODE,COUNTYNAME,TOWNNAME",
-    "name=districts",
-    "-simplify",
-    "dp",
+    '-quiet',
+    '-clean',
+    '-dissolve',
+    'TOWNCODE',
+    'copy-fields=COUNTYCODE,COUNTYNAME,TOWNNAME',
+    'name=districts',
+    '-simplify',
+    'dp',
     `interval=${nationwideIntervalMeters}m`,
-    "keep-shapes",
-    "-dissolve",
-    "COUNTYCODE",
-    "copy-fields=COUNTYNAME",
-    "+",
-    "name=counties",
-    "-o",
+    'keep-shapes',
+    '-dissolve',
+    'COUNTYCODE',
+    'copy-fields=COUNTYNAME',
+    '+',
+    'name=counties',
+    '-o',
     `${nationwideDir}/`,
-    "target=counties,districts",
-    "format=geojson",
+    'target=counties,districts',
+    'format=geojson',
     `precision=${precisionDegrees}`,
-    "fix-geometry",
-  ]);
+    'fix-geometry',
+  ])
   await mapshaper.runCommands([
-    "-i",
+    '-i',
     rawPath,
-    "-quiet",
-    "-clean",
-    "-rename-layers",
-    "villages",
-    "-simplify",
-    "dp",
+    '-quiet',
+    '-clean',
+    '-rename-layers',
+    'villages',
+    '-simplify',
+    'dp',
     `interval=${countyIntervalMeters}m`,
-    "keep-shapes",
-    "-dissolve",
-    "TOWNCODE",
-    "copy-fields=COUNTYCODE,TOWNNAME",
-    "+",
-    "name=districts",
-    "-o",
+    'keep-shapes',
+    '-dissolve',
+    'TOWNCODE',
+    'copy-fields=COUNTYCODE,TOWNNAME',
+    '+',
+    'name=districts',
+    '-o',
     `${countyDir}/`,
-    "target=districts,villages",
-    "format=geojson",
+    'target=districts,villages',
+    'format=geojson',
     `precision=${precisionDegrees}`,
-    "fix-geometry",
-  ]);
+    'fix-geometry',
+  ])
 
   const nationwideCounties = readJsonFile(
-    join(nationwideDir, "counties.json"),
+    join(nationwideDir, 'counties.json'),
     collectionSchema(outputSchemas.counties),
-  ).features;
+  ).features
   const nationwideDistricts = readJsonFile(
-    join(nationwideDir, "districts.json"),
+    join(nationwideDir, 'districts.json'),
     collectionSchema(outputSchemas.districts),
-  ).features;
+  ).features
   const countyDistricts = readJsonFile(
-    join(countyDir, "districts.json"),
+    join(countyDir, 'districts.json'),
     collectionSchema(outputSchemas.districts),
-  ).features;
+  ).features
   const countyVillages = readJsonFile(
-    join(countyDir, "villages.json"),
+    join(countyDir, 'villages.json'),
     collectionSchema(outputSchemas.villages),
-  ).features;
+  ).features
 
   for (const list of [nationwideDistricts, countyDistricts, countyVillages]) {
     list.sort((left, right) => {
-      const a = featureCode(left);
-      const b = featureCode(right);
-      return a < b ? -1 : a > b ? 1 : 0;
-    });
+      const a = featureCode(left)
+      const b = featureCode(right)
+      return a < b ? -1 : a > b ? 1 : 0
+    })
   }
   return {
     nationwideCounties,
     nationwideDistricts,
     countyDistricts,
     countyVillages,
-  };
+  }
 }

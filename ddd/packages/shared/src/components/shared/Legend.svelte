@@ -104,6 +104,7 @@
         : 'center'}
 >
   {#each visibleItems as item, index (item.label)}
+    <!-- biome-ignore lint/a11y/useAriaPropsSupportedByRole: The pressed state is present only when the item has the button role. -->
     <li
       role={onhover ? 'button' : undefined}
       tabindex={onhover ? 0 : undefined}

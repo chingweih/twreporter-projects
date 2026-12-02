@@ -25,7 +25,9 @@
 </script>
 
 {#snippet template(args: ComponentProps<typeof ScatterChart>)}
-  <Layout><div style="max-width:730px"><ScatterChart {...args} /></div></Layout>
+  <Layout
+    ><div style="max-width:730px"><ScatterChart {...args} /></div></Layout
+  >
 {/snippet}
 <Story name="Default" />
 <Story

@@ -1,29 +1,24 @@
-import type {
-  Feature,
-  FeatureCollection,
-  MultiPolygon,
-  Polygon,
-} from "geojson";
-import type { TaiwanCountyProperties } from "./properties.ts";
+import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson'
+import type { TaiwanCountyProperties } from './properties.ts'
 
-export type { TaiwanDistrictCollection } from "../../geometries/taiwan/districts.d.ts";
-export type { TaiwanVillageCollection } from "../../geometries/taiwan/villages.d.ts";
+export type { TaiwanDistrictCollection } from '../../geometries/taiwan/districts.d.ts'
+export type { TaiwanVillageCollection } from '../../geometries/taiwan/villages.d.ts'
 
 export interface GeoBounds {
-  minLon: number;
-  maxLon: number;
-  minLat: number;
-  maxLat: number;
+  minLon: number
+  maxLon: number
+  minLat: number
+  maxLat: number
 }
 
 export interface TaiwanCountyInset {
-  countyCode: string;
-  geometry: FeatureCollection<Polygon | MultiPolygon, TaiwanCountyProperties>;
+  countyCode: string
+  geometry: FeatureCollection<Polygon | MultiPolygon, TaiwanCountyProperties>
 }
 
 export interface TaiwanCountySplit {
-  mainIsland: FeatureCollection<Polygon | MultiPolygon, TaiwanCountyProperties>;
-  insets: TaiwanCountyInset[];
+  mainIsland: FeatureCollection<Polygon | MultiPolygon, TaiwanCountyProperties>
+  insets: TaiwanCountyInset[]
 }
 
 export const taiwanBounds = {
@@ -42,9 +37,9 @@ export const taiwanBounds = {
     minLat: 24.3,
     maxLat: 24.6,
   } satisfies GeoBounds,
-} as const;
+} as const
 
-const kinmenCountyCode = "09020";
+const kinmenCountyCode = '09020'
 
 // Keeps only whole polygon parts whose exterior ring lies completely inside bounds
 // (does not geometrically clip straddling rings). Throws if no part remains.
@@ -54,9 +49,9 @@ export function keepPolygonsWithin<Props>(
   label?: string,
 ): Feature<Polygon | MultiPolygon, Props> {
   const polygons =
-    feature.geometry.type === "Polygon"
+    feature.geometry.type === 'Polygon'
       ? [feature.geometry.coordinates]
-      : feature.geometry.coordinates;
+      : feature.geometry.coordinates
   const kept = polygons.filter(([ring]) =>
     ring.every(
       ([lon, lat]) =>
@@ -65,24 +60,23 @@ export function keepPolygonsWithin<Props>(
         lat > bounds.minLat &&
         lat < bounds.maxLat,
     ),
-  );
+  )
   if (kept.length === 0) {
-    const target =
-      label ?? (feature.id !== undefined ? String(feature.id) : "");
+    const target = label ?? (feature.id !== undefined ? String(feature.id) : '')
     throw new Error(
-      `No polygon parts${target ? ` for ${target}` : ""} remained within bounds`,
-    );
+      `No polygon parts${target ? ` for ${target}` : ''} remained within bounds`,
+    )
   }
   const result: Feature<Polygon | MultiPolygon, Props> = {
     ...feature,
     geometry:
       kept.length === 1
-        ? { type: "Polygon", coordinates: kept[0] }
-        : { type: "MultiPolygon", coordinates: kept },
-  };
+        ? { type: 'Polygon', coordinates: kept[0] }
+        : { type: 'MultiPolygon', coordinates: kept },
+  }
   // Drop any cached bbox because removed parts invalidate it (RFC 7946 §5).
-  delete result.bbox;
-  return result;
+  delete result.bbox
+  return result
 }
 
 export function splitTaiwanCounties(
@@ -91,29 +85,29 @@ export function splitTaiwanCounties(
   const mainFeatures: Feature<
     Polygon | MultiPolygon,
     TaiwanCountyProperties
-  >[] = [];
-  const insets: TaiwanCountyInset[] = [];
+  >[] = []
+  const insets: TaiwanCountyInset[] = []
 
   for (const county of counties.features) {
-    const label = `${county.properties.name} (${county.properties.countyCode})`;
-    if (county.properties.group === "離島") {
+    const label = `${county.properties.name} (${county.properties.countyCode})`
+    if (county.properties.group === '離島') {
       const feature =
         county.properties.countyCode === kinmenCountyCode
           ? keepPolygonsWithin(county, taiwanBounds.kinmen, label)
-          : county;
+          : county
       insets.push({
         countyCode: county.properties.countyCode,
-        geometry: { type: "FeatureCollection", features: [feature] },
-      });
+        geometry: { type: 'FeatureCollection', features: [feature] },
+      })
     } else {
       mainFeatures.push(
         keepPolygonsWithin(county, taiwanBounds.mainIsland, label),
-      );
+      )
     }
   }
 
   return {
-    mainIsland: { type: "FeatureCollection", features: mainFeatures },
+    mainIsland: { type: 'FeatureCollection', features: mainFeatures },
     insets,
-  };
+  }
 }

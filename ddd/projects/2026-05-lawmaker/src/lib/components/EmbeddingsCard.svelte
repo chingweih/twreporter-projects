@@ -21,7 +21,8 @@
     {card.日期}・<a
       href={card.link}
       style:text-decoration="underline"
-      target="_blank">前往觀測站</a
+      target="_blank"
+      >前往觀測站</a
     >
   </div>
 </div>
@@ -36,6 +37,7 @@
       </p>
     </div>
     <button
+      type="button"
       class="toggle-btn"
       onclick={() => (expandedDesc = !expandedDesc)}
       aria-label={expandedDesc ? '收合說明' : '展開說明'}
@@ -49,6 +51,7 @@
     <div class="section-header">
       <span class="proposers-header">提案人</span>
       <button
+        type="button"
         class="toggle-btn"
         style="color: var(--supportive-heavy);"
         onclick={() => (expandedProposers = !expandedProposers)}
@@ -58,7 +61,7 @@
       </button>
     </div>
     {#if expandedProposers}
-      <hr transition:slide={{ duration: 200 }} />
+      <hr transition:slide={{ duration: 200 }}>
       <div class="proposers-name" transition:slide={{ duration: 200 }}>
         {#each card.提案人 as name}
           <span>{name}</span>
@@ -87,7 +90,7 @@
   .council {
     font-weight: 700;
     border-radius: 4px 0 0 0;
-    font-family: 'Roboto Slab', 'Noto Serif TC', serif;
+    font-family: "Roboto Slab", "Noto Serif TC", serif;
     border-width: 1px 0 1px 1px;
   }
   .date {
@@ -109,7 +112,7 @@
     font-weight: 700;
     color: var(--neutral-gray-900);
     line-height: 1.5;
-    font-family: 'Roboto Slab', 'Noto Serif TC', serif;
+    font-family: "Roboto Slab", "Noto Serif TC", serif;
   }
   .section.brief {
     display: grid;

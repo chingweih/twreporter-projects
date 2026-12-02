@@ -23,9 +23,12 @@
         <button
           type="button"
           style="padding: 6px 12px; border: 1px solid var(--neutral-gray-300)"
-          >Central branch</button
         >
-        {#snippet content()}480 visits in August{/snippet}
+          Central branch
+        </button>
+        {#snippet content()}
+          480 visits in August
+        {/snippet}
       </Tooltip>
     </div>
   </Layout>

@@ -39,15 +39,15 @@
 
     // 設定圖表資料
     const data = [
-      { label: '同意罷免', value: Number(cand['同意票數']) },
-      { label: ['不同意', '罷免'], value: Number(cand['不同意票數']) },
-      { label: ['2024年', '當選投票數'], value: Number(cand['當選時得票數']) },
+      { label: '同意罷免', value: Number(cand.同意票數) },
+      { label: ['不同意', '罷免'], value: Number(cand.不同意票數) },
+      { label: ['2024年', '當選投票數'], value: Number(cand.當選時得票數) },
     ]
     const dataValues = data.map((d) => d.value)
 
     const maxX =
       Math.round(
-        ((Math.max(...data.map((row) => row.value)) ?? 0) * 1.35) / 20000
+        ((Math.max(...data.map((row) => row.value)) ?? 0) * 1.35) / 20000,
       ) * 20000 // 設定 X 軸最大值為資料最大值的 1.3 倍，並四捨五入到最接近的萬位數
 
     const chart = new Chart(chartCanvas, {
@@ -152,17 +152,16 @@
 
 <Content>
   <div class="candidate">
-    {#if cand?.['人工勾選通過'] === 'TRUE'}
-      <img src={dataPath.imgStamp} class="stamp" alt="Stamp" />
+    {#if cand?.人工勾選通過 === 'TRUE'}
+      <img src={dataPath.imgStamp} class="stamp" alt="Stamp">
     {/if}
     <div class="avatar">
-      <img class="picture" src={cand?.['圖片']} alt={cand?.['姓名']} />
+      <img class="picture" src={cand?.圖片} alt={cand?.姓名}>
       <p class="name">
-        <span class="party" style="background-color: #6D9BE0;"></span>{cand?.[
-          '姓名'
-        ]}
+        <span class="party" style="background-color: #6D9BE0;"></span>
+        {cand?.姓名}
       </p>
-      <span class="area">{cand?.['選區']}</span>
+      <span class="area">{cand?.選區}</span>
     </div>
     <div class="chart">
       <canvas

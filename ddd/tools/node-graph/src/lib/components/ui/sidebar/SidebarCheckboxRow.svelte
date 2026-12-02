@@ -11,8 +11,10 @@
   <span class="label">{label}</span>
 
   <button
+    type="button"
     class={['checkbox', checked && 'checked']}
-    aria-hidden="true"
+    aria-label={label}
+    aria-pressed={checked}
     onclick={() => (checked = !checked)}
   >
     {#if checked}
@@ -35,7 +37,7 @@
 
   .label {
     color: var(--neutral-gray-800);
-    font-family: 'Noto Sans TC', sans-serif;
+    font-family: "Noto Sans TC", sans-serif;
     font-size: 14px;
     font-weight: 500;
     letter-spacing: 0.6px;

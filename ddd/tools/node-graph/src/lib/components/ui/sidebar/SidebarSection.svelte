@@ -54,7 +54,7 @@
   h2 {
     margin: 0;
     color: var(--neutral-gray-800);
-    font-family: 'Noto Sans TC', sans-serif;
+    font-family: "Noto Sans TC", sans-serif;
     font-size: 24px;
     font-weight: 700;
     letter-spacing: 0.6px;

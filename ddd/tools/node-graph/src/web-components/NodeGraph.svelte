@@ -115,6 +115,7 @@
   }
 
   .node-graph :global(*) {
+    /* biome-ignore lint/complexity/noImportantStyles: Keep graphic text alignment when the host article applies its own styles. */
     text-align: left !important;
   }
 </style>

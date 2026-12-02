@@ -47,7 +47,7 @@ function expandToAspectRatio(bbox: BBox, targetAspectRatio: number): BBox {
 }
 
 export function getMapConfig(
-  basemap?: FeatureCollection<Polygon | MultiPolygon, GeoJsonProperties>
+  basemap?: FeatureCollection<Polygon | MultiPolygon, GeoJsonProperties>,
 ) {
   if (!basemap) return
 
@@ -72,7 +72,7 @@ export function getMapConfig(
 
 export function mergeFeaturesById(
   geojson: FeatureCollection<Polygon | MultiPolygon, GeoJsonProperties>,
-  idKey: string
+  idKey: string,
 ) {
   const featureMap = new Map<
     string,

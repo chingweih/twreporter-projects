@@ -1,10 +1,10 @@
-export function debounce<T extends (...args: any[]) => void>(
-  func: T,
+export function debounce<Context, Args extends unknown[]>(
+  func: (this: Context, ...args: Args) => void,
   wait: number,
-): (...args: Parameters<T>) => void {
+) {
   let timeoutId: ReturnType<typeof setTimeout> | undefined
 
-  return function (this: any, ...args: Parameters<T>) {
+  return function (this: Context, ...args: Args) {
     if (timeoutId !== undefined) {
       clearTimeout(timeoutId)
     }

@@ -342,11 +342,13 @@
   class:plain={!chartBackdrop}
   class:axis-hovered={hovered !== undefined}
 >
-  {#if items.length > 1}<Legend
+  {#if items.length > 1}
+    <Legend
       {items}
       active={focused ?? hovered?.rows?.map((row) => row.series)}
       onhover={(name) => (active = name)}
-    />{/if}
+    />
+  {/if}
   <div class="chart-body">
     {#if showYAxis && yLabel}
       <div class="axis-label y-label">
@@ -364,6 +366,8 @@
         {#if validData.length && width > left && height > 36}
           {#if showXGrid}
             {#each xTicks as tick}
+              <!-- biome-ignore lint/a11y/useSemanticElements: Use SVG geometry to keep the graphic and its interaction in the same coordinate system. -->
+              <!-- biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: Pointer events reveal supplemental chart values without making the graphic a control. -->
               <g
                 role="group"
                 aria-label={formatX(tick)}
@@ -378,13 +382,15 @@
                   y1={10}
                   y2={yScale.range()[0]}
                 />
-                {#if gridHover}<line
+                {#if gridHover}
+                  <line
                     class="x-grid-hit"
                     x1={xScale(tick)}
                     x2={xScale(tick)}
                     y1={10}
                     y2={yScale.range()[0]}
-                  />{/if}
+                  />
+                {/if}
               </g>
             {/each}
           {/if}
@@ -415,8 +421,10 @@
                 x={left - 8}
                 y={yScale(tick)}
                 text-anchor="end"
-                dominant-baseline="middle">{formatValue(tick)}</text
+                dominant-baseline="middle"
               >
+                {formatValue(tick)}
+              </text>
             {/each}
           {/if}
           {#if showXAxis}
@@ -428,6 +436,7 @@
               y2={yScale.range()[0]}
             />
             {#each xTicks as tick}
+              <!-- biome-ignore lint/a11y/useSemanticElements: Use SVG geometry to keep the graphic and its interaction in the same coordinate system. -->
               <g
                 role="button"
                 tabindex="0"
@@ -450,8 +459,10 @@
                   class="axis-tick"
                   x={xScale(tick)}
                   y={height - 4}
-                  text-anchor="middle">{formatX(tick)}</text
+                  text-anchor="middle"
                 >
+                  {formatX(tick)}
+                </text>
               </g>
             {/each}
           {/if}
@@ -513,6 +524,8 @@
                 {/each}
               {/if}
               {#each group.segments as segment}
+                <!-- biome-ignore lint/a11y/useSemanticElements: Use SVG geometry to keep the graphic and its interaction in the same coordinate system. -->
+                <!-- biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: Pointer events reveal supplemental chart values without making the graphic a control. -->
                 <g
                   role="group"
                   aria-label={group.label}
@@ -544,6 +557,7 @@
                 {/each}
               {/each}
               {#each group.points as point}
+                <!-- biome-ignore lint/a11y/useSemanticElements: Use SVG geometry to keep the graphic and its interaction in the same coordinate system. -->
                 <g
                   style:--point-hover-radius={`${linePointRadius + 0.5}px`}
                   role="button"
@@ -646,8 +660,9 @@
                         <tspan
                           x={labelX}
                           dy={lineIndex === 0 ? '-1.2em' : '1.2em'}
-                          >{line}</tspan
                         >
+                          {line}
+                        </tspan>
                       {/each}
                     {:else}
                       {labelFor(point)}
@@ -661,7 +676,9 @@
       </svg>
     </div>
   </div>
-  {#if showXAxis && xLabel}<div class="axis-label bottom">{xLabel}</div>{/if}
+  {#if showXAxis && xLabel}
+    <div class="axis-label bottom">{xLabel}</div>
+  {/if}
 </div>
 {#if showTooltip && hovered}
   {@const pointX = hovered.pointX}
@@ -681,7 +698,8 @@
         }
       })}
     /></TooltipOverlay
-  >{/if}
+  >
+{/if}
 
 <style>
   .axis-focused:not(.axis-focus-disabled) {
@@ -820,7 +838,7 @@
   g {
     transition: opacity 150ms ease;
   }
-  g[role='button'] {
+  g[role="button"] {
     cursor: pointer;
   }
   .point-ring {
@@ -832,12 +850,12 @@
   .plain .point-ring {
     fill: var(--background, var(--neutral-white, #fff));
   }
-  g[role='button']:hover .point-ring,
-  g[role='button']:focus .point-ring {
+  g[role="button"]:hover .point-ring,
+  g[role="button"]:focus .point-ring {
     opacity: 1;
   }
-  g[role='button']:hover circle:last-child,
-  g[role='button']:focus circle:last-child {
+  g[role="button"]:hover circle:last-child,
+  g[role="button"]:focus circle:last-child {
     r: var(--point-hover-radius);
   }
   @media (prefers-reduced-motion: reduce) {

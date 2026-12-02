@@ -58,7 +58,7 @@
       autocomplete="off"
       placeholder="例如：陳明文家族"
       disabled={isCreatingGraph}
-    />
+    >
   </label>
 
   <label>
@@ -85,7 +85,7 @@
     display: flex;
     flex-direction: column;
     gap: 18px;
-    font-family: 'Noto Sans TC', sans-serif;
+    font-family: "Noto Sans TC", sans-serif;
   }
 
   .form-header {
@@ -99,7 +99,7 @@
     font-size: var(--text-l);
     font-weight: 700;
     line-height: 1.2;
-    font-family: 'Noto Serif TC';
+    font-family: "Noto Serif TC", serif;
   }
 
   .form-header p {

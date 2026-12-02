@@ -24,7 +24,7 @@
 </script>
 
 <svelte:head>
-  <link rel="stylesheet" href={fontStylesheetUrl} />
+  <link rel="stylesheet" href={fontStylesheetUrl}>
 </svelte:head>
 
 {#snippet template(args: ComponentProps<typeof TextDiff>)}

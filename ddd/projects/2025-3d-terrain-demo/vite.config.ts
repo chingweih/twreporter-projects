@@ -4,7 +4,7 @@ import { viteStaticCopy } from 'vite-plugin-static-copy'
 
 const cesiumSource = 'node_modules/cesium/Build/Cesium'
 const cesiumBaseUrl = 'static/cesium'
-const timestamp = new Date().getTime()
+const timestamp = Date.now()
 const isProdRelease = process.env.RELEASE === 'prod'
 const appBase = isProdRelease
   ? '/twreporter/ddd/2025-3d-terrain-demo/js'

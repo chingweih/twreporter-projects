@@ -33,11 +33,13 @@
     </SidebarCard>
     <div class="field">
       <label for="design-title">標題</label>
-      <input id="design-title" bind:value={designForm.title} />
+      <input id="design-title" bind:value={designForm.title}>
     </div>
     <div class="field">
       <label for="design-description">描述</label>
-      <textarea id="design-description" bind:value={designForm.description}
+      <textarea
+        id="design-description"
+        bind:value={designForm.description}
       ></textarea>
     </div>
     <div class="actions">

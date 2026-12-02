@@ -3,7 +3,9 @@ import {
   colorSchema,
   createShellConfigSchema,
 } from '@lab-reporter/ddd-shared/components/shared/types.ts'
-import defaultConfig from '../../../../public/donor-stacked-bar.json' with { type: 'json' }
+import defaultConfig from '../../../../public/donor-stacked-bar.json' with {
+  type: 'json',
+}
 
 export const donorStackedBarConfigSchema = createShellConfigSchema(
   defaultConfig,

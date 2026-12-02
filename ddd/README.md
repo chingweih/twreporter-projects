@@ -9,6 +9,8 @@ Use Node 22 and the pnpm version pinned in `package.json`. Run `pnpm install` fr
 
 Run `pnpm lint`, `pnpm format`, and `pnpm format:check` from `ddd` to lint, format, and check formatting with Biome. Biome skips the roundabouts demo HTML because its parser rejects the non-ASCII names of some custom attributes.
 
+CI runs lint and the format check across the workspace. The CSS specificity-order rule is off for Svelte and the PlayCanvas UI stylesheet because it flags scoped and state-specific overrides.
+
 ## Create a project
 
 From `ddd`, run the generator.

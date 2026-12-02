@@ -1,5 +1,5 @@
 import type { FunctionReturnType } from 'convex/server'
-import { api } from '~convex/api'
+import type { api } from '~convex/api'
 import type { CanvasSelectedItem } from '../../canvas/types'
 
 export type GraphQueryData = NonNullable<

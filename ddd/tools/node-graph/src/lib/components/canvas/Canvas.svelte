@@ -3,7 +3,6 @@
   import {
     SvelteFlow,
     useSvelteFlow,
-    type CoordinateExtent,
     type SvelteFlowProps,
   } from '@xyflow/svelte'
   import '@xyflow/svelte/dist/style.css'

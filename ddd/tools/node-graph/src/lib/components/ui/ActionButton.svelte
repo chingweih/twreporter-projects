@@ -19,9 +19,7 @@
 
 <button class={['button', className]} {type} aria-label={ariaLabel} {...rest}>
   <span class="surface">
-    <span class="icon">
-      {@render children?.()}
-    </span>
+    <span class="icon"> {@render children?.()} </span>
   </span>
 
   {#if label}
@@ -40,7 +38,7 @@
     border: 0;
     background: transparent;
     color: var(--neutral-gray-600);
-    font-family: 'Noto Sans TC', sans-serif;
+    font-family: "Noto Sans TC", sans-serif;
     font-size: 10px;
     font-weight: 500;
     line-height: 1;
@@ -59,8 +57,8 @@
   }
 
   .button.active .surface,
-  .button[aria-pressed='true'] .surface,
-  .button[aria-pressed='true'] .icon {
+  .button[aria-pressed="true"] .surface,
+  .button[aria-pressed="true"] .icon {
     border-color: var(--supportive-heavy);
     background: var(--supportive-heavy);
     color: var(--neutral-white);

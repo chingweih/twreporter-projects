@@ -69,9 +69,7 @@
         <p>{graph.description}</p>
       {/if}
     </div>
-    <div class="meta">
-      更新於 {formatDateTime(graph.updatedAt)}
-    </div>
+    <div class="meta">更新於 {formatDateTime(graph.updatedAt)}</div>
   </div>
 
   <div class="actions">
@@ -143,7 +141,7 @@
         </div>
       {/each}
     {/if}
-    <hr />
+    <hr>
   </div>
 {/if}
 

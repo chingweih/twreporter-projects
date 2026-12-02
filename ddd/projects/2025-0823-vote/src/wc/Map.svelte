@@ -58,16 +58,16 @@
   const chartQuery = useChartData(dataArea)
 
   let cand = $derived($chartQuery.data)
-  let title = $derived(cand?.['標題'])
-  let subtitle = $derived(cand?.['副標題'].replaceAll('\n', '<br>'))
-  let footnotes = $derived(cand?.['地圖註解'].split('\n'))
-  let passed = $derived(cand?.['人工勾選通過'] === 'TRUE')
+  let title = $derived(cand?.標題)
+  let subtitle = $derived(cand?.副標題.replaceAll('\n', '<br>'))
+  let footnotes = $derived(cand?.地圖註解.split('\n'))
+  let passed = $derived(cand?.人工勾選通過 === 'TRUE')
   let stampStyle = $derived(cand?.['罷免 Stamp'])
 
   const colorQuery = useColors()
 
   let steps = $derived(
-    $colorQuery.data?.steps.map((c) => [Number(c['級距']), c['顏色']]).flat()
+    $colorQuery.data?.steps.flatMap((c) => [Number(c.級距), c.顏色]),
   )
 
   const mapQuery = useMapData(area, featureConfig.idKey, featureConfig.groupKey)
@@ -79,18 +79,18 @@
     mousePosition !== undefined && $mapQuery.data
       ? pointsWithinPolygon(point(mousePosition), $mapQuery.data.basemap)
           .features.length > 0
-      : false
+      : false,
   )
   let hoveredFeature = $derived(
     $mapQuery.data?.basemap.features.find(
       (feature) =>
         pointsWithinPolygon(point(mousePosition ?? [0, 0]), feature).features
-          .length > 0
-    )
+          .length > 0,
+    ),
   )
 
   let globalLoading = $derived(
-    $mapQuery.isLoading || $chartQuery.isLoading || $colorQuery.isLoading
+    $mapQuery.isLoading || $chartQuery.isLoading || $colorQuery.isLoading,
   )
 
   let map = $state<maplibregl.Map | undefined>(undefined)
@@ -101,19 +101,14 @@
     href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.6.1/maplibre-gl.min.css"
     rel="stylesheet"
     crossorigin="anonymous"
-  />
+  >
   <Header>
     <Title>{title}</Title>
     <Subtitle>{@html subtitle}</Subtitle>
   </Header>
   <Content bind:loading={globalLoading} style="min-height: 500px;">
     {#if passed}
-      <img
-        src={dataPath.imgStamp}
-        alt="Stamp"
-        class="stamp"
-        style={stampStyle}
-      />
+      <img src={dataPath.imgStamp} alt="Stamp" class="stamp" style={stampStyle}>
     {/if}
     <div class="legends">
       <div class="legend-titles">
@@ -126,21 +121,21 @@
           {#each $colorQuery.data?.steps.slice(0, -1) as step}
             <div
               class="legend-single-wrapper"
-              class:agree={+step['級距'] > 0}
-              class:disagree={+step['級距'] < 0}
-              class:tied={+step['級距'] === 0}
+              class:agree={+step.級距 > 0}
+              class:disagree={+step.級距 < 0}
+              class:tied={+step.級距 === 0}
             >
               <div
                 class="continuous-legend"
                 style:width="40px"
-                style:background={step['顏色']}
+                style:background={step.顏色}
               >
-                {#if +step['級距'] === 0}
+                {#if +step.級距 === 0}
                   <p>平手</p>
                 {/if}
               </div>
               <p class="legend-number">
-                {step['Label']}
+                {step.Label}
               </p>
             </div>
           {/each}
@@ -199,7 +194,7 @@
                   {hoveredFeature?.properties?.[featureConfig.group.key]}
                 </h2>
               </div>
-              <hr class="popup-separator" />
+              <hr class="popup-separator">
               <p class="popup-description">
                 {textTemplate(
                   hoveredFeature?.properties ?? {},

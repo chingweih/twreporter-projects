@@ -1,3 +1,4 @@
+<!-- biome-ignore lint/a11y/useHeadingContent: The heading receives its text from the component slot. -->
 <h2><slot /></h2>
 
 <style>

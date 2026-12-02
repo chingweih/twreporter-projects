@@ -1,5 +1,10 @@
-export function textTemplate(data: Record<string, any>, template: string) {
-  return template.replace(/{{(.*?)}}/g, (substring, key) => {
-    return data[key.trim()] ?? ''
+import type { GeoJsonProperties } from 'geojson'
+
+export function textTemplate(
+  data: NonNullable<GeoJsonProperties>,
+  template: string,
+) {
+  return template.replace(/{{(.*?)}}/g, (_match, key: string) => {
+    return String(data[key.trim()] ?? '')
   })
 }

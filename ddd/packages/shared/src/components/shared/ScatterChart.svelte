@@ -147,29 +147,39 @@
       <TitleParts bind:title {editable} placeholder={label} />
     </h2>
   {/if}
-  {#if showLegend && items.length > 1}<Legend
+  {#if showLegend && items.length > 1}
+    <Legend
       {items}
       active={active ?? hovered?.series}
       onhover={(value) => (active = value)}
-    />{/if}
+    />
+  {/if}
   <div class="chart-body">
-    {#if showYAxis && yLabel}<div class="y-label">
+    {#if showYAxis && yLabel}
+      <div class="y-label">
         {#each verticalLabelParts(yLabel, yLabelHorizontalTexts) as part}
-          {#if part.horizontal}<span class="horizontal-text">{part.text}</span
-            >{:else}{part.text}{/if}
+          {#if part.horizontal}
+            <span class="horizontal-text">{part.text}</span>
+          {:else}
+            {part.text}
+          {/if}
         {/each}
-      </div>{/if}
+      </div>
+    {/if}
     <div class="plot" bind:clientWidth={width} bind:clientHeight={height}>
       <svg role="img" aria-label={label}>
         {#each xTicks as tick}
-          {#if showXGrid}<line
+          {#if showXGrid}
+            <line
               class="grid"
               x1={xScale(tick)}
               x2={xScale(tick)}
               y1={10}
               y2={yScale.range()[0]}
-            />{/if}
-          {#if showXAxis}<text
+            />
+          {/if}
+          {#if showXAxis}
+            <text
               visibility={hovered &&
               Math.abs(xScale(tick) - xScale(hovered.x)) <
                 (formatX(hovered.x).length + formatX(tick).length) * 4 + 6
@@ -183,18 +193,24 @@
                 tick === nearest(xTicks, hovered.x)}
               x={xScale(tick)}
               y={height - 5}
-              text-anchor="middle">{formatX(tick)}</text
-            >{/if}
+              text-anchor="middle"
+            >
+              {formatX(tick)}
+            </text>
+          {/if}
         {/each}
         {#each yTicks as tick}
-          {#if showYGrid}<line
+          {#if showYGrid}
+            <line
               class="grid"
               x1={left}
               x2={xScale.range()[1]}
               y1={yScale(tick)}
               y2={yScale(tick)}
-            />{/if}
-          {#if showYAxis}<text
+            />
+          {/if}
+          {#if showYAxis}
+            <text
               visibility={hovered &&
               Math.abs(yScale(tick) - yScale(hovered.y)) < 18
                 ? 'hidden'
@@ -208,23 +224,30 @@
               x={left - 8}
               y={yScale(tick)}
               text-anchor="end"
-              dominant-baseline="middle">{formatY(tick)}</text
-            >{/if}
+              dominant-baseline="middle"
+            >
+              {formatY(tick)}
+            </text>
+          {/if}
         {/each}
-        {#if showXAxis}<line
+        {#if showXAxis}
+          <line
             class="baseline"
             x1={left}
             x2={xScale.range()[1]}
             y1={yScale.range()[0]}
             y2={yScale.range()[0]}
-          />{/if}
-        {#if showYAxis}<line
+          />
+        {/if}
+        {#if showYAxis}
+          <line
             class="baseline"
             x1={left}
             x2={left}
             y1={10}
             y2={yScale.range()[0]}
-          />{/if}
+          />
+        {/if}
         {#if showTrendLine && trend}
           {#if showXAxis && yScale.domain()[0] < 0 && yScale.domain()[1] > 0}
             <line
@@ -244,16 +267,16 @@
               y2={yScale.range()[0]}
             />
           {/if}
-          <defs
-            ><clipPath id={clipId}
-              ><rect
+          <defs>
+            <clipPath id={clipId}>
+              <rect
                 x={left}
                 y={10}
                 width={Math.max(0, xScale.range()[1] - left)}
                 height={Math.max(0, yScale.range()[0] - 10)}
-              /></clipPath
-            ></defs
-          >
+              />
+            </clipPath>
+          </defs>
           <line
             class="indicator trend-line"
             clip-path={`url(#${clipId})`}
@@ -270,6 +293,7 @@
           />
         {/if}
         {#each points as point}
+          <!-- biome-ignore lint/a11y/useSemanticElements: Use SVG geometry to keep the graphic and its interaction in the same coordinate system. -->
           <g
             role="button"
             tabindex="0"
@@ -326,8 +350,10 @@
               class="hover-axis-value"
               x={xScale(hovered.x)}
               y={height - 5}
-              text-anchor="middle">{formatX(hovered.x)}</text
+              text-anchor="middle"
             >
+              {formatX(hovered.x)}
+            </text>
           {/if}
           {#if showYAxis}
             <text
@@ -335,16 +361,21 @@
               x={left - 8}
               y={yScale(hovered.y)}
               text-anchor="end"
-              dominant-baseline="middle">{formatY(hovered.y)}</text
+              dominant-baseline="middle"
             >
+              {formatY(hovered.y)}
+            </text>
           {/if}
         {/if}
       </svg>
     </div>
   </div>
-  {#if showXAxis && xLabel}<div class="x-label">{xLabel}</div>{/if}
+  {#if showXAxis && xLabel}
+    <div class="x-label">{xLabel}</div>
+  {/if}
 </div>
-{#if showTooltip && hovered}<TooltipOverlay
+{#if showTooltip && hovered}
+  <TooltipOverlay
     title={hovered.label ?? hovered.series}
     {...tooltipPosition}
     boundary={chart}
@@ -359,7 +390,8 @@
         },
       ]}
     />
-  </TooltipOverlay>{/if}
+  </TooltipOverlay>
+{/if}
 
 <style>
   .chart {

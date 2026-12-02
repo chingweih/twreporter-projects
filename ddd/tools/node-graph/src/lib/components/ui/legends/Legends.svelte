@@ -17,7 +17,7 @@
       {/each}
     {/if}
     {#if !legendState.hideControl}
-      <button onclick={() => (open = !open)}>
+      <button type="button" onclick={() => (open = !open)}>
         <div style:display="contents" style:color="var(--neutral-white)">
           <MaterialSymbols
             name={open ? 'keyboard_arrow_left' : 'keyboard_arrow_right'}

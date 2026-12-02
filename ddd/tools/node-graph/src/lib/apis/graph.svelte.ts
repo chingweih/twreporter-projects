@@ -68,9 +68,7 @@ export class GraphApi {
 
   updateGetGraphQuery(
     store: OptimisticStore,
-    update: (
-      query: NonNullable<GraphQueryData>,
-    ) => NonNullable<GraphQueryData>,
+    update: (query: NonNullable<GraphQueryData>) => NonNullable<GraphQueryData>,
   ) {
     const query = store.getQuery(api.graphs.getGraph, {
       graphId: this.params.graphId,

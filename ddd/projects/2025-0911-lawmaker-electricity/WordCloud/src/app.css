@@ -1,6 +1,6 @@
 * {
   margin: 0;
-  font-family: 'Roboto Slab', 'Noto Sans TC', sans-serif;
+  font-family: "Roboto Slab", "Noto Sans TC", sans-serif;
 }
 :root {
   --graphWidth: 730px;
@@ -73,6 +73,18 @@ body {
   gap: 5px;
   width: 100%;
 }
+th p,
+td p {
+  font-weight: 500;
+  color: #888;
+  margin-top: 0;
+  font-size: var(--fs-s);
+  @media (max-width: 480px) {
+    font-size: var(--fs-xs);
+    margin-top: 8px;
+  }
+}
+
 .footer p {
   color: #808080;
   font-size: var(--fs-s);
@@ -96,8 +108,9 @@ body {
 table {
   width: 100%;
 }
-th, td {
-  word-wrap:break-word;
+th,
+td {
+  word-wrap: break-word;
   line-height: 1.2;
   border: 2px solid #fff;
   background-color: #f1f1f1;
@@ -115,23 +128,12 @@ th, td {
     line-height: 0.5;
   }
 }
-th p, td p {
-  font-weight: 500;
-  color: #888;
-  margin-top: 0;
-  font-size: var(--fs-s);
-  @media (max-width: 480px) {
-    font-size: var(--fs-xs);
-    margin-top: 8px;
-  }
-}
 .groupTopic {
   width: 1rem;
   color: #f1f1f1;
   font-weight: 450;
   line-height: 1.2;
 }
-
 
 .desktop-only {
   display: block;

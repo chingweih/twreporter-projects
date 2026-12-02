@@ -14,6 +14,7 @@
     <div class="dots">
       {#each steps as step, index (`${step.name}-${index}`)}
         <button
+          type="button"
           class="dot-box"
           onclick={() => (layerSliderState.activeStep = step)}
         >
@@ -35,7 +36,7 @@
       {/each}
     </div>
   {/if}
-  <button onclick={() => (open = !open)}>
+  <button type="button" onclick={() => (open = !open)}>
     <div style:display="contents" style:color="var(--neutral-white)">
       <MaterialSymbols
         name={open ? 'keyboard_arrow_up' : 'keyboard_arrow_down'}

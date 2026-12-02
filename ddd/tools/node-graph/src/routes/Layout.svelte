@@ -16,12 +16,12 @@
   rel="stylesheet"
   href="https://cdn.jsdelivr.net/npm/tailwindcss-preflight@1.0.1/preflight.min.css"
   crossorigin="anonymous"
-/>
+>
 
 <link
   href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
   rel="stylesheet"
-/>
+>
 
 <StyleWrapper>
   <div
@@ -46,6 +46,6 @@
 
     background-color: var(--background-color);
     color: var(--text-color);
-    font-family: 'Roboto Slab', 'Noto Sans TC', sans-serif;
+    font-family: "Roboto Slab", "Noto Sans TC", sans-serif;
   }
 </style>

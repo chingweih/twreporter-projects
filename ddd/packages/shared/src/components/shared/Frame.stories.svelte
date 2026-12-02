@@ -16,12 +16,19 @@
     <Layout>
       <div style="max-width: 730px; background: var(--neutral-gray-100)">
         <Frame>
-          {#snippet topLeft()}<h2>Library visits</h2>{/snippet}
-          {#snippet topRight()}<p>August 2026</p>{/snippet}
+          {#snippet topLeft()}
+            <h2>Library visits</h2>
+          {/snippet}
+          {#snippet topRight()}
+            <p>August 2026</p>
+          {/snippet}
           <p>790 visits across two branches.</p>
-          {#snippet bottomLeft()}<small>Source: Branch attendance records</small
-            >{/snippet}
-          {#snippet bottomRight()}<Logo />{/snippet}
+          {#snippet bottomLeft()}
+            <small>Source: Branch attendance records</small>
+          {/snippet}
+          {#snippet bottomRight()}
+            <Logo />
+          {/snippet}
         </Frame>
       </div>
     </Layout>

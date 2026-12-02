@@ -185,7 +185,7 @@
     <SidebarSection title="節點詳情">
       <div class="field">
         <label for="node-label">名稱</label>
-        <input id="node-label" bind:value={nodeLabel.value} />
+        <input id="node-label" bind:value={nodeLabel.value}>
       </div>
       <div class="field">
         <label for="node-category">分類</label>
@@ -193,11 +193,11 @@
           id="node-category"
           bind:value={nodeCategoryLabel.value}
           list="details-category-options"
-        />
+        >
       </div>
       <div class="field">
         <label for="node-source">資料來源</label>
-        <input id="node-source" bind:value={nodeInfoSource.value} />
+        <input id="node-source" bind:value={nodeInfoSource.value}>
       </div>
       <div class="field">
         <label for="node-note">備註</label>
@@ -205,7 +205,7 @@
       </div>
       <div class="field">
         <label for="node-image-url">照片 URL</label>
-        <input id="node-image-url" bind:value={nodeImageUrl.value} />
+        <input id="node-image-url" bind:value={nodeImageUrl.value}>
       </div>
       <button
         class="toggle-row"
@@ -230,12 +230,12 @@
       </SidebarCard>
       <div class="field">
         <label for="edge-label">關係</label>
-        <input id="edge-label" bind:value={edgeLabel.value} />
+        <input id="edge-label" bind:value={edgeLabel.value}>
       </div>
       <SidebarCheckboxRow label="方向性" bind:checked={edgeDirected.value} />
       <div class="field">
         <label for="edge-source">資料來源</label>
-        <input id="edge-source" bind:value={edgeInfoSource.value} />
+        <input id="edge-source" bind:value={edgeInfoSource.value}>
       </div>
       <div class="field">
         <label for="edge-note">備註</label>

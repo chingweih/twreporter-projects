@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
     branches: [main]
 
@@ -15,15 +15,19 @@ defaults:
 
 jobs:
   checks:
-    name: ${{ matrix.command }}
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         include:
-          - command: pnpm --filter @data-reporter/graphics-cms check-types
+          - name: CMS type check
+            command: pnpm --filter @data-reporter/graphics-cms check-types
             skip_build_deps: '0'
-          - command: pnpm exec biome lint apps/cms
+          - name: Workspace lint and formatting
+            command: |
+              pnpm lint
+              pnpm format:check
             skip_build_deps: '1'
 
     steps:

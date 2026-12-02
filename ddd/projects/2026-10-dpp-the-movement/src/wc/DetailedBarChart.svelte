@@ -86,22 +86,30 @@
   })
 </script>
 
-{#snippet amount(value: number)}{numberFormat.format(value / 10000)}
-  萬元{/snippet}
+{#snippet amount(value: number)}
+  {numberFormat.format(value / 10000)}
+  萬元
+{/snippet}
 
 {#snippet details(records: NonNullable<typeof group>['donations'])}
   <table class="detail-table">
-    <thead><tr><th>企業／集團</th><th>明細</th><th>金額</th></tr></thead>
+    <thead>
+      <tr>
+        <th>企業／集團</th>
+        <th>明細</th>
+        <th>金額</th>
+      </tr>
+    </thead>
     <tbody>
       {#each records as record}
-        <tr
-          ><td
-            >{filter?.groups.find((group) => group.value === record.group)
-              ?.label ?? record.group}</td
-          ><td>{record.detail}</td><td class="number"
-            >{@render amount(record.amount)}</td
-          ></tr
-        >
+        <tr>
+          <td>
+            {filter?.groups.find((group) => group.value === record.group)
+              ?.label ?? record.group}
+          </td>
+          <td>{record.detail}</td>
+          <td class="number">{@render amount(record.amount)}</td>
+        </tr>
       {/each}
     </tbody>
   </table>
@@ -120,14 +128,11 @@
     emptyMessage="此範圍沒有捐款資料。"
   >
     {#if filter.groups.length}
-      {#if chart.data.filters.length > 1 || filter.groups.length > 1}<div
-          class="selectors"
-          style:--highlight={config.highlight.color}
-        >
-          {#if chart.data.filters.length > 1}<div
-              class="filters"
-              aria-label="資料篩選"
-            >
+      {#if chart.data.filters.length > 1 || filter.groups.length > 1}
+        <div class="selectors" style:--highlight={config.highlight.color}>
+          {#if chart.data.filters.length > 1}
+            <!-- biome-ignore lint/a11y/useSemanticElements: Use an ARIA group for related graphic content. -->
+            <div class="filters" role="group" aria-label="資料篩選">
               {#each filters ?? [] as item}
                 <button
                   type="button"
@@ -136,11 +141,15 @@
                   onclick={() => {
                     selectedFilter = item.value
                     selectedGroup = undefined
-                  }}>{item.label}</button
+                  }}
                 >
+                  {item.label}
+                </button>
               {/each}
-            </div>{/if}
-          {#if filter.groups.length > 1}<ChipSelector
+            </div>
+          {/if}
+          {#if filter.groups.length > 1}
+            <ChipSelector
               options={filter.groups.map((item) => ({
                 value: item.value,
                 label: item.label,
@@ -154,17 +163,22 @@
               onchange={(value) => {
                 selectedGroup = value
               }}
-            />{/if}
-        </div>{/if}
-      <div class="chart-group" aria-label="捐款圖表">
+            />
+          {/if}
+        </div>
+      {/if}
+      <!-- biome-ignore lint/a11y/useSemanticElements: Use an ARIA group for related graphic content. -->
+      <div class="chart-group" role="group" aria-label="捐款圖表">
         <div
           class="bars"
           style:--highlight={config.highlight.color}
           style:--remainder={config.remainder.color}
         >
           <div class="bar-heading">
-            <strong>{group?.label}</strong><span
-              >{filter.label ? `在${filter.label}` : ''}捐款 {@render amount(
+            <strong>{group?.label}</strong
+            ><span
+              >{filter.label ? `在${filter.label}` : ''}捐款
+              {@render amount(
                 total,
               )}</span
             >
@@ -174,15 +188,16 @@
             role="img"
             aria-label={`${config.highlight.label} ${Math.round(percent)}%，${config.remainder.label} ${Math.round(100 - percent)}%`}
           >
-            {#if highlighted > 0}<div class="key" style:width={percent + '%'}>
+            {#if highlighted > 0}
+              <div class="key" style:width={`${percent}%`}>
                 <span>{Math.round(percent)}%</span>
-              </div>{/if}
-            {#if total - highlighted > 0}<div
-                class="other"
-                style:width={100 - percent + '%'}
-              >
+              </div>
+            {/if}
+            {#if total - highlighted > 0}
+              <div class="other" style:width={`${100 - percent}%`}>
                 <span>{Math.round(100 - percent)}%</span>
-              </div>{/if}
+              </div>
+            {/if}
           </div>
           <div class="stack-labels">
             <span class="key-label"
@@ -190,25 +205,28 @@
               <b>{@render amount(highlighted)}</b></span
             >
             <Tooltip variant="light">
-              {#snippet children()}<button type="button" class="breakdown-label"
-                  >{config.remainder.label}
-                  <b>{@render amount(total - highlighted)}</b></button
-                >{/snippet}
+              {#snippet children()}
+                <button type="button" class="breakdown-label">
+                  {config.remainder.label}
+                  <b>{@render amount(total - highlighted)}</b>
+                </button>
+              {/snippet}
               {#snippet content()}
                 <div class="popup breakdown-popup">
                   <div class="popup-header">
                     <strong>{config.remainder.label}</strong>
                   </div>
                   <div class="popup-body breakdown-body">
-                    {#if breakdown.length}{#each breakdown as item}<div
-                          class="breakdown-row"
-                        >
-                          <span>{item.label}</span><b
-                            >{@render amount(item.amount)}</b
-                          >
-                        </div>{/each}{:else}<p>
-                        目前資料沒有此類別的紀錄。
-                      </p>{/if}
+                    {#if breakdown.length}
+                      {#each breakdown as item}
+                        <div class="breakdown-row">
+                          <span>{item.label}</span
+                          ><b>{@render amount(item.amount)}</b>
+                        </div>
+                      {/each}
+                    {:else}
+                      <p>目前資料沒有此類別的紀錄。</p>
+                    {/if}
                   </div>
                 </div>
               {/snippet}
@@ -232,7 +250,9 @@
               class:leaders={section.label === '立委與首長' ||
                 section.label === '市長與立委'}
             >
-              {#if section.label}<h3>{section.label}</h3>{/if}
+              {#if section.label}
+                <h3>{section.label}</h3>
+              {/if}
               <div class="roster" style:--highlight={config.highlight.color}>
                 {#each section.candidates as item}
                   {@const records = item.donations.filter(
@@ -260,7 +280,11 @@
                             item.descriptions.join(' · ')}</span
                         >
                         <span class="amount"
-                          >{#if sum > 0}{@render amount(sum)}{:else}—{/if}</span
+                          >{#if sum > 0}
+                            {@render amount(sum)}
+                          {:else}
+                            —
+                          {/if}</span
                         >
                       </button>
                     {/snippet}
@@ -271,13 +295,16 @@
                           <p>{item.descriptions.join('、')}</p>
                         </div>
                         <div class="popup-body">
-                          {#if records.length}{@render details(
+                          {#if records.length}
+                            {@render details(
                               records.slice(0, 10),
                             )}
-                            {#if records.length > 10}<p>
-                                另有 {records.length - 10} 筆明細。
-                              </p>{/if}
-                          {:else}<p>沒有收到所選企業的捐款。</p>{/if}
+                            {#if records.length > 10}
+                              <p>另有 {records.length - 10} 筆明細。</p>
+                            {/if}
+                          {:else}
+                            <p>沒有收到所選企業的捐款。</p>
+                          {/if}
                         </div>
                       </div>
                     {/snippet}
@@ -288,9 +315,9 @@
           {/each}
         </div>
       </div>
-      {#if !visibleSections.length}<p class="empty" role="status">
-          此範圍沒有符合卡片篩選條件的名單。
-        </p>{/if}
+      {#if !visibleSections.length}
+        <p class="empty" role="status">此範圍沒有符合卡片篩選條件的名單。</p>
+      {/if}
     {:else}
       <p class="empty" role="status">此範圍沒有捐款資料。</p>
     {/if}

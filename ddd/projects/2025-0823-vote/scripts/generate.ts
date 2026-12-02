@@ -1,6 +1,6 @@
-import * as fs from 'fs'
+import * as fs from 'node:fs'
 import * as yaml from 'js-yaml'
-import * as path from 'path'
+import * as path from 'node:path'
 
 type Attr = {
   [key: string]: string
@@ -146,10 +146,10 @@ function createDownloadPageHTML(config: Config) {
     ${components
       .map(
         (
-          c
+          c,
         ) => `<div style="margin: 10px 0;"><textarea disabled style="width: 100%; max-width: 730px; height: 120px;">${c.iframe}</textarea>
       ${c.wc}</div>
-      `
+      `,
       )
       .join('\n')}
   </body>
@@ -170,7 +170,7 @@ function initConfig(configPath: string, outputDir: string) {
 
 function generateHTMLFiles(
   configPath: string = './output.yml',
-  outputDir: string = './iframe'
+  outputDir: string = './iframe',
 ) {
   try {
     const config = initConfig(configPath, outputDir)
@@ -185,7 +185,7 @@ function generateHTMLFiles(
 
     fs.writeFileSync(
       path.join(outputDir, 'wc.html'),
-      createDownloadPageHTML(config)
+      createDownloadPageHTML(config),
     )
 
     console.log('[Web Component] Download page created.')

@@ -20,6 +20,6 @@ export default defineConfig({
     },
   },
   define: {
-    BUILD_TIME: JSON.stringify(new Date().valueOf()),
+    BUILD_TIME: JSON.stringify(Date.now()),
   },
 })

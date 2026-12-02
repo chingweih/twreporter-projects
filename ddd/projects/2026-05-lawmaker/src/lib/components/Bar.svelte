@@ -143,9 +143,9 @@
 
   const stackedLayers = $derived.by(() => {
     if (!stacked || !mergedData.length) return []
-    return stack<Record<string, string | number>>().keys(stackKeys)(
-      mergedData as any,
-    )
+    return stack<Record<string, string | number>>()
+      .keys(stackKeys)
+      .value((datum, key) => Number(datum[key]))(mergedData)
   })
 
   // --- Scales ---
@@ -185,27 +185,28 @@
 
   $effect(() => {
     if (!xAxisEl || !bandDomain.length) return
-    let axis
+    const group = select(xAxisEl)
     if (layout === 'horizontal') {
-      axis = axisBottom(linearScale)
-        .ticks(tickCount)
-        .tickSize(-chartHeight)
-        .tickPadding(8)
+      group.call(
+        axisBottom(linearScale)
+          .ticks(tickCount)
+          .tickSize(-chartHeight)
+          .tickPadding(8)
+          .tickSizeOuter(0),
+      )
     } else {
-      axis = axisBottom(bandScale).tickSize(0).tickPadding(4)
+      const axis = axisBottom(bandScale).tickSize(0).tickPadding(4)
       if (xDate) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        axis.tickFormat(((d: string) => utcFormat(xFormat)(new Date(d))) as any)
+        const formatDate = utcFormat(xFormat)
+        axis.tickFormat((date) => formatDate(new Date(date)))
         if (xTickCountActual !== undefined) {
           const dom = bandScale.domain()
           const step = Math.max(1, Math.round(dom.length / xTickCountActual))
           axis.tickValues(dom.filter((_, i) => i % step === 0))
         }
       }
-    }
-    select(xAxisEl).call(axis.tickSizeOuter(0))
-    if (layout === 'vertical') {
-      select(xAxisEl)
+      group.call(axis.tickSizeOuter(0))
+      group
         .selectAll('text')
         .style('text-anchor', 'center')
         .attr('dy', '1em')
@@ -330,6 +331,7 @@
       viewBox={`0 0 ${totalWidth} ${totalHeight}`}
       overflow="visible"
     >
+      <title>法案統計長條圖</title>
       <g transform={`translate(${margin.left}, ${margin.top})`}>
         <g bind:this={yAxisEl} class="y-axis" />
         <g
@@ -341,6 +343,7 @@
           {#each stackedLayers as layer, i}
             {#each layer as seg}
               {#if layout === 'vertical'}
+                <!-- biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: Pointer events reveal supplemental chart values without making the graphic a control. -->
                 <rect
                   role="img"
                   x={bandScale(seg.data.label as string)}
@@ -360,6 +363,7 @@
                   onmouseleave={onBarLeave}
                 />
               {:else}
+                <!-- biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: Pointer events reveal supplemental chart values without making the graphic a control. -->
                 <rect
                   role="img"
                   y={bandScale(seg.data.label as string)}
@@ -384,6 +388,7 @@
         {:else}
           {#each visibleData as d (d.label)}
             {#if layout === 'vertical'}
+              <!-- biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: Pointer events reveal supplemental chart values without making the graphic a control. -->
               <rect
                 role="img"
                 x={bandScale(d.label)}
@@ -397,6 +402,7 @@
                 onmouseleave={onBarLeave}
               />
             {:else}
+              <!-- biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: Pointer events reveal supplemental chart values without making the graphic a control. -->
               <rect
                 role="img"
                 y={bandScale(d.label)}
@@ -431,7 +437,7 @@
       src="https://www.twreporter.org/images/spinner-logo.gif"
       alt="Loading..."
       class="loading-spinner"
-    />
+    >
   {/if}
 
   {#if tooltip}
@@ -481,7 +487,7 @@
 
   .bar-chart :global(.tick text),
   .bar-chart :global(.domain) {
-    font-family: 'Roboto Slab', 'Noto Sans TC', sans-serif;
+    font-family: "Roboto Slab", "Noto Sans TC", sans-serif;
   }
 
   .bar-chart :global(.tick text) {
@@ -504,7 +510,7 @@
 
   .axis-label {
     font-size: var(--text-s);
-    font-family: 'Roboto Slab', 'Noto Sans TC', sans-serif;
+    font-family: "Roboto Slab", "Noto Sans TC", sans-serif;
     color: var(--neutral-gray-600);
     line-height: 1.2;
   }

@@ -13,22 +13,22 @@
 <Shell name={config.title} footnotes={config.footnotes}>
   <div class="container">
     {#each config.clouds as wordcloud}
-    <div class="wordcloud-wrapper">
-      <div class="block label">
-        <div class="icon" style:--color={wordcloud.labelColor}></div>
-        <div class="label">{wordcloud.name}</div>
-      </div>
+      <div class="wordcloud-wrapper">
+        <div class="block label">
+          <div class="icon" style:--color={wordcloud.labelColor}></div>
+          <div class="label">{wordcloud.name}</div>
+        </div>
         {#if wordcloud.note}
           <div class="block note">{wordcloud.note}</div>
         {/if}
-      <div class="block wordcloud">
-        <WordCloud
-          ratio={2 / 1}
-          src={wordcloud.src}
-          baseColor={wordcloud.textColor}
-          algo={config.algo}
-        />
-      </div>
+        <div class="block wordcloud">
+          <WordCloud
+            ratio={2 / 1}
+            src={wordcloud.src}
+            baseColor={wordcloud.textColor}
+            algo={config.algo}
+          />
+        </div>
       </div>
     {/each}
   </div>
@@ -45,8 +45,8 @@
     grid-template-columns: 40px 1fr;
     grid-template-rows: auto 1fr;
     grid-template-areas:
-      'label note'
-      'label wordcloud';
+      "label note"
+      "label wordcloud";
     gap: 0px;
     border-radius: 3px;
     border: 1px solid var(--neutral-gray-200);

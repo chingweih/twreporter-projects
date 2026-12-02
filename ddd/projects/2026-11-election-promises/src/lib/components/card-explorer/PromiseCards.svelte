@@ -192,10 +192,12 @@
             {@const item = category.topics.find(
               (item) => item.id === option.value,
             )}
-            {#if item}<EditableText
+            {#if item}
+              <EditableText
                 bind:value={item.label}
                 editable={graphic.editable}
-              />{/if}
+              />
+            {/if}
           {/snippet}
         </FilterTabs>
       {/snippet}
@@ -380,7 +382,7 @@
     min-height: 26px;
     text-align: center;
     color: var(--neutral-gray-500);
-    font-family: 'Noto Sans TC', sans-serif;
+    font-family: "Noto Sans TC", sans-serif;
     font-size: 14px;
     line-height: 1.5;
     letter-spacing: 0.01em;
@@ -437,13 +439,11 @@
   }
 
   .explorer :global(.category button) {
-    padding: 2px 15px;
     border-width: 1.5px;
     padding: 2px 12px;
     border-radius: 40px;
-    font-size: 14px;
     transition: all 0.1s ease-in-out;
-    font-family: 'Noto Sans TC', sans-serif;
+    font-family: "Noto Sans TC", sans-serif;
     font-size: 18px;
     line-height: 1.5;
     letter-spacing: 0.01em;

@@ -98,7 +98,7 @@
     }
 
     const total = seconds.road + seconds.shoulder + seconds.safe
-    const isAfter = scroller.view == 'after'
+    const isAfter = scroller.view === 'after'
 
     const regions = [
       { label: '車道', color: trackColors.road, duration: seconds.road },
@@ -139,14 +139,14 @@
       {#snippet backgroundSnippet()}
         <section>
           {#if visible}
-            <div class="map" role="region" aria-label="上學路線地圖">
+            <section class="map" aria-label="上學路線地圖">
               <div class="map-frame">
                 <div class="map-content">
                   <picture>
                     <source
                       media="(max-width: 767px), (max-height: 767px) and (pointer: coarse)"
                       srcset={mapMobileImage}
-                    />
+                    >
                     <img
                       class="map-before"
                       src={mapImage}
@@ -154,20 +154,20 @@
                       decoding="async"
                       bind:naturalWidth={imageWidth}
                       bind:naturalHeight={imageHeight}
-                    />
+                    >
                   </picture>
                   <picture>
                     <source
                       media="(max-width: 767px), (max-height: 767px) and (pointer: coarse)"
                       srcset={mapAfterMobileImage}
-                    />
+                    >
                     <img
                       class="map-after"
                       class:visible={scroller.view === 'after'}
                       src={mapAfterImage}
                       alt=""
                       decoding="async"
-                    />
+                    >
                   </picture>
                   <svg
                     class="route"
@@ -176,6 +176,7 @@
                     preserveAspectRatio="none"
                     role="img"
                   >
+                    <title>上學路線</title>
                     {#each paths as path}
                       <path
                         d={path.d}
@@ -233,7 +234,7 @@
                   </div>
                 {/each}
               </div>
-            </div>
+            </section>
             {#if selected}
               <InfoBox
                 id={`${id}-info-box`}
@@ -251,6 +252,7 @@
               {#snippet topLeft()}
                 <PaperCard>
                   {#if graphic.editable}
+                    <!-- biome-ignore lint/a11y/useHeadingContent: The heading text is bound to the editable map title. -->
                     <h1
                       contenteditable="plaintext-only"
                       bind:innerText={mapConfig.title}
@@ -286,19 +288,23 @@
                       </dl>
                     </PaperCard>
                   </div>
+                  <!-- biome-ignore lint/a11y/useSemanticElements: This role groups related content in a graphic, without a form fieldset. -->
                   <div class="view-tabs" role="group" aria-label="道路改善前後">
                     <PaperCard style="--paper-padding: 0">
                       <button
                         type="button"
                         aria-pressed={scroller.view === 'before'}
-                        onclick={() => (scroller.view = 'before')}>現況</button
+                        onclick={() => (scroller.view = 'before')}
                       >
+                        現況
+                      </button>
                       <button
                         type="button"
                         aria-pressed={scroller.view === 'after'}
                         onclick={() => (scroller.view = 'after')}
-                        >改善建議</button
                       >
+                        改善建議
+                      </button>
                     </PaperCard>
                   </div>
                 </div>
@@ -344,10 +350,11 @@
     --map-muted: #6c7066;
     --map-danger: #c53f2d;
     color: var(--map-text);
-    font-family: 'Noto Sans TC', sans-serif;
+    font-family: "Noto Sans TC", sans-serif;
   }
 
   .scrolly * {
+    /* biome-ignore lint/complexity/noImportantStyles: Keep graphic text alignment when the host article applies its own styles. */
     text-align: start !important;
   }
 
@@ -406,8 +413,11 @@
     clip-path: inset(
       0 0 0
         calc(
-          100% - var(--route-viewport) / 2 - (100% - var(--route-viewport)) *
-            var(--progress)
+          100% -
+          var(--route-viewport) /
+          2 -
+          (100% - var(--route-viewport)) *
+          var(--progress)
         )
     );
   }
@@ -520,7 +530,7 @@
     margin: 0;
     font-variant-numeric: tabular-nums;
     font-weight: 600;
-    font-family: 'Roboto Slab', 'Noto Sans TC', sans-serif;
+    font-family: "Roboto Slab", "Noto Sans TC", sans-serif;
   }
 
   .legend-swatch {
@@ -555,7 +565,7 @@
     border-top: 1px solid var(--map-panel-border);
   }
 
-  .view-tabs button[aria-pressed='true'] {
+  .view-tabs button[aria-pressed="true"] {
     background: var(--map-accent);
     color: var(--map-panel);
     font-weight: 600;

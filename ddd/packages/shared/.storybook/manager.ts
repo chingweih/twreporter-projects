@@ -26,7 +26,8 @@ if (window.parent !== window) {
       event.origin === previewOrigin &&
       message.type !== 'graphic:set'
     ) {
-      if (message.type === 'graphic:update' && editorOrigin === undefined) return
+      if (message.type === 'graphic:update' && editorOrigin === undefined)
+        return
       window.parent.postMessage(message, editorOrigin ?? '*')
     }
   })

@@ -16,6 +16,7 @@
 </script>
 
 <button
+  type="button"
   onclick={() => {
     open = true
   }}
@@ -24,6 +25,7 @@
 </button>
 
 {#if open}
+  <!-- biome-ignore lint/a11y/noStaticElementInteractions: Backdrop clicks are supplemental to the dialog close button. -->
   <div class="backdrop" role="presentation" onclick={onclose}>
     <div
       class="dialog"
@@ -73,7 +75,7 @@
     overflow: hidden;
     border-radius: 8px;
     background: var(--neutral-white);
-    font-family: 'Noto Sans TC', sans-serif;
+    font-family: "Noto Sans TC", sans-serif;
   }
 
   .header {

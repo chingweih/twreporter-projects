@@ -1,4 +1,6 @@
-import counties from '@lab-reporter/ddd-atlas/taiwan/counties' with { type: 'json' }
+import counties from '@lab-reporter/ddd-atlas/taiwan/counties' with {
+  type: 'json',
+}
 import type { historicalElectionTabs } from '../../election-historical-data.ts'
 
 type County = (typeof counties.features)[number]
@@ -6,7 +8,10 @@ type County = (typeof counties.features)[number]
 const countiesByName = new Map(
   counties.features.map((county) => [county.properties.name, county]),
 )
-export const countiesByGroup = new Map<County['properties']['group'], County[]>()
+export const countiesByGroup = new Map<
+  County['properties']['group'],
+  County[]
+>()
 for (const county of counties.features) {
   const { group } = county.properties
   const members = countiesByGroup.get(group)

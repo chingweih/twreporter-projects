@@ -187,10 +187,8 @@
         <div class="footnotes">
           {#each footnotes as _, index}
             <p>
-              {footnotePrefix?.(index) ?? ''}<EditableText
-                bind:value={footnotes[index]}
-                {editable}
-              />
+              {footnotePrefix?.(index) ?? ''}
+              <EditableText bind:value={footnotes[index]} {editable} />
             </p>
           {/each}
           {#each readOnlyFootnotes as note}
@@ -206,9 +204,14 @@
 
   {#if showDownload}
     <div class="download-control">
-      <button class="dl-button" onclick={download} disabled={downloading}
-        >{downloading ? '正在匯出 PNG…' : '下載 PNG'}</button
+      <button
+        type="button"
+        class="dl-button"
+        onclick={download}
+        disabled={downloading}
       >
+        {downloading ? '正在匯出 PNG…' : '下載 PNG'}
+      </button>
       {#if downloadError}
         <p class="status error" role="alert">無法匯出 PNG，請再試一次。</p>
       {/if}
@@ -240,7 +243,7 @@
     --background: var(--neutral-gray-100);
 
     color: var(--text-color);
-    font-family: 'Roboto Slab', 'Noto Sans TC', sans-serif;
+    font-family: "Roboto Slab", "Noto Sans TC", sans-serif;
     text-align: left;
     container-type: inline-size;
     width: 100%;
@@ -266,7 +269,7 @@
 
   /* Reserve the scaled height while the chart lays out at its base width. */
   .fixed-ratio::before {
-    content: '';
+    content: "";
     display: block;
     aspect-ratio: var(--shell-ratio);
   }

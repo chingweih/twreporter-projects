@@ -56,23 +56,25 @@
                 {@const review = group.reviews[0]}
                 {#if review}
                   <select aria-label="評比" bind:value={review.csvRow.verdict}>
-                    {#each config.verdicts as option}<option
-                        value={option.label}>{option.label}</option
-                      >{/each}
+                    {#each config.verdicts as option}
+                      <option value={option.label}>{option.label}</option>
+                    {/each}
                   </select>
                 {/if}
               {:else}
                 <span class="label">{verdict.label}</span>
               {/if}
-              {#if existingPolicy && index === 0}<span class="tag"
-                  >{config.labels.existingPolicy}</span
-                >{/if}
+              {#if existingPolicy && index === 0}
+                <span class="tag">{config.labels.existingPolicy}</span>
+              {/if}
             </div>
             <span class="source"
-              >{#each group.reviews as review, sourceIndex}{#if sourceIndex > 0}、{/if}<EditableText
-                  bind:value={review.csvRow.source}
-                  {editable}
-                />{/each}</span
+              >{#each group.reviews as review, sourceIndex}
+                {#if sourceIndex > 0}
+                  、
+                {/if}
+                <EditableText bind:value={review.csvRow.source} {editable} />
+              {/each}</span
             >
           </div>
         </div>
@@ -82,7 +84,8 @@
 {/snippet}
 
 {#if detailedReviews.length}
-  <details class:compact class:inline>
+  <details class:compact={compact} class:inline={inline}>
+    <!-- biome-ignore lint/a11y/noStaticElementInteractions: A summary is already keyboard operable. This handler prevents toggling while editing. -->
     <summary
       onclick={(event) => {
         if (
@@ -95,10 +98,8 @@
     >
       {@render verdicts()}
       <span class="toggle"
-        ><span class="toggle-label">{config.labels.reviewDetails}</span><span
-          class="arrow"
-          aria-hidden="true"
-        ></span></span
+        ><span class="toggle-label">{config.labels.reviewDetails}</span
+        ><span class="arrow" aria-hidden="true"></span></span
       >
     </summary>
     <div class="review-content">
@@ -114,6 +115,7 @@
         {/each}
       </div>
       <button
+        type="button"
         class="collapse"
         onclick={(event) => {
           const summary = event.currentTarget
@@ -122,13 +124,14 @@
           summary?.click()
           summary?.focus()
         }}
-        >隱藏{config.labels.reviewDetails}<span class="arrow" aria-hidden="true"
-        ></span></button
       >
+        隱藏{config.labels.reviewDetails}
+        <span class="arrow" aria-hidden="true"></span>
+      </button>
     </div>
   </details>
 {:else}
-  <div class:compact class:inline>
+  <div class:compact={compact} class:inline={inline}>
     {@render verdicts()}
   </div>
 {/if}
@@ -261,7 +264,7 @@
     border-right: 1px solid currentColor;
     border-bottom: 1px solid currentColor;
     transform: translateY(-1px) rotate(45deg);
-    content: '';
+    content: "";
   }
   details[open] .toggle {
     color: var(--neutral-gray-300);
