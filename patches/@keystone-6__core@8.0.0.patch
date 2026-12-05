@@ -1,0 +1,483 @@
+diff --git a/dist/PageContainer-274b3ff3.js b/dist/PageContainer-274b3ff3.js
+index d7cfd4439ee0ed118622035d65791b6c102060ce..1b7956b4a2c1f2af742ac31b6e9d2cf72870ce98 100644
+--- a/dist/PageContainer-274b3ff3.js
++++ b/dist/PageContainer-274b3ff3.js
+@@ -1,12 +1,14 @@
+-import { useState, useId } from 'react';
++import { useState, useId, useContext } from 'react';
+ import { ButtonGroup, Button, ActionButton } from '@keystar/ui/button';
+ import { Icon } from '@keystar/ui/icon';
+ import { menuIcon } from '@keystar/ui/icon/icons/menuIcon';
++import { panelLeftCloseIcon } from '@keystar/ui/icon/icons/panelLeftCloseIcon';
++import { panelLeftOpenIcon } from '@keystar/ui/icon/icons/panelLeftOpenIcon';
+ import { xIcon } from '@keystar/ui/icon/icons/xIcon';
+ import { css, tokenSchema, breakpointQueries } from '@keystar/ui/style';
+ import { VStack, HStack, Divider } from '@keystar/ui/layout';
+ import { Heading, Emoji, Text } from '@keystar/ui/typography';
+-import { u as useKeystone } from './context-890dfe85.js';
++import { DesktopSidebarContext, u as useKeystone } from './context-890dfe85.js';
+ import { Link } from './keystone-6-core-admin-ui-router.js';
+ import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
+ import { useDialogContainer, Dialog, DialogContainer } from '@keystar/ui/dialog';
+@@ -369,28 +371,32 @@ function PageWrapper(props) {
+       isolation: 'isolate',
+       [breakpointQueries.above.mobile]: {
+         gridTemplateColumns: `${tokenSchema.size.scale[3600]} minmax(0, 1fr)`,
+-        gridTemplateRows: `${tokenSchema.size.element.xlarge} auto`
++        gridTemplateRows: `${tokenSchema.size.element.xlarge} minmax(0, 1fr)`,
++        '&[data-sidebar-collapsed] > main': {
++          gridColumn: '1 / -1'
++        }
+       }
+     }),
+     ...props
+   });
+ }
+ const Sidebar = ({
+-  isSidebarOpen,
++  isMobileMenuOpen,
++  isDesktopSidebarCollapsed,
+   ...props
+ }) => {
+   return /*#__PURE__*/jsx("div", {
+     className: css({
+       gridColumn: '1/2',
+       gridRow: '2/4',
+-      display: isSidebarOpen ? 'block' : 'none',
++      display: isMobileMenuOpen ? 'block' : 'none',
+       height: '100vh',
+       overflow: 'hidden auto',
+       WebkitOverflowScrolling: 'touch',
+       [breakpointQueries.above.mobile]: {
+         gridColumn: '1/2',
+         gridRow: '2/3',
+-        display: 'block',
++        display: isDesktopSidebarCollapsed ? 'none' : 'block',
+         height: '100%'
+       }
+     }),
+@@ -413,10 +419,10 @@ function Content(props) {
+     UNSAFE_className: css({
+       overflow: 'hidden auto',
+       WebkitOverflowScrolling: 'touch',
+-      // prevent focused form fields being hidden behind the sticky toolbar
+-      // this is particularly important for textareas that may expand
+       [breakpointQueries.above.mobile]: {
+-        // must be kept in-sync with the toolbar height
++        gridColumn: '2 / 3',
++        gridRow: '2 / 3',
++        // Match the sticky toolbar height so it doesn't cover focused fields.
+         scrollPaddingBlockEnd: tokenSchema.size.element.xlarge
+       }
+     }),
+@@ -428,27 +434,47 @@ function PageContainer({
+   header,
+   title
+ }) {
+-  const [isSidebarOpen, setSidebarOpen] = useState(false);
++  const sidebarId = useId();
++  const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
++  const [isDesktopSidebarCollapsed, setDesktopSidebarCollapsed] = useContext(DesktopSidebarContext) ?? [false, null];
+   return /*#__PURE__*/jsxs(PageWrapper, {
++    "data-sidebar-collapsed": isDesktopSidebarCollapsed || undefined,
+     children: [/*#__PURE__*/jsx("title", {
+       children: title ? `Keystone - ${title}` : 'Keystone'
+     }), /*#__PURE__*/jsxs(HStack, {
+       alignItems: "center",
+       borderBottom: "neutral",
+-      justifyContent: "space-between",
++      gap: {
++        tablet: 'regular'
++      },
++      justifyContent: {
++        mobile: 'space-between',
++        tablet: 'flex-start'
++      },
+       paddingX: "xlarge",
+-      children: [/*#__PURE__*/jsx(Logo, {}), /*#__PURE__*/jsx(ActionButton, {
+-        "aria-label": "open main menu",
+-        "aria-pressed": isSidebarOpen,
+-        onPress: () => {
+-          setSidebarOpen(bool => !bool);
++      children: [setDesktopSidebarCollapsed && /*#__PURE__*/jsx(ActionButton, {
++        "aria-label": isDesktopSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar',
++        "aria-controls": sidebarId,
++        "aria-expanded": !isDesktopSidebarCollapsed,
++        onPress: () => setDesktopSidebarCollapsed(collapsed => !collapsed),
++        prominence: "low",
++        isHidden: {
++          below: 'tablet'
+         },
++        children: /*#__PURE__*/jsx(Icon, {
++          src: isDesktopSidebarCollapsed ? panelLeftOpenIcon : panelLeftCloseIcon
++        })
++      }), /*#__PURE__*/jsx(Logo, {}), /*#__PURE__*/jsx(ActionButton, {
++        "aria-label": isMobileMenuOpen ? 'Close main menu' : 'Open main menu',
++        "aria-controls": sidebarId,
++        "aria-expanded": isMobileMenuOpen,
++        onPress: () => setMobileMenuOpen(open => !open),
+         prominence: "low",
+         isHidden: {
+           above: 'mobile'
+         },
+         children: /*#__PURE__*/jsx(Icon, {
+-          src: isSidebarOpen ? xIcon : menuIcon
++          src: isMobileMenuOpen ? xIcon : menuIcon
+         })
+       })]
+     }), /*#__PURE__*/jsx(HStack, {
+@@ -459,12 +485,16 @@ function PageContainer({
+       justifyContent: "space-between",
+       minWidth: 0,
+       paddingX: "xlarge",
+-      UNSAFE_style: {
+-        visibility: isSidebarOpen ? 'hidden' : 'visible'
+-      },
++      UNSAFE_className: css({
++        [breakpointQueries.below.tablet]: {
++          visibility: isMobileMenuOpen ? 'hidden' : 'visible'
++        }
++      }),
+       children: header
+     }), /*#__PURE__*/jsx(Sidebar, {
+-      isSidebarOpen: isSidebarOpen,
++      id: sidebarId,
++      isMobileMenuOpen: isMobileMenuOpen,
++      isDesktopSidebarCollapsed: isDesktopSidebarCollapsed,
+       children: /*#__PURE__*/jsx(Navigation, {})
+     }), /*#__PURE__*/jsx(Content, {
+       children: children
+diff --git a/dist/common-8644aada.js b/dist/common-8644aada.js
+index 2467dd8792ec11d656f942b518f65f5870d53925..c40eef7b60174dc44d474df97d78baf11d2cfcc3 100644
+--- a/dist/common-8644aada.js
++++ b/dist/common-8644aada.js
+@@ -17,16 +17,6 @@ import { b as ErrorDetailsDialog } from './Errors-4d6007a2.js';
+ import { A as ActionDialog, g as getActionArguments, a as getActionGraphQLArgs, b as getActionGraphQLVariables } from './ActionDialog-965d41b8.js';
+ import { useRouter } from 'next/router.js';
+ 
+-const CONTAINER_MAX = 'container.large';
+-function Container(props) {
+-  return /*#__PURE__*/jsx(Box, {
+-    minWidth: 0 // fix flex overflow issues
+-    ,
+-    maxWidth: CONTAINER_MAX,
+-    ...props
+-  });
+-}
+-
+ function ItemPageHeader({
+   list,
+   actions,
+@@ -51,11 +41,8 @@ function ItemPageHeader({
+     // grid areas required because the `ActionGroup` implements focus
+     // sentinels (span) before and after the root element
+     ,
+-    areas: ['primary secondary']
+-    // treat this area like a container
+-    ,
++    areas: ['primary secondary'],
+     minWidth: 0,
+-    maxWidth: CONTAINER_MAX,
+     children: [list.isSingleton ? /*#__PURE__*/jsx(Heading, {
+       elementType: "h1",
+       size: "small",
+@@ -239,9 +226,10 @@ function ColumnLayout(props) {
+     /*#__PURE__*/
+     // this container must be relative to catch absolute children
+     // particularly the "expanded" document-field, which needs a height of 100%
+-    jsx(Container, {
++    jsx(Box, {
+       position: "relative",
+       height: "100%",
++      minWidth: 0,
+       children: /*#__PURE__*/jsx("div", {
+         className: css({
+           display: 'grid',
+diff --git a/dist/context-890dfe85.js b/dist/context-890dfe85.js
+index 1ee91d1f1f4002813fe69940040bcc37e380120f..f3da8f0068f10c0713374bbd21fa6f79b75e1fd9 100644
+--- a/dist/context-890dfe85.js
++++ b/dist/context-890dfe85.js
+@@ -1,5 +1,5 @@
+ import UploadLink from 'apollo-upload-client/UploadHttpLink.mjs';
+-import { useMemo, useContext, createContext, useEffect } from 'react';
++import { useMemo, useContext, createContext, useEffect, useState } from 'react';
+ import { KeystarProvider, ClientSideOnlyDocumentElement } from '@keystar/ui/core';
+ import { injectGlobal, tokenSchema } from '@keystar/ui/style';
+ import { Toaster } from '@keystar/ui/toast';
+@@ -326,7 +326,9 @@ function InternalKeystoneProvider({
+     }), /*#__PURE__*/jsx(Toaster, {})]
+   });
+ }
++const DesktopSidebarContext = createContext(null);
+ function KeystoneProvider(props) {
++  const desktopSidebar = useState(false);
+   const apolloClient = useMemo(() => new ApolloClient({
+     cache: new InMemoryCache(),
+     link: new UploadLink({
+@@ -338,8 +340,11 @@ function KeystoneProvider(props) {
+   }), [props.apiPath]);
+   return /*#__PURE__*/jsx(ApolloProvider, {
+     client: apolloClient,
+-    children: /*#__PURE__*/jsx(InternalKeystoneProvider, {
+-      ...props
++    children: /*#__PURE__*/jsx(DesktopSidebarContext.Provider, {
++      value: desktopSidebar,
++      children: /*#__PURE__*/jsx(InternalKeystoneProvider, {
++        ...props
++      })
+     })
+   });
+ }
+@@ -428,4 +433,4 @@ function useListItem(listKey, itemId) {
+   });
+ }
+ 
+-export { KeystoneProvider as K, PaginationControls as P, useList as a, useListItem as b, useField as c, snapValueToClosest as s, useKeystone as u };
++export { DesktopSidebarContext, KeystoneProvider as K, PaginationControls as P, useList as a, useListItem as b, useField as c, snapValueToClosest as s, useKeystone as u };
+diff --git a/src/___internal-do-not-use-will-break-in-patch/admin-ui/pages/ItemPage/common.tsx b/src/___internal-do-not-use-will-break-in-patch/admin-ui/pages/ItemPage/common.tsx
+index a59b7e7e8280ba86992620fbabb788e3eb5fe53b..305590197a63f1ed20f604f98df39e1494e6e6dc 100644
+--- a/src/___internal-do-not-use-will-break-in-patch/admin-ui/pages/ItemPage/common.tsx
++++ b/src/___internal-do-not-use-will-break-in-patch/admin-ui/pages/ItemPage/common.tsx
+@@ -13,7 +13,6 @@ import { breakpointQueries, css, tokenSchema } from '@keystar/ui/style'
+ import { toastQueue } from '@keystar/ui/toast'
+ import { Heading, Text } from '@keystar/ui/typography'
+ import { gql, type TypedDocumentNode, useApolloClient } from '../../../../admin-ui/apollo.ts'
+-import { Container, CONTAINER_MAX } from '../../../../admin-ui/components/Container.tsx'
+ import { ErrorDetailsDialog } from '../../../../admin-ui/components/Errors.tsx'
+ import { ActionDialog } from '../../../../admin-ui/components/ActionDialog.tsx'
+ import {
+@@ -55,9 +54,7 @@ export function ItemPageHeader({
+       // grid areas required because the `ActionGroup` implements focus
+       // sentinels (span) before and after the root element
+       areas={['primary secondary']}
+-      // treat this area like a container
+       minWidth={0}
+-      maxWidth={CONTAINER_MAX}
+     >
+       {list.isSingleton ? (
+         <Heading elementType="h1" size="small" gridArea="primary" truncate>
+@@ -281,7 +278,7 @@ export function ColumnLayout(props: HTMLAttributes<HTMLDivElement>) {
+   return (
+     // this container must be relative to catch absolute children
+     // particularly the "expanded" document-field, which needs a height of 100%
+-    <Container position="relative" height="100%">
++    <Box position="relative" height="100%" minWidth={0}>
+       <div
+         className={css({
+           display: 'grid',
+@@ -295,7 +292,7 @@ export function ColumnLayout(props: HTMLAttributes<HTMLDivElement>) {
+         })}
+         {...props}
+       />
+-    </Container>
++    </Box>
+   )
+ }
+ 
+diff --git a/src/admin-ui/components/Container.tsx b/src/admin-ui/components/Container.tsx
+deleted file mode 100644
+index 288b49b1e2927edb4cda460943fee190ce96e9b8..0000000000000000000000000000000000000000
+diff --git a/src/admin-ui/components/DesktopSidebarContext.ts b/src/admin-ui/components/DesktopSidebarContext.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..47d63eac417f7af29ad114446ef348f5ce1249a5
+--- /dev/null
++++ b/src/admin-ui/components/DesktopSidebarContext.ts
+@@ -0,0 +1,5 @@
++import { createContext, type Dispatch, type SetStateAction } from 'react'
++
++export const DesktopSidebarContext = createContext<
++  [collapsed: boolean, setCollapsed: Dispatch<SetStateAction<boolean>>] | null
++>(null)
+diff --git a/src/admin-ui/components/PageContainer.tsx b/src/admin-ui/components/PageContainer.tsx
+index ea274b58f1017e29edcbb731ebd38b3aa9f7905e..de365634d6c4dd085a9d15bf10c42668ea0514e7 100644
+--- a/src/admin-ui/components/PageContainer.tsx
++++ b/src/admin-ui/components/PageContainer.tsx
+@@ -1,12 +1,15 @@
+-import { type HTMLAttributes, type ReactNode, useState } from 'react'
++import { type HTMLAttributes, type ReactNode, useContext, useId, useState } from 'react'
+ 
+ import { ActionButton } from '@keystar/ui/button'
+ import { Icon } from '@keystar/ui/icon'
+ import { menuIcon } from '@keystar/ui/icon/icons/menuIcon'
++import { panelLeftCloseIcon } from '@keystar/ui/icon/icons/panelLeftCloseIcon'
++import { panelLeftOpenIcon } from '@keystar/ui/icon/icons/panelLeftOpenIcon'
+ import { xIcon } from '@keystar/ui/icon/icons/xIcon'
+ import { breakpointQueries, css, tokenSchema } from '@keystar/ui/style'
+ import { HStack, VStack } from '@keystar/ui/layout'
+ 
++import { DesktopSidebarContext } from './DesktopSidebarContext.ts'
+ import { Logo } from './Logo.tsx'
+ import { Navigation } from './Navigation.tsx'
+ 
+@@ -20,7 +23,10 @@ export function PageWrapper(props: HTMLAttributes<HTMLElement>) {
+         isolation: 'isolate',
+         [breakpointQueries.above.mobile]: {
+           gridTemplateColumns: `${tokenSchema.size.scale[3600]} minmax(0, 1fr)`,
+-          gridTemplateRows: `${tokenSchema.size.element.xlarge} auto`,
++          gridTemplateRows: `${tokenSchema.size.element.xlarge} minmax(0, 1fr)`,
++          '&[data-sidebar-collapsed] > main': {
++            gridColumn: '1 / -1',
++          },
+         },
+       })}
+       {...props}
+@@ -29,17 +35,19 @@ export function PageWrapper(props: HTMLAttributes<HTMLElement>) {
+ }
+ 
+ const Sidebar = ({
+-  isSidebarOpen,
++  isMobileMenuOpen,
++  isDesktopSidebarCollapsed,
+   ...props
+ }: HTMLAttributes<HTMLElement> & {
+-  isSidebarOpen: boolean
++  isMobileMenuOpen: boolean
++  isDesktopSidebarCollapsed: boolean
+ }) => {
+   return (
+     <div
+       className={css({
+         gridColumn: '1/2',
+         gridRow: '2/4',
+-        display: isSidebarOpen ? 'block' : 'none',
++        display: isMobileMenuOpen ? 'block' : 'none',
+         height: '100vh',
+         overflow: 'hidden auto',
+         WebkitOverflowScrolling: 'touch',
+@@ -47,7 +55,7 @@ const Sidebar = ({
+         [breakpointQueries.above.mobile]: {
+           gridColumn: '1/2',
+           gridRow: '2/3',
+-          display: 'block',
++          display: isDesktopSidebarCollapsed ? 'none' : 'block',
+           height: '100%',
+         },
+       })}
+@@ -75,10 +83,10 @@ function Content(props: HTMLAttributes<HTMLElement>) {
+         overflow: 'hidden auto',
+         WebkitOverflowScrolling: 'touch',
+ 
+-        // prevent focused form fields being hidden behind the sticky toolbar
+-        // this is particularly important for textareas that may expand
+         [breakpointQueries.above.mobile]: {
+-          // must be kept in-sync with the toolbar height
++          gridColumn: '2 / 3',
++          gridRow: '2 / 3',
++          // Match the sticky toolbar height so it doesn't cover focused fields.
+           scrollPaddingBlockEnd: tokenSchema.size.element.xlarge,
+         },
+       })}
+@@ -94,27 +102,44 @@ type PageContainerProps = {
+ }
+ 
+ export function PageContainer({ children, header, title }: PageContainerProps) {
+-  const [isSidebarOpen, setSidebarOpen] = useState(false)
++  const sidebarId = useId()
++  const [isMobileMenuOpen, setMobileMenuOpen] = useState(false)
++  const [isDesktopSidebarCollapsed, setDesktopSidebarCollapsed] = useContext(
++    DesktopSidebarContext
++  ) ?? [false, null]
++
+   return (
+-    <PageWrapper>
++    <PageWrapper data-sidebar-collapsed={isDesktopSidebarCollapsed || undefined}>
+       <title>{title ? `Keystone - ${title}` : 'Keystone'}</title>
+       <HStack
+         alignItems="center"
+         borderBottom="neutral"
+-        justifyContent="space-between"
++        gap={{ tablet: 'regular' }}
++        justifyContent={{ mobile: 'space-between', tablet: 'flex-start' }}
+         paddingX="xlarge"
+       >
++        {setDesktopSidebarCollapsed && (
++          <ActionButton
++            aria-label={isDesktopSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
++            aria-controls={sidebarId}
++            aria-expanded={!isDesktopSidebarCollapsed}
++            onPress={() => setDesktopSidebarCollapsed(collapsed => !collapsed)}
++            prominence="low"
++            isHidden={{ below: 'tablet' }}
++          >
++            <Icon src={isDesktopSidebarCollapsed ? panelLeftOpenIcon : panelLeftCloseIcon} />
++          </ActionButton>
++        )}
+         <Logo />
+         <ActionButton
+-          aria-label="open main menu"
+-          aria-pressed={isSidebarOpen}
+-          onPress={() => {
+-            setSidebarOpen(bool => !bool)
+-          }}
++          aria-label={isMobileMenuOpen ? 'Close main menu' : 'Open main menu'}
++          aria-controls={sidebarId}
++          aria-expanded={isMobileMenuOpen}
++          onPress={() => setMobileMenuOpen(open => !open)}
+           prominence="low"
+           isHidden={{ above: 'mobile' }}
+         >
+-          <Icon src={isSidebarOpen ? xIcon : menuIcon} />
++          <Icon src={isMobileMenuOpen ? xIcon : menuIcon} />
+         </ActionButton>
+       </HStack>
+       <HStack
+@@ -125,11 +150,19 @@ export function PageContainer({ children, header, title }: PageContainerProps) {
+         justifyContent="space-between"
+         minWidth={0}
+         paddingX="xlarge"
+-        UNSAFE_style={{ visibility: isSidebarOpen ? 'hidden' : 'visible' }}
++        UNSAFE_className={css({
++          [breakpointQueries.below.tablet]: {
++            visibility: isMobileMenuOpen ? 'hidden' : 'visible',
++          },
++        })}
+       >
+         {header}
+       </HStack>
+-      <Sidebar isSidebarOpen={isSidebarOpen}>
++      <Sidebar
++        id={sidebarId}
++        isMobileMenuOpen={isMobileMenuOpen}
++        isDesktopSidebarCollapsed={isDesktopSidebarCollapsed}
++      >
+         <Navigation />
+       </Sidebar>
+       <Content>{children}</Content>
+diff --git a/src/admin-ui/context.tsx b/src/admin-ui/context.tsx
+index 6c564019208dc2a071f70771f80a8f9a060179c1..1045dca049edace6cb7cadd01bd6f9706e1aa58f 100644
+--- a/src/admin-ui/context.tsx
++++ b/src/admin-ui/context.tsx
+@@ -1,5 +1,5 @@
+ import UploadLink from 'apollo-upload-client/UploadHttpLink.mjs'
+-import { type ReactNode, createContext, useContext, useEffect, useMemo } from 'react'
++import { type ReactNode, createContext, useContext, useEffect, useMemo, useState } from 'react'
+ 
+ import { ClientSideOnlyDocumentElement, KeystarProvider } from '@keystar/ui/core'
+ import { injectGlobal, tokenSchema } from '@keystar/ui/style'
+@@ -15,6 +15,7 @@ import type {
+   ListMeta,
+ } from '../types/index.ts'
+ import { type AdminMetaQuery, adminMetaQuery } from './admin-meta-graphql.ts'
++import { DesktopSidebarContext } from './components/DesktopSidebarContext.ts'
+ import {
+   ApolloClient,
+   ApolloProvider,
+@@ -210,6 +211,7 @@ function InternalKeystoneProvider({
+ }
+ 
+ export function KeystoneProvider(props: KeystoneProviderProps) {
++  const desktopSidebar = useState(false)
+   const apolloClient = useMemo(
+     () =>
+       new ApolloClient({
+@@ -224,7 +226,9 @@ export function KeystoneProvider(props: KeystoneProviderProps) {
+ 
+   return (
+     <ApolloProvider client={apolloClient}>
+-      <InternalKeystoneProvider {...props} />
++      <DesktopSidebarContext.Provider value={desktopSidebar}>
++        <InternalKeystoneProvider {...props} />
++      </DesktopSidebarContext.Provider>
+     </ApolloProvider>
+   )
+ }
