@@ -1,3 +1,9 @@
+Backports for @keystone-6/core 8.0.0
+
+- [Collapsible desktop sidebar](https://github.com/keystonejs/keystone/pull/10146)
+- [Full-width create and edit forms](https://github.com/keystonejs/keystone/pull/10134)
+- [Configurable initial field group state](https://github.com/keystonejs/keystone/pull/10085)
+
 diff --git a/dist/PageContainer-274b3ff3.js b/dist/PageContainer-274b3ff3.js
 index d7cfd4439ee0ed118622035d65791b6c102060ce..1b7956b4a2c1f2af742ac31b6e9d2cf72870ce98 100644
 --- a/dist/PageContainer-274b3ff3.js
@@ -147,6 +153,30 @@ index d7cfd4439ee0ed118622035d65791b6c102060ce..1b7956b4a2c1f2af742ac31b6e9d2cf7
        children: /*#__PURE__*/jsx(Navigation, {})
      }), /*#__PURE__*/jsx(Content, {
        children: children
+diff --git a/dist/admin-meta-8a977d75.js b/dist/admin-meta-8a977d75.js
+index c6d181135e61093240e6ec634bd89af5e866db10..53c4a5bc0a2c05eca9ec2ba8e85c5d9349c81a97 100644
+--- a/dist/admin-meta-8a977d75.js
++++ b/dist/admin-meta-8a977d75.js
+@@ -184,6 +184,7 @@ function createAdminMeta(config, initialisedLists) {
+       listMeta.groups.push({
+         label: group.label,
+         description: group.description,
++        defaultOpen: group.ui?.defaultOpen ?? true,
+         fields: group.fields.map(fieldKey => adminMetaRoot.listsByKey[listKey].fieldsByKey[fieldKey])
+       });
+     }
+diff --git a/dist/admin-meta-graphql-d83609ab.js b/dist/admin-meta-graphql-d83609ab.js
+index 4b3d52f45610eee601ad923f9e19cfbd919dcd17..ace5771814050cae8c8810987e9d6489b20b2f8e 100644
+--- a/dist/admin-meta-graphql-d83609ab.js
++++ b/dist/admin-meta-graphql-d83609ab.js
+@@ -45,6 +45,7 @@ const adminMetaQuery = gql`
+           groups {
+             label
+             description
++            defaultOpen
+             fields {
+               key
+             }
 diff --git a/dist/common-8644aada.js b/dist/common-8644aada.js
 index 2467dd8792ec11d656f942b518f65f5870d53925..c40eef7b60174dc44d474df97d78baf11d2cfcc3 100644
 --- a/dist/common-8644aada.js
@@ -194,7 +224,7 @@ index 2467dd8792ec11d656f942b518f65f5870d53925..c40eef7b60174dc44d474df97d78baf1
          className: css({
            display: 'grid',
 diff --git a/dist/context-890dfe85.js b/dist/context-890dfe85.js
-index 1ee91d1f1f4002813fe69940040bcc37e380120f..f3da8f0068f10c0713374bbd21fa6f79b75e1fd9 100644
+index 1ee91d1f1f4002813fe69940040bcc37e380120f..98a38fb9ed5b90562dcc075cf3d8037d043f4983 100644
 --- a/dist/context-890dfe85.js
 +++ b/dist/context-890dfe85.js
 @@ -1,5 +1,5 @@
@@ -204,7 +234,15 @@ index 1ee91d1f1f4002813fe69940040bcc37e380120f..f3da8f0068f10c0713374bbd21fa6f79
  import { KeystarProvider, ClientSideOnlyDocumentElement } from '@keystar/ui/core';
  import { injectGlobal, tokenSchema } from '@keystar/ui/style';
  import { Toaster } from '@keystar/ui/toast';
-@@ -326,7 +326,9 @@ function InternalKeystoneProvider({
+@@ -265,6 +265,7 @@ function InternalKeystoneProvider({
+         lists[listData.key].groups.push({
+           label: group.label,
+           description: group.description,
++          defaultOpen: group.defaultOpen,
+           fields: group.fields.map(field => lists[listData.key].fields[field.key])
+         });
+       }
+@@ -326,7 +327,9 @@ function InternalKeystoneProvider({
      }), /*#__PURE__*/jsx(Toaster, {})]
    });
  }
@@ -214,7 +252,7 @@ index 1ee91d1f1f4002813fe69940040bcc37e380120f..f3da8f0068f10c0713374bbd21fa6f79
    const apolloClient = useMemo(() => new ApolloClient({
      cache: new InMemoryCache(),
      link: new UploadLink({
-@@ -338,8 +340,11 @@ function KeystoneProvider(props) {
+@@ -338,8 +341,11 @@ function KeystoneProvider(props) {
    }), [props.apiPath]);
    return /*#__PURE__*/jsx(ApolloProvider, {
      client: apolloClient,
@@ -228,12 +266,114 @@ index 1ee91d1f1f4002813fe69940040bcc37e380120f..f3da8f0068f10c0713374bbd21fa6f79
      })
    });
  }
-@@ -428,4 +433,4 @@ function useListItem(listKey, itemId) {
+@@ -428,4 +434,4 @@ function useListItem(listKey, itemId) {
    });
  }
  
 -export { KeystoneProvider as K, PaginationControls as P, useList as a, useListItem as b, useField as c, snapValueToClosest as s, useKeystone as u };
 +export { DesktopSidebarContext, KeystoneProvider as K, PaginationControls as P, useList as a, useListItem as b, useField as c, snapValueToClosest as s, useKeystone as u };
+diff --git a/dist/declarations/src/lib/admin-meta.d.ts b/dist/declarations/src/lib/admin-meta.d.ts
+index 1ea679d0366f6028b908c59d2d11e1b8baa16885..596823f60d382de170fac896702c5350fe41e802 100644
+--- a/dist/declarations/src/lib/admin-meta.d.ts
++++ b/dist/declarations/src/lib/admin-meta.d.ts
+@@ -41,6 +41,7 @@ type ListMetaSource_ = {
+     groups: {
+         label: string;
+         description: string;
++        defaultOpen: boolean;
+         fields: FieldMetaSource[];
+     }[];
+     actions: ActionMetaSource[];
+diff --git a/dist/declarations/src/schema.d.ts b/dist/declarations/src/schema.d.ts
+index a18f1dc088588b71d7012b8b568c71fc65002821..f5b2c559ceee32653dd40db3212866fd959d88b2 100644
+--- a/dist/declarations/src/schema.d.ts
++++ b/dist/declarations/src/schema.d.ts
+@@ -4,6 +4,10 @@ export type GroupInfo<ListTypeInfo extends BaseListTypeInfo> = {
+     fields: string[];
+     label: string;
+     description: string;
++    ui?: {
++        /** Whether the group starts expanded in the Admin UI. Defaults to true. */
++        defaultOpen?: boolean;
++    };
+     fieldDefaults: {
+         ui?: GroupUIConfig<ListTypeInfo>;
+     } | undefined;
+@@ -22,6 +26,7 @@ type GroupUIConfig<ListTypeInfo extends BaseListTypeInfo> = {
+ export declare function group<ListTypeInfo extends BaseListTypeInfo>(config: {
+     label: string;
+     description?: string;
++    ui?: GroupInfo<ListTypeInfo>['ui'];
+     fieldDefaults?: {
+         ui?: GroupUIConfig<ListTypeInfo>;
+     };
+diff --git a/dist/declarations/src/types/admin-meta.d.ts b/dist/declarations/src/types/admin-meta.d.ts
+index a14fedd530f74d4368ca27686cf18e073c62c1b0..608f4eccd549aee572e89e05fc0b92ca16dc62c0 100644
+--- a/dist/declarations/src/types/admin-meta.d.ts
++++ b/dist/declarations/src/types/admin-meta.d.ts
+@@ -91,6 +91,7 @@ export type FieldMeta = {
+ export type FieldGroupMeta = {
+     label: string;
+     description: string;
++    defaultOpen: boolean;
+     fields: FieldMeta[];
+ };
+ export type ActionArgumentSourceMeta<Field = FieldMeta> = null | {
+diff --git a/dist/keystone-6-core.js b/dist/keystone-6-core.js
+index fd1075e0509566203c78c7dde20b513d98bd7ef1..6fa4a4c018941d55a0b1fde27de8a20b85d0fc11 100644
+--- a/dist/keystone-6-core.js
++++ b/dist/keystone-6-core.js
+@@ -204,6 +204,7 @@ function group(config) {
+       fields: keys,
+       label: config.label,
+       description: (_config$description = config.description) !== null && _config$description !== void 0 ? _config$description : '',
++      ui: config.ui,
+       fieldDefaults: config.fieldDefaults
+     },
+     ...config.fields
+diff --git a/dist/system-998cda71.js b/dist/system-998cda71.js
+index 0db37d2e450426bfc73d7913d5ec8c7fee856260..e679d0f5393378b9b084731e7fb1b6b412f8628b 100644
+--- a/dist/system-998cda71.js
++++ b/dist/system-998cda71.js
+@@ -2958,6 +2958,9 @@ const KeystoneAdminUIFieldGroupMeta = g.object()({
+     description: g.field({
+       type: g.String
+     }),
++    defaultOpen: g.field({
++      type: g.nonNull(g.Boolean)
++    }),
+     fields: g.field({
+       type: g.nonNull(g.list(g.nonNull(KeystoneAdminUIFieldMeta)))
+     })
+diff --git a/dist/utils-6051fce5.js b/dist/utils-6051fce5.js
+index fdb0c176ab496196fefab8cb3890259e373cb62d..8c47db08f90a58579e66fd2dd7f545eaa4f1d294 100644
+--- a/dist/utils-6051fce5.js
++++ b/dist/utils-6051fce5.js
+@@ -143,6 +143,7 @@ function Fields({
+             yield /*#__PURE__*/jsx(FieldGroup, {
+               label: group.label,
+               description: group.description,
++              defaultOpen: group.defaultOpen,
+               children: fields
+             }, group.label);
+             continue;
+@@ -157,6 +158,7 @@ function Fields({
+ function FieldGroup({
+   description,
+   label,
++  defaultOpen,
+   children
+ }) {
+   const labelId = useId();
+@@ -164,7 +166,7 @@ function FieldGroup({
+   return /*#__PURE__*/jsxs("details", {
+     "aria-labelledby": labelId,
+     "aria-describedby": descriptionId,
+-    open: true,
++    open: defaultOpen,
+     children: [/*#__PURE__*/jsxs(HStack, {
+       gap: "medium",
+       alignItems: "center",
 diff --git a/src/___internal-do-not-use-will-break-in-patch/admin-ui/pages/ItemPage/common.tsx b/src/___internal-do-not-use-will-break-in-patch/admin-ui/pages/ItemPage/common.tsx
 index a59b7e7e8280ba86992620fbabb788e3eb5fe53b..305590197a63f1ed20f604f98df39e1494e6e6dc 100644
 --- a/src/___internal-do-not-use-will-break-in-patch/admin-ui/pages/ItemPage/common.tsx
@@ -274,6 +414,18 @@ index a59b7e7e8280ba86992620fbabb788e3eb5fe53b..305590197a63f1ed20f604f98df39e14
    )
  }
  
+diff --git a/src/admin-ui/admin-meta-graphql.ts b/src/admin-ui/admin-meta-graphql.ts
+index 371594b45db06371c9ff3377e2bf26d347e8536e..84af66e5bfd4497bce03e4171d09da2411e5ee12 100644
+--- a/src/admin-ui/admin-meta-graphql.ts
++++ b/src/admin-ui/admin-meta-graphql.ts
+@@ -46,6 +46,7 @@ export const adminMetaQuery = gql`
+           groups {
+             label
+             description
++            defaultOpen
+             fields {
+               key
+             }
 diff --git a/src/admin-ui/components/Container.tsx b/src/admin-ui/components/Container.tsx
 deleted file mode 100644
 index 288b49b1e2927edb4cda460943fee190ce96e9b8..0000000000000000000000000000000000000000
@@ -444,7 +596,7 @@ index ea274b58f1017e29edcbb731ebd38b3aa9f7905e..de365634d6c4dd085a9d15bf10c42668
        </Sidebar>
        <Content>{children}</Content>
 diff --git a/src/admin-ui/context.tsx b/src/admin-ui/context.tsx
-index 6c564019208dc2a071f70771f80a8f9a060179c1..1045dca049edace6cb7cadd01bd6f9706e1aa58f 100644
+index 6c564019208dc2a071f70771f80a8f9a060179c1..1e344ce2a6b10674f9613bfeadf885b8b4503c45 100644
 --- a/src/admin-ui/context.tsx
 +++ b/src/admin-ui/context.tsx
 @@ -1,5 +1,5 @@
@@ -462,7 +614,15 @@ index 6c564019208dc2a071f70771f80a8f9a060179c1..1045dca049edace6cb7cadd01bd6f970
  import {
    ApolloClient,
    ApolloProvider,
-@@ -210,6 +211,7 @@ function InternalKeystoneProvider({
+@@ -138,6 +139,7 @@ function InternalKeystoneProvider({
+         lists[listData.key].groups.push({
+           label: group.label,
+           description: group.description,
++          defaultOpen: group.defaultOpen,
+           fields: group.fields.map(field => lists[listData.key].fields[field.key]),
+         })
+       }
+@@ -210,6 +212,7 @@ function InternalKeystoneProvider({
  }
  
  export function KeystoneProvider(props: KeystoneProviderProps) {
@@ -470,7 +630,7 @@ index 6c564019208dc2a071f70771f80a8f9a060179c1..1045dca049edace6cb7cadd01bd6f970
    const apolloClient = useMemo(
      () =>
        new ApolloClient({
-@@ -224,7 +226,9 @@ export function KeystoneProvider(props: KeystoneProviderProps) {
+@@ -224,7 +227,9 @@ export function KeystoneProvider(props: KeystoneProviderProps) {
  
    return (
      <ApolloProvider client={apolloClient}>
@@ -481,3 +641,127 @@ index 6c564019208dc2a071f70771f80a8f9a060179c1..1045dca049edace6cb7cadd01bd6f970
      </ApolloProvider>
    )
  }
+diff --git a/src/admin-ui/utils/Fields.tsx b/src/admin-ui/utils/Fields.tsx
+index 00e3f82add7009e4f9844f64761f6145c7956976..3b7d5686484d8ce960b88132b8d6c822d6866c12 100644
+--- a/src/admin-ui/utils/Fields.tsx
++++ b/src/admin-ui/utils/Fields.tsx
+@@ -129,7 +129,12 @@ export function Fields({
+               ]
+               if (fields.length === 0) continue
+               yield (
+-                <FieldGroup key={group.label} label={group.label} description={group.description}>
++                <FieldGroup
++                  key={group.label}
++                  label={group.label}
++                  description={group.description}
++                  defaultOpen={group.defaultOpen}
++                >
+                   {fields}
+                 </FieldGroup>
+               )
+@@ -148,17 +153,19 @@ export function Fields({
+ function FieldGroup({
+   description,
+   label,
++  defaultOpen,
+   children,
+ }: {
+   label: string
+   description: string | null
++  defaultOpen: boolean
+   children: ReactNode
+ }) {
+   const labelId = useId()
+   const descriptionId = useSlotId([Boolean(description)])
+ 
+   return (
+-    <details aria-labelledby={labelId} aria-describedby={descriptionId} open>
++    <details aria-labelledby={labelId} aria-describedby={descriptionId} open={defaultOpen}>
+       <HStack
+         gap="medium"
+         alignItems="center"
+diff --git a/src/lib/admin-meta-graphql.ts b/src/lib/admin-meta-graphql.ts
+index 025cfa0dba51e9772b69bfe1fdcade62ff6cf15e..40af329d653952794b57b02ff9ba33f011594be4 100644
+--- a/src/lib/admin-meta-graphql.ts
++++ b/src/lib/admin-meta-graphql.ts
+@@ -244,15 +244,12 @@ const KeystoneAdminUIActionMeta = g.object<ActionMetaSource>()({
+   },
+ })
+ 
+-const KeystoneAdminUIFieldGroupMeta = g.object<{
+-  label: string
+-  description: string | null
+-  fields: FieldMetaSource[]
+-}>()({
++const KeystoneAdminUIFieldGroupMeta = g.object<ListMetaSource['groups'][number]>()({
+   name: 'KeystoneAdminUIFieldGroupMeta',
+   fields: {
+     label: g.field({ type: g.nonNull(g.String) }),
+     description: g.field({ type: g.String }),
++    defaultOpen: g.field({ type: g.nonNull(g.Boolean) }),
+     fields: g.field({
+       type: g.nonNull(g.list(g.nonNull(KeystoneAdminUIFieldMeta))),
+     }),
+diff --git a/src/lib/admin-meta.ts b/src/lib/admin-meta.ts
+index c1e1f78bb2158e4b309630b1d5a347537672acb5..dcedc1d897dc74d7a9108161673995e3ff795164 100644
+--- a/src/lib/admin-meta.ts
++++ b/src/lib/admin-meta.ts
+@@ -75,6 +75,7 @@ type ListMetaSource_ = {
+   groups: {
+     label: string
+     description: string
++    defaultOpen: boolean
+     fields: FieldMetaSource[]
+   }[]
+   actions: ActionMetaSource[]
+@@ -345,6 +346,7 @@ export function createAdminMeta(
+       listMeta.groups.push({
+         label: group.label,
+         description: group.description,
++        defaultOpen: group.ui?.defaultOpen ?? true,
+         fields: group.fields.map(
+           fieldKey => adminMetaRoot.listsByKey[listKey].fieldsByKey[fieldKey]
+         ),
+diff --git a/src/schema.ts b/src/schema.ts
+index c7347edf2d855dfa1b829ea936946bf475089f65..a3acb56460b83cdcd7f4b9bb9c9072f9ea2f057e 100644
+--- a/src/schema.ts
++++ b/src/schema.ts
+@@ -197,6 +197,10 @@ export type GroupInfo<ListTypeInfo extends BaseListTypeInfo> = {
+   fields: string[]
+   label: string
+   description: string
++  ui?: {
++    /** Whether the group starts expanded in the Admin UI. Defaults to true. */
++    defaultOpen?: boolean
++  }
+   fieldDefaults: { ui?: GroupUIConfig<ListTypeInfo> } | undefined
+ }
+ 
+@@ -219,6 +223,7 @@ type GroupUIConfig<ListTypeInfo extends BaseListTypeInfo> = {
+ export function group<ListTypeInfo extends BaseListTypeInfo>(config: {
+   label: string
+   description?: string
++  ui?: GroupInfo<ListTypeInfo>['ui']
+   fieldDefaults?: { ui?: GroupUIConfig<ListTypeInfo> }
+   fields: BaseFields<ListTypeInfo>
+ }) {
+@@ -232,6 +237,7 @@ export function group<ListTypeInfo extends BaseListTypeInfo>(config: {
+       fields: keys,
+       label: config.label,
+       description: config.description ?? '',
++      ui: config.ui,
+       fieldDefaults: config.fieldDefaults,
+     } satisfies GroupInfo<ListTypeInfo>,
+     ...config.fields,
+diff --git a/src/types/admin-meta.ts b/src/types/admin-meta.ts
+index d2f4db0d2422e50131b369ed261785e534be380a..cea627b428d9f3d93986ea67756c4fd83e941b5a 100644
+--- a/src/types/admin-meta.ts
++++ b/src/types/admin-meta.ts
+@@ -107,6 +107,7 @@ export type FieldMeta = {
+ export type FieldGroupMeta = {
+   label: string
+   description: string
++  defaultOpen: boolean
+   fields: FieldMeta[]
+ }
+ 
