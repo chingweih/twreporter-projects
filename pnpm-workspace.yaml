@@ -8,3 +8,5 @@ allowBuilds:
   nx: true
   prisma: true
   sharp: true
+patchedDependencies:
+  '@keystone-6/core@8.0.0': patches/@keystone-6__core@8.0.0.patch

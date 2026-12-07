@@ -18,6 +18,7 @@ RUN apt-get update \
 FROM base AS build
 
 COPY pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches patches
 COPY packages/cms/package.json packages/cms/package.json
 
 RUN pnpm install --frozen-lockfile --filter @data-reporter/graphics-cms...
@@ -31,6 +32,7 @@ RUN pnpm --filter @data-reporter/graphics-cms build
 FROM base AS production-deps
 
 COPY pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches patches
 COPY packages/cms/package.json packages/cms/package.json
 
 RUN pnpm install --frozen-lockfile --prod --filter @data-reporter/graphics-cms...
