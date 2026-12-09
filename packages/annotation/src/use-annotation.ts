@@ -98,6 +98,8 @@ export function useAnnotation({
   const [mode, setMode] = useState<'idle' | 'annotating'>('idle')
   const [tool, setToolState] = useState<AnnotationTool>('region')
   const [showAnnotations, setShowAnnotations] = useState(true)
+  // The draft stays locked while it is sent, so the reset after the send drops nothing.
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const [draft, setDraft] = useState<readonly DraftMark[]>([])
   // Draft marks are page pixels at one layout, so a new width starts a new draft.
   const [draftViewportWidth, setDraftViewportWidth] = useState(viewportWidth)
@@ -206,11 +208,13 @@ export function useAnnotation({
   }
 
   const cancelAnnotating = () => {
+    if (isSubmitting) return
     resetDraft()
     setMode('idle')
   }
 
   const startAnnotating = (nextTool: AnnotationTool) => {
+    if (isSubmitting) return
     resetDraft()
     onActiveThreadChange(null)
     setShowAnnotations(true)
@@ -219,12 +223,15 @@ export function useAnnotation({
   }
 
   const setTool = (next: AnnotationTool) => {
+    if (isSubmitting) return
     updateGesture(null)
     setToolState(next)
     setHoveredElement(null)
   }
 
-  const undoDraft = () => setDraft((current) => current.slice(0, -1))
+  const undoDraft = () => {
+    if (!isSubmitting) setDraft((current) => current.slice(0, -1))
+  }
 
   const handleEscape = useEffectEvent((event: KeyboardEvent) => {
     if (event.isComposing || (mode === 'idle' && !activeThreadId)) return
@@ -290,7 +297,7 @@ export function useAnnotation({
       : Promise.resolve(null)
 
   const handlePointerDown: PointerEventHandler<HTMLElement> = (event) => {
-    if (mode !== 'annotating' || event.button !== 0) return
+    if (mode !== 'annotating' || isSubmitting || event.button !== 0) return
     const pointer = readPointer(event)
     event.preventDefault()
     event.stopPropagation()
@@ -436,14 +443,20 @@ export function useAnnotation({
   }
 
   const submitDraft = async (body: string) => {
-    const createdId = await onCreateAnnotation({
-      marks: draftMarks,
-      viewportWidth: Math.max(1, Math.round(viewportWidth)),
-      body,
-    })
-    cancelAnnotating()
-    setShowAnnotations(true)
-    if (createdId) onActiveThreadChange(createdId)
+    setIsSubmitting(true)
+    try {
+      const createdId = await onCreateAnnotation({
+        marks: draftMarks,
+        viewportWidth: Math.max(1, Math.round(viewportWidth)),
+        body,
+      })
+      resetDraft()
+      setMode('idle')
+      setShowAnnotations(true)
+      if (createdId) onActiveThreadChange(createdId)
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const subscribeUserInteraction = useCallback((listener: () => void) => {
@@ -475,6 +488,7 @@ export function useAnnotation({
     hoveredElement,
     draft: draftMarks,
     hasDraftMarks,
+    isSubmitting,
     liveRect:
       liveGesture?.kind === 'region'
         ? toCanvasRect(

@@ -597,10 +597,9 @@ export function DraftComposer({
   boundaryElement: HTMLDivElement | null
 }) {
   const [commentText, setCommentText] = useState('')
-  const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const composerRef = useRef<HTMLTextAreaElement>(null)
-  const canSubmit = !submitting && commentText.trim().length > 0
+  const canSubmit = !controller.isSubmitting && commentText.trim().length > 0
   const { setFloatingElement, floatingStyles } = useAnnotationFloating({
     anchorRect,
     canvasElement,
@@ -614,16 +613,13 @@ export function DraftComposer({
 
   const submit = async () => {
     const trimmed = commentText.trim()
-    if (!trimmed || submitting) return
-    setSubmitting(true)
+    if (!canSubmit) return
     setErrorMessage(null)
     try {
       await controller.submitDraft(trimmed)
       setCommentText('')
     } catch {
       setErrorMessage('無法送出留言，請再試一次。')
-    } finally {
-      setSubmitting(false)
     }
   }
 
@@ -674,7 +670,7 @@ export function DraftComposer({
           dir="auto"
           aria-label="標註留言"
           placeholder="說明想修改的地方…"
-          disabled={submitting}
+          disabled={controller.isSubmitting}
           value={commentText}
           style={{ ...annotationTextareaStyle, flex: 1 }}
           onChange={(event) => {
@@ -719,7 +715,7 @@ export function DraftComposer({
             opacity: canSubmit ? 1 : 0.45,
           }}
         >
-          {submitting ? '送出中…' : '留言'}
+          {controller.isSubmitting ? '送出中…' : '留言'}
         </button>
       </div>
       {errorMessage && (

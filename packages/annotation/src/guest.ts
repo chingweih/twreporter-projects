@@ -64,18 +64,6 @@ const hitTest = (x: number, y: number): BridgeTarget | null => {
   return null
 }
 
-const trackedRects = () =>
-  Object.fromEntries(
-    tracked.map((selector) => {
-      try {
-        const element = document.querySelector(selector)
-        return [selector, element && toRect(element)]
-      } catch {
-        return [selector, null]
-      }
-    }),
-  )
-
 const isScrollable = (overflow: string, scroll: number, client: number) =>
   (overflow === 'auto' || overflow === 'scroll') && scroll > client
 
@@ -158,7 +146,16 @@ function scheduleLayout() {
     void host
       ?.layout(
         { scrollX: window.scrollX, scrollY: window.scrollY },
-        trackedRects(),
+        Object.fromEntries(
+          tracked.map((selector) => {
+            try {
+              const element = document.querySelector(selector)
+              return [selector, element && toRect(element)]
+            } catch {
+              return [selector, null]
+            }
+          }),
+        ),
       )
       .catch(() => {})
   })
