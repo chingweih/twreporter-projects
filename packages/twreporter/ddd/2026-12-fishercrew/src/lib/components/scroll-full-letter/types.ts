@@ -1,0 +1,56 @@
+import { z } from 'zod'
+
+const translationSchema = z
+  .object({
+    y: z.number().min(0).max(100).meta({
+      title: '垂直位置（%）',
+      description: '翻譯框上緣到頁面上緣的距離，以頁面高度的百分比表示。',
+    }),
+    content: z.string().meta({ title: '翻譯', 'ui:widget': 'textarea' }),
+  })
+  .meta({ 'ui:order': ['y', 'content'] })
+
+const pageSchema = z
+  .object({
+    src: z.url().meta({ title: '頁面圖片 URL' }),
+    translations: z.array(translationSchema).meta({
+      title: '翻譯',
+      description: '依閱讀順序排列，每則翻譯是一個捲動步驟。',
+      'ui:options': { collapsible: true, titleKey: 'content' },
+    }),
+  })
+  .meta({ 'ui:order': ['src', 'translations'] })
+
+const letterSchema = z
+  .object({
+    title: z.string().meta({ title: '標題' }),
+    description: z.string().meta({ title: '說明' }),
+    pages: z
+      .array(pageSchema)
+      .min(1)
+      .meta({
+        title: '頁面',
+        'ui:options': { collapsible: true, titleKey: 'src' },
+      }),
+  })
+  .meta({ 'ui:order': ['title', 'description', 'pages'] })
+
+export const scrollFullLetterConfigSchema = z
+  .object({
+    background: z
+      .url()
+      .meta({ title: '背景紋理 URL', description: '只在桌機載入。' }),
+    letters: z
+      .array(letterSchema)
+      .min(1)
+      .meta({
+        title: '信件',
+        description: '所有頁面依序疊成一疊。',
+        'ui:options': { collapsible: true, titleKey: 'title' },
+      }),
+  })
+  .meta({ title: '全版信件', 'ui:order': ['background', 'letters'] })
+
+export type ScrollFullLetterConfig = z.infer<
+  typeof scrollFullLetterConfigSchema
+>
