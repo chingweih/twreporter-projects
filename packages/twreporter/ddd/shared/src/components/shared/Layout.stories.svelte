@@ -1,5 +1,6 @@
 <script module lang="ts">
   import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { fontUrl } from '../../utils/fonts'
   import Layout from './Layout.svelte'
   import Legend from './Legend.svelte'
   import Shell from './Shell.svelte'
@@ -9,7 +10,7 @@
     component: Layout,
     parameters: {
       layout: 'padded',
-      controls: { exclude: ['children', 'hideInEditor'] },
+      controls: { exclude: ['children', 'fontUrls', 'hideInEditor'] },
     },
   })
 </script>
@@ -26,6 +27,18 @@
           ]}
         />
       </Shell>
+    </Layout>
+  {/snippet}
+</Story>
+
+<Story name="Additional font">
+  {#snippet template()}
+    <Layout fontUrls={[fontUrl.chenYuluoyanThin]}>
+      <p
+        style:font-family="'ChenYuluoyan-2.0-Thin', 'Noto Sans TC', sans-serif"
+      >
+        辰宇落雁
+      </p>
     </Layout>
   {/snippet}
 </Story>

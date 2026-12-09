@@ -2,7 +2,7 @@
   import type { ComponentProps } from 'svelte'
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import TextDiff from './TextDiff.svelte'
-  import { fontStylesheetUrl } from '../../utils/fonts'
+  import { fontUrl } from '../../utils/fonts'
 
   const { Story } = defineMeta({
     title: 'UI/TextDiff',
@@ -24,7 +24,7 @@
 </script>
 
 <svelte:head>
-  <link rel="stylesheet" href={fontStylesheetUrl} />
+  <link rel="stylesheet" href={fontUrl.default} />
 </svelte:head>
 
 {#snippet template(args: ComponentProps<typeof TextDiff>)}

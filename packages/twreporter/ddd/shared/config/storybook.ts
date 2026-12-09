@@ -1,7 +1,7 @@
 import { existsSync, globSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
-import { fontStylesheetUrl } from '../src/utils/fonts.ts'
+import { fontUrl } from '../src/utils/fonts.ts'
 import type { StorybookConfig } from '@storybook/svelte-vite'
 
 const require = createRequire(import.meta.url)
@@ -41,7 +41,7 @@ export function createStorybookConfig(
     previewHead: (head) => `${head}
       <link rel="preconnect" href="https://fonts.googleapis.com">
       <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
-      <link rel="stylesheet" href="${fontStylesheetUrl}" crossorigin="anonymous">
+      <link rel="stylesheet" href="${fontUrl.default}" crossorigin="anonymous">
       <style>body { font-family: 'Roboto Slab', 'Noto Sans TC', sans-serif; }</style>`,
     viteFinal(config) {
       config.publicDir = false

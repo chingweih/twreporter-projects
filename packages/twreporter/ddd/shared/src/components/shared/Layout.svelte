@@ -27,16 +27,18 @@
 <script lang="ts">
   import { QueryClientProvider } from '@tanstack/svelte-query'
   import type { Snippet } from 'svelte'
-  import { fontStylesheetUrl } from '../../utils/fonts'
+  import { fontLinks } from '../../utils/fonts'
   import { keystoneEditorDomains } from '../../utils/domains'
 
   const {
     children,
+    fontUrls = [],
     hideInEditor = false,
     queryClient = createLayoutQueryClient(),
     theme,
   }: {
     children: Snippet
+    fontUrls?: string[]
     hideInEditor?: boolean
     queryClient?: QueryClient
     theme?: ThemeOverrides
@@ -48,17 +50,31 @@
 
   // Share the font links across bundles before child charts measure text.
   if (typeof document !== 'undefined') {
-    for (const [rel, href, crossOrigin] of [
-      ['preconnect', 'https://fonts.googleapis.com', ''],
-      ['preconnect', 'https://fonts.gstatic.com', 'anonymous'],
-      ['stylesheet', fontStylesheetUrl, 'anonymous'],
-    ]) {
-      if (document.head.querySelector(`link[rel="${rel}"][href="${href}"]`))
+    // svelte-ignore state_referenced_locally
+    for (const fontLink of fontLinks(fontUrls)) {
+      if (fontLink.kind === 'font-face') {
+        if (
+          document.head.querySelector(`style[data-font-url="${fontLink.href}"]`)
+        ) {
+          continue
+        }
+        const style = document.createElement('style')
+        style.dataset.fontUrl = fontLink.href
+        style.textContent = fontLink.css
+        document.head.append(style)
         continue
+      }
+      if (
+        document.head.querySelector(
+          `link[rel="${fontLink.kind}"][href="${fontLink.href}"]`,
+        )
+      ) {
+        continue
+      }
       const link = document.createElement('link')
-      link.rel = rel
-      link.href = href
-      if (crossOrigin) link.crossOrigin = crossOrigin
+      link.rel = fontLink.kind
+      link.href = fontLink.href
+      if (fontLink.crossOrigin) link.crossOrigin = fontLink.crossOrigin
       document.head.append(link)
     }
   }
