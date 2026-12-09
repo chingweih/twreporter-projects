@@ -33,10 +33,7 @@ export function IframePreview({
   ...props
 }: ComponentProps<'iframe'> & {
   revision: number
-  annotation: Omit<
-    UseAnnotationOptions,
-    'viewportWidth' | 'canvasWidth' | 'canvasHeight' | 'scale'
-  >
+  annotation: Omit<UseAnnotationOptions, 'viewportWidth' | 'scale'>
   isReady: boolean
   viewportWidth: number | undefined
   onViewportWidthChange: (width: number | undefined) => void
@@ -70,8 +67,6 @@ export function IframePreview({
   const annotation = useAnnotation({
     ...annotationOptions,
     viewportWidth: width,
-    canvasWidth,
-    canvasHeight,
     scale,
   })
   const { activeThreadId, documentVersion, layoutRevision } = annotation

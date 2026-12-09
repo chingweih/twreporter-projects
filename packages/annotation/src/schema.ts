@@ -1,17 +1,19 @@
 import { z } from 'zod'
 
-const normalizedCoordinateSchema = z.number().min(0).max(1)
+// Page CSS pixels at the thread's viewport width.
+const pageCoordinateSchema = z.number()
+const pageSizeSchema = z.number().nonnegative()
 
 const annotationPointSchema = z.object({
-  x: normalizedCoordinateSchema,
-  y: normalizedCoordinateSchema,
+  x: pageCoordinateSchema,
+  y: pageCoordinateSchema,
 })
 
 const annotationRectSchema = z.object({
-  x: normalizedCoordinateSchema,
-  y: normalizedCoordinateSchema,
-  width: normalizedCoordinateSchema,
-  height: normalizedCoordinateSchema,
+  x: pageCoordinateSchema,
+  y: pageCoordinateSchema,
+  width: pageSizeSchema,
+  height: pageSizeSchema,
 })
 
 const annotationElementSchema = z.object({

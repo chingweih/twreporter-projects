@@ -5,8 +5,6 @@ export const ANNOTATION_BRIDGE_CHANNEL = '@data-reporter/annotation'
 export type BridgeMetrics = {
   scrollX: number
   scrollY: number
-  scrollWidth: number
-  scrollHeight: number
 }
 
 export type BridgeTarget = {

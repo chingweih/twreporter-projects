@@ -8,10 +8,9 @@ import type {
 
 const VIEWPORT_MATCH_TOLERANCE_PX = 24
 
-/** Scrollable content size and offset, in canvas pixels. */
-export interface ContentMetrics {
-  readonly width: number
-  readonly height: number
+/** How the page is shown on the canvas: zoom, and scroll offset in page pixels. */
+export interface PageView {
+  readonly scale: number
   readonly scrollX: number
   readonly scrollY: number
 }
@@ -28,19 +27,18 @@ export function isReflowedAtWidth(
   )
 }
 
-export function clamp01(value: number): number {
-  return Math.min(1, Math.max(0, value))
-}
-
-export function normalizeRect(
+export function rectFromPoints(
   start: AnnotationPoint,
   end: AnnotationPoint,
 ): AnnotationRect {
-  const x = clamp01(Math.min(start.x, end.x))
-  const y = clamp01(Math.min(start.y, end.y))
-  const right = clamp01(Math.max(start.x, end.x))
-  const bottom = clamp01(Math.max(start.y, end.y))
-  return { x, y, width: right - x, height: bottom - y }
+  const x = Math.min(start.x, end.x)
+  const y = Math.min(start.y, end.y)
+  return {
+    x,
+    y,
+    width: Math.max(start.x, end.x) - x,
+    height: Math.max(start.y, end.y) - y,
+  }
 }
 
 export function scaleRect(rect: AnnotationRect, scale: number): AnnotationRect {
@@ -90,43 +88,31 @@ export function unionRects(
 
 export function toCanvasRect(
   rect: AnnotationRect,
-  content: ContentMetrics,
+  view: PageView,
 ): AnnotationRect {
   return {
-    x: rect.x * content.width - content.scrollX,
-    y: rect.y * content.height - content.scrollY,
-    width: rect.width * content.width,
-    height: rect.height * content.height,
-  }
-}
-
-export function toNormalizedRect(
-  rect: AnnotationRect,
-  content: ContentMetrics,
-): AnnotationRect {
-  return {
-    x: clamp01((rect.x + content.scrollX) / content.width),
-    y: clamp01((rect.y + content.scrollY) / content.height),
-    width: clamp01(rect.width / content.width),
-    height: clamp01(rect.height / content.height),
+    x: (rect.x - view.scrollX) * view.scale,
+    y: (rect.y - view.scrollY) * view.scale,
+    width: rect.width * view.scale,
+    height: rect.height * view.scale,
   }
 }
 
 function toCanvasPoints(
   points: readonly AnnotationPoint[],
-  content: ContentMetrics,
+  view: PageView,
 ): [number, number][] {
   return points.map((point) => [
-    point.x * content.width - content.scrollX,
-    point.y * content.height - content.scrollY,
+    (point.x - view.scrollX) * view.scale,
+    (point.y - view.scrollY) * view.scale,
   ])
 }
 
 export function strokeCanvasBounds(
   stroke: AnnotationStroke,
-  content: ContentMetrics,
+  view: PageView,
 ): AnnotationRect {
-  const points = toCanvasPoints(stroke.points, content)
+  const points = toCanvasPoints(stroke.points, view)
   const padding = stroke.width + 4
   const xs = points.map(([x]) => x)
   const ys = points.map(([, y]) => y)
@@ -143,12 +129,11 @@ export function strokeCanvasBounds(
 export function strokeCanvasPath(
   points: readonly AnnotationPoint[],
   strokeWidth: number,
-  content: ContentMetrics,
-  scale: number,
+  view: PageView,
 ): string {
   if (points.length < 2) return ''
-  const outline = getStroke(toCanvasPoints(points, content), {
-    size: Math.max(3, strokeWidth * 1.4 * scale),
+  const outline = getStroke(toCanvasPoints(points, view), {
+    size: Math.max(3, strokeWidth * 1.4 * view.scale),
     thinning: 0.35,
     smoothing: 0.5,
     streamline: 0.5,

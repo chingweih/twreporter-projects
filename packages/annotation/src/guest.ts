@@ -64,16 +64,6 @@ const hitTest = (x: number, y: number): BridgeTarget | null => {
   return null
 }
 
-const metrics = () => {
-  const root = document.scrollingElement ?? document.documentElement
-  return {
-    scrollX: root.scrollLeft,
-    scrollY: root.scrollTop,
-    scrollWidth: Math.max(window.innerWidth, root.scrollWidth),
-    scrollHeight: Math.max(window.innerHeight, root.scrollHeight),
-  }
-}
-
 const trackedRects = () =>
   Object.fromEntries(
     tracked.map((selector) => {
@@ -165,7 +155,12 @@ function scheduleLayout() {
   layoutScheduled = true
   requestAnimationFrame(() => {
     layoutScheduled = false
-    void host?.layout(metrics(), trackedRects()).catch(() => {})
+    void host
+      ?.layout(
+        { scrollX: window.scrollX, scrollY: window.scrollY },
+        trackedRects(),
+      )
+      .catch(() => {})
   })
 }
 

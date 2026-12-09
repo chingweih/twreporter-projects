@@ -9,16 +9,14 @@ import {
   useState,
 } from 'react'
 import {
-  type ContentMetrics,
-  clamp01,
-  normalizeRect,
+  type PageView,
   pointInsideRect,
+  rectFromPoints,
   rectsOverlapClosely,
   scaleRect,
   strokeCanvasBounds,
   strokeCanvasPath,
   toCanvasRect,
-  toNormalizedRect,
   unionRects,
 } from './geometry'
 import {
@@ -44,8 +42,6 @@ const STROKE_BASE_WIDTH = 4
 const EMPTY_LAYOUT = {
   scrollX: 0,
   scrollY: 0,
-  scrollWidth: 0,
-  scrollHeight: 0,
   revision: 0,
 }
 const TOOL_KEYS: Partial<Record<string, AnnotationTool>> = {
@@ -73,8 +69,6 @@ export interface UseAnnotationOptions {
   /** Threads to draw; the caller decides which ones are visible. */
   readonly threads: readonly AnnotationThread[]
   readonly viewportWidth: number
-  readonly canvasWidth: number
-  readonly canvasHeight: number
   readonly scale: number
   readonly enabled: boolean
   readonly activeThreadId: string | null
@@ -94,8 +88,6 @@ export function useAnnotation({
   target,
   threads,
   viewportWidth,
-  canvasWidth,
-  canvasHeight,
   scale,
   enabled,
   activeThreadId,
@@ -137,11 +129,10 @@ export function useAnnotation({
       item.kind === 'stroke' ? [item.mark] : [],
     ),
   }
-  const content: ContentMetrics = {
-    width: Math.max(canvasWidth, layout.scrollWidth * scale),
-    height: Math.max(canvasHeight, layout.scrollHeight * scale),
-    scrollX: layout.scrollX * scale,
-    scrollY: layout.scrollY * scale,
+  const view: PageView = {
+    scale,
+    scrollX: layout.scrollX,
+    scrollY: layout.scrollY,
   }
 
   const updateGesture = (next: Gesture | null) => {
@@ -163,12 +154,16 @@ export function useAnnotation({
   }
 
   const applyPick = (picked: BridgeTarget | null, additive: boolean) => {
-    if (!picked || content.width <= 0 || content.height <= 0) return
+    if (!picked) return
     const mark = {
       id: crypto.randomUUID(),
       selector: picked.selector,
       label: picked.label,
-      rect: toNormalizedRect(scaleRect(picked.rect, scale), content),
+      rect: {
+        ...picked.rect,
+        x: picked.rect.x + layout.scrollX,
+        y: picked.rect.y + layout.scrollY,
+      },
     }
     setDraft((current) => {
       const existing = current.find(
@@ -298,17 +293,16 @@ export function useAnnotation({
 
   const resolveElementRect = (mark: AnnotationElementMark): AnnotationRect => {
     const live = trackedRects[mark.selector]
-    return live ? scaleRect(live, scale) : toCanvasRect(mark.rect, content)
+    return live ? scaleRect(live, scale) : toCanvasRect(mark.rect, view)
   }
 
-  const resolveRegionRect = (rect: AnnotationRect) =>
-    toCanvasRect(rect, content)
+  const resolveRegionRect = (rect: AnnotationRect) => toCanvasRect(rect, view)
 
   const resolveMarksBounds = (marks: AnnotationMarks) =>
     unionRects([
       ...marks.elements.map(resolveElementRect),
-      ...marks.regions.map((region) => toCanvasRect(region.rect, content)),
-      ...marks.strokes.map((stroke) => strokeCanvasBounds(stroke, content)),
+      ...marks.regions.map((region) => toCanvasRect(region.rect, view)),
+      ...marks.strokes.map((stroke) => strokeCanvasBounds(stroke, view)),
     ])
 
   const readPointer = (event: PointerEvent<HTMLElement>) => {
@@ -318,10 +312,7 @@ export function useAnnotation({
     return {
       x,
       y,
-      normalized: {
-        x: clamp01((x + content.scrollX) / content.width),
-        y: clamp01((y + content.scrollY) / content.height),
-      },
+      page: { x: x / scale + layout.scrollX, y: y / scale + layout.scrollY },
     }
   }
   type Pointer = ReturnType<typeof readPointer>
@@ -346,9 +337,9 @@ export function useAnnotation({
         case 'element':
           return resolveElementRect(item.mark)
         case 'region':
-          return toCanvasRect(item.mark.rect, content)
+          return toCanvasRect(item.mark.rect, view)
         case 'stroke':
-          return strokeCanvasBounds(item.mark, content)
+          return strokeCanvasBounds(item.mark, view)
       }
     }
     setDraft((current) => {
@@ -375,10 +366,10 @@ export function useAnnotation({
       tool === 'region'
         ? {
             kind: 'region',
-            start: pointer.normalized,
-            current: pointer.normalized,
+            start: pointer.page,
+            current: pointer.page,
           }
-        : { kind: 'draw', points: [pointer.normalized] },
+        : { kind: 'draw', points: [pointer.page] },
     )
   }
 
@@ -392,22 +383,22 @@ export function useAnnotation({
     }
     event.preventDefault()
     if (gesture.kind === 'region') {
-      updateGesture({ ...gesture, current: pointer.normalized })
+      updateGesture({ ...gesture, current: pointer.page })
       return
     }
     const last = gesture.points.at(-1)
     if (
       last &&
       Math.hypot(
-        (pointer.normalized.x - last.x) * content.width,
-        (pointer.normalized.y - last.y) * content.height,
+        (pointer.page.x - last.x) * scale,
+        (pointer.page.y - last.y) * scale,
       ) < 2
     ) {
       return
     }
     updateGesture({
       kind: 'draw',
-      points: [...gesture.points, pointer.normalized],
+      points: [...gesture.points, pointer.page],
     })
   }
 
@@ -428,10 +419,10 @@ export function useAnnotation({
       ])
       return
     }
-    const rect = normalizeRect(gesture.start, gesture.current)
+    const rect = rectFromPoints(gesture.start, gesture.current)
     if (
-      rect.width * content.width < MIN_REGION_PX ||
-      rect.height * content.height < MIN_REGION_PX
+      rect.width * scale < MIN_REGION_PX ||
+      rect.height * scale < MIN_REGION_PX
     ) {
       return
     }
@@ -444,10 +435,10 @@ export function useAnnotation({
       ?.scrollTo({
         selector: marks.elements[0]?.selector,
         x: bounds
-          ? (bounds.x + bounds.width / 2 + content.scrollX) / scale
+          ? (bounds.x + bounds.width / 2) / scale + layout.scrollX
           : undefined,
         y: bounds
-          ? (bounds.y + bounds.height / 2 + content.scrollY) / scale
+          ? (bounds.y + bounds.height / 2) / scale + layout.scrollY
           : undefined,
       })
       .catch(() => {})
@@ -496,8 +487,8 @@ export function useAnnotation({
     liveRect:
       liveGesture?.kind === 'region'
         ? toCanvasRect(
-            normalizeRect(liveGesture.start, liveGesture.current),
-            content,
+            rectFromPoints(liveGesture.start, liveGesture.current),
+            view,
           )
         : null,
     liveStroke: liveGesture?.kind === 'draw' ? liveGesture.points : null,
@@ -532,7 +523,7 @@ export function useAnnotation({
     getStrokePath: (
       points: readonly AnnotationPoint[],
       strokeWidth = STROKE_BASE_WIDTH,
-    ) => strokeCanvasPath(points, strokeWidth, content, scale),
+    ) => strokeCanvasPath(points, strokeWidth, view),
     scrollToMarks,
   }
 }
