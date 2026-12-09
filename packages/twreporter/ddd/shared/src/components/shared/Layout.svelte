@@ -52,18 +52,6 @@
   if (typeof document !== 'undefined') {
     // svelte-ignore state_referenced_locally
     for (const fontLink of fontLinks(fontUrls)) {
-      if (fontLink.kind === 'font-face') {
-        if (
-          document.head.querySelector(`style[data-font-url="${fontLink.href}"]`)
-        ) {
-          continue
-        }
-        const style = document.createElement('style')
-        style.dataset.fontUrl = fontLink.href
-        style.textContent = fontLink.css
-        document.head.append(style)
-        continue
-      }
       if (
         document.head.querySelector(
           `link[rel="${fontLink.kind}"][href="${fontLink.href}"]`,
