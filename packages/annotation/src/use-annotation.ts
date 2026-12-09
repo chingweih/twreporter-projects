@@ -286,9 +286,7 @@ export function useAnnotation({
       page: { x: x / scale + layout.scrollX, y: y / scale + layout.scrollY },
     }
   }
-  type Pointer = ReturnType<typeof readPointer>
-
-  const hitTest = (pointer: Pointer) =>
+  const hitTest = (pointer: ReturnType<typeof readPointer>) =>
     guest
       ? guest.hitTest(pointer.x / scale, pointer.y / scale).catch(() => null)
       : Promise.resolve(null)

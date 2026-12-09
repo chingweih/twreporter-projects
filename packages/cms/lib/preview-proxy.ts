@@ -104,9 +104,10 @@ function prepareSandboxedHtml(
   proxyOriginPrefix: string,
   guestScript: string,
 ): string {
-  const rewritten = html
-    .replaceAll(/(url\(\s*['"]?)\/(?!\/)/gi, `$1${proxyOriginPrefix}/`)
-    .replaceAll(/((?:src|href)=['"])\/(?!\/)/gi, `$1${proxyOriginPrefix}/`)
+  const rewritten = html.replaceAll(
+    /((?:src|href)=['"])\/(?!\/)/gi,
+    `$1${proxyOriginPrefix}/`,
+  )
   const scriptTag = `<script>${guestScript}</script>`
   if (/<head[^>]*>/i.test(rewritten)) {
     return rewritten.replace(/<head[^>]*>/i, (match) => `${match}${scriptTag}`)
@@ -157,35 +158,36 @@ async function sendSandboxedUpstream(
       "sandbox allow-scripts; frame-ancestors 'self'",
     )
 
-  if (contentType.includes('text/html')) {
-    const raw = await readBoundedBuffer(response, MAX_PROXY_HTML_BYTES)
-    if (!raw) {
-      res.status(502).end()
-      return
-    }
-    const proxyOriginPrefix = previewProxyOriginPath(
-      upstream.protocol.slice(0, -1),
-      upstream.host,
-      token,
-    )
-    res
-      .type('html')
-      .send(
-        prepareSandboxedHtml(
-          raw.toString('utf8'),
-          proxyOriginPrefix,
-          await guestScript,
-        ),
-      )
-    return
-  }
-
-  const asset = await readBoundedBuffer(response, MAX_PROXY_ASSET_BYTES)
-  if (!asset) {
+  const isHtml = contentType.includes('text/html')
+  const body = await readBoundedBuffer(
+    response,
+    isHtml ? MAX_PROXY_HTML_BYTES : MAX_PROXY_ASSET_BYTES,
+  )
+  if (!body) {
     res.status(502).end()
     return
   }
-  res.set('Content-Type', contentType).send(asset)
+  if (!isHtml && !contentType.includes('text/css')) {
+    res.set('Content-Type', contentType).send(body)
+    return
+  }
+
+  const proxyOriginPrefix = previewProxyOriginPath(
+    upstream.protocol.slice(0, -1),
+    upstream.host,
+    token,
+  )
+  // CSS resolves root-relative url() against the CMS origin, not the proxy path.
+  const text = body
+    .toString('utf8')
+    .replaceAll(/(url\(\s*['"]?)\/(?!\/)/gi, `$1${proxyOriginPrefix}/`)
+  if (!isHtml) {
+    res.set('Content-Type', contentType).send(text)
+    return
+  }
+  res
+    .type('html')
+    .send(prepareSandboxedHtml(text, proxyOriginPrefix, await guestScript))
 }
 
 export function registerPreviewProxy(app: express.Express, context: Context) {
