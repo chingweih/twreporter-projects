@@ -65,6 +65,7 @@
     "papaparse": "^5.5.4",
     "penpal": "8.0.1",
     "svelte-maplibre-gl": "2.2.1",
+    "svg-path-commander": "2.3.5",
     "zod": "^4.1.12"
   }
 }
