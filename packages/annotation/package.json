@@ -1,0 +1,32 @@
+{
+  "name": "@data-reporter/annotation",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.ts",
+    "./guest": "./src/guest.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@floating-ui/react-dom": "^2.1.9",
+    "@medv/finder": "^4.0.2",
+    "penpal": "^8.0.1",
+    "perfect-freehand": "^1.2.3",
+    "zod": "^4.4.3"
+  },
+  "peerDependencies": {
+    "react": ">=19.2.0",
+    "react-dom": ">=19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "~19.2.3",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "typescript": "^6.0.0"
+  }
+}

@@ -1,13 +1,12 @@
 import { FieldPrimitive } from '@keystar/ui/field'
-import { ScrollView } from '@keystar/ui/layout'
+import { VStack } from '@keystar/ui/layout'
 import { css, tokenSchema } from '@keystar/ui/style'
-import {
-  type controller,
-  Field as JsonField,
-} from '@keystone-6/core/fields/types/json/views'
+import { TextArea } from '@keystar/ui/text-field'
+import type { controller } from '@keystone-6/core/fields/types/json/views'
 import type { FieldProps } from '@keystone-6/core/types'
 import Form from '@rjsf/core'
 import validator from '@rjsf/validator-ajv8'
+import { useEffect, useRef } from 'react'
 import { extractUiSchema } from '../../lib/graph-config'
 import { decodeJson, jsonObjectSchema } from '../../lib/json'
 import { ColorPicker } from './components/color-picker'
@@ -15,24 +14,38 @@ import {
   graphConfigFields,
   graphConfigTemplates,
 } from './components/graph-config-templates'
+import { JsonDisclosure } from './components/json-disclosure'
 import { useGraphicSync } from './use-graphic-sync'
 
 const formStyles = css({
   display: 'grid',
-  gap: tokenSchema.size.space.xlarge,
+  gap: tokenSchema.size.space.large,
   '& fieldset': {
     border: 0,
     display: 'grid',
-    gap: tokenSchema.size.space.large,
+    gap: tokenSchema.size.space.medium,
     margin: 0,
     minInlineSize: 0,
     padding: 0,
   },
-  '& .form-group': { display: 'grid', gap: tokenSchema.size.space.regular },
+  '& > .form-group > fieldset > legend': {
+    display: 'none',
+  },
+  '& .form-group': { display: 'grid', gap: tokenSchema.size.space.small },
+  '& .field-boolean': {
+    display: 'flex',
+    flexDirection: 'column',
+  },
+  '& .field-boolean > .field-description': {
+    order: 2,
+  },
+  '& .field-boolean > .checkbox': {
+    order: 1,
+  },
   '& p': { margin: 0 },
   '& .array-item-list': {
     display: 'grid',
-    gap: tokenSchema.size.space.medium,
+    gap: tokenSchema.size.space.small,
   },
   '& .row:not(.array-item-list)': {
     alignItems: 'center',
@@ -45,6 +58,7 @@ const formStyles = css({
     display: 'flex',
     alignItems: 'center',
     gap: tokenSchema.size.space.small,
+    marginBottom: 2,
   },
   '& legend, & label': {
     color: tokenSchema.color.foreground.neutral,
@@ -55,13 +69,13 @@ const formStyles = css({
   '& input, & select, & textarea': {
     backgroundColor: tokenSchema.color.background.canvas,
     border: `${tokenSchema.size.border.regular} solid ${tokenSchema.color.alias.borderIdle}`,
-    borderRadius: 2,
+    borderRadius: 4,
     boxSizing: 'border-box',
     color: tokenSchema.color.foreground.neutral,
     fontFamily: 'inherit',
     fontSize: 12,
     lineHeight: 1.5,
-    minHeight: 28,
+    minHeight: 30,
     padding: '5px 10px',
     width: '100%',
     '&:focus': {
@@ -88,7 +102,7 @@ const formStyles = css({
     alignItems: 'center',
     background: 'transparent',
     border: 0,
-    borderRadius: 0,
+    borderRadius: 4,
     color: tokenSchema.color.foreground.neutralEmphasis,
     cursor: 'pointer',
     display: 'inline-flex',
@@ -106,6 +120,15 @@ const formStyles = css({
       cursor: 'default',
     },
   },
+  '& button.config-add-button': {
+    width: 'auto',
+    height: 28,
+    gap: 4,
+    paddingInline: 8,
+    fontSize: 12,
+    border: `1px solid ${tokenSchema.color.alias.borderIdle}`,
+    color: tokenSchema.color.foreground.neutral,
+  },
   '& button svg': {
     height: tokenSchema.size.icon.regular,
     width: tokenSchema.size.icon.regular,
@@ -116,7 +139,8 @@ const formStyles = css({
     },
   '& .field-description, & .help-block': {
     color: tokenSchema.color.foreground.neutralSecondary,
-    fontSize: tokenSchema.typography.text.small.size,
+    fontSize: 11,
+    lineHeight: 1.4,
   },
   '& .text-danger, & .error-detail': {
     color: tokenSchema.color.foreground.critical,
@@ -175,46 +199,41 @@ const formStyles = css({
 export function Field(props: FieldProps<typeof controller>) {
   const { field, itemValue, onChange, value } = props
   useGraphicSync('config', { itemValue, onChange })
+  const mountedRef = useRef(false)
+  useEffect(() => {
+    mountedRef.current = true
+  }, [])
   const schema = decodeJson(
     String(itemValue.schema ?? ''),
     jsonObjectSchema,
     {},
   )
   const formData = decodeJson(value || '{}', jsonObjectSchema.nullable(), null)
+  const rawJsonValue =
+    formData !== null && !value.includes('\n')
+      ? JSON.stringify(formData, null, 2)
+      : value
 
   return (
     <FieldPrimitive
       label={field.label}
       description={field.description ?? undefined}
     >
-      <ScrollView
-        UNSAFE_style={{
-          maxHeight: `calc(100vh - ${64 + 24 + 54 + 24 + 64 + 30}px)`,
-        }}
-      >
-        <details
-          className={css({
-            marginBottom: tokenSchema.size.space.large,
-            '& summary': {
-              cursor: 'pointer',
-              fontSize: 12,
-              marginBottom: tokenSchema.size.space.regular,
-            },
-            '& textarea': {
-              borderRadius: 2,
-              fontSize: 12,
-              minHeight: 240,
-              padding: '5px 10px',
-            },
-          })}
-        >
-          <summary>編輯 config.json</summary>
-          <JsonField
-            {...props}
-            autoFocus={false}
-            forceValidation={props.forceValidation || formData === null}
+      <VStack gap="medium">
+        <JsonDisclosure label="原始 JSON">
+          <TextArea
+            aria-label="原始 JSON"
+            errorMessage={
+              props.forceValidation || formData === null
+                ? 'Invalid JSON'
+                : undefined
+            }
+            isReadOnly={!onChange}
+            minHeight="scale.2400"
+            value={rawJsonValue}
+            onChange={onChange}
           />
-        </details>
+        </JsonDisclosure>
         {formData && (
           <Form
             className={formStyles}
@@ -236,10 +255,16 @@ export function Field(props: FieldProps<typeof controller>) {
             templates={graphConfigTemplates}
             widgets={{ color: ColorPicker }}
             validator={validator}
-            onChange={({ formData }) => onChange?.(JSON.stringify(formData))}
+            onChange={({ formData: nextFormData }) => {
+              if (!mountedRef.current || !onChange) return
+              if (JSON.stringify(nextFormData) === JSON.stringify(formData)) {
+                return
+              }
+              onChange(JSON.stringify(nextFormData, null, 2))
+            }}
           />
         )}
-      </ScrollView>
+      </VStack>
     </FieldPrimitive>
   )
 }

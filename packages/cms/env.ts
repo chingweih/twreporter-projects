@@ -1,4 +1,19 @@
 import { z } from 'zod'
+import { defaultPreviewProxyOrigins } from './constants/components'
+
+const previewProxyOriginsSchema = z
+  .string()
+  .optional()
+  .transform((value) =>
+    value
+      ? value
+          .split(',')
+          .map((item) => item.trim())
+          .filter(Boolean)
+      : [...defaultPreviewProxyOrigins],
+  )
+  .pipe(z.array(z.url()).min(1))
+  .transform((urls) => urls.map((url) => new URL(url).origin))
 
 const envSchema = z
   .object({
@@ -9,6 +24,7 @@ const envSchema = z
     STORAGE_PATH: z.string().min(1).default('./storage'),
     STORAGE_BASE_URL: z.url().optional(),
     FIGMA_ACCESS_TOKEN: z.string().min(1).optional(),
+    PREVIEW_PROXY_ALLOWED_ORIGINS: previewProxyOriginsSchema,
   })
   .refine((env) => env.NODE_ENV !== 'production' || env.STORAGE_BUCKET, {
     path: ['STORAGE_BUCKET'],
@@ -25,8 +41,13 @@ const envSchema = z
 
 type Env = z.infer<typeof envSchema>
 
+// SAFETY: When SKIP_ENV_VALIDATION=1 during build/generate, runtime env vars
+// are absent; default PREVIEW_PROXY_ALLOWED_ORIGINS keeps config evaluation safe.
 export const env = (
   process.env.SKIP_ENV_VALIDATION === '1'
-    ? process.env
+    ? {
+        ...process.env,
+        PREVIEW_PROXY_ALLOWED_ORIGINS: [...defaultPreviewProxyOrigins],
+      }
     : envSchema.parse(process.env)
 ) as Env

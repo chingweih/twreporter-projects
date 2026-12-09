@@ -100,20 +100,21 @@ function ArrayFieldItemTemplate(props: ArrayFieldItemTemplateProps) {
   )
 }
 
-const iconButton = (src: typeof plusIcon, label: string) =>
-  function FormIconButton({
-    icon,
-    iconType,
-    registry,
-    uiSchema,
-    ...props
-  }: IconButtonProps) {
-    return (
-      <button {...props} aria-label={label} type="button">
-        <Icon src={src} />
-      </button>
-    )
-  }
+function FormIconButton({
+  src,
+  label,
+  icon,
+  iconType,
+  registry,
+  uiSchema,
+  ...props
+}: IconButtonProps & { src: typeof plusIcon; label: string }) {
+  return (
+    <button {...props} aria-label={label} type="button">
+      <Icon src={src} />
+    </button>
+  )
+}
 
 export const graphConfigTemplates = {
   ArrayFieldItemTemplate,
@@ -144,12 +145,32 @@ export const graphConfigTemplates = {
     )
   },
   ButtonTemplates: {
-    AddButton: iconButton(plusIcon, '新增'),
-    CopyButton: iconButton(copyIcon, '複製'),
-    MoveDownButton: iconButton(chevronDownIcon, '下移'),
-    MoveUpButton: iconButton(chevronUpIcon, '上移'),
-    RemoveButton: iconButton(trash2Icon, '移除'),
-    ClearButton: iconButton(eraserIcon, '清除'),
+    AddButton: ({ icon, iconType, registry, uiSchema, ...props }) => (
+      <button
+        {...props}
+        className={`config-add-button ${props.className ?? ''}`}
+        aria-label="新增項目"
+        type="button"
+      >
+        <Icon src={plusIcon} />
+        <span>新增</span>
+      </button>
+    ),
+    CopyButton: (props) => (
+      <FormIconButton {...props} src={copyIcon} label="複製" />
+    ),
+    MoveDownButton: (props) => (
+      <FormIconButton {...props} src={chevronDownIcon} label="下移" />
+    ),
+    MoveUpButton: (props) => (
+      <FormIconButton {...props} src={chevronUpIcon} label="上移" />
+    ),
+    RemoveButton: (props) => (
+      <FormIconButton {...props} src={trash2Icon} label="移除" />
+    ),
+    ClearButton: (props) => (
+      <FormIconButton {...props} src={eraserIcon} label="清除" />
+    ),
     SubmitButton: () => <></>,
   },
 } satisfies NonNullable<FormProps['templates']>

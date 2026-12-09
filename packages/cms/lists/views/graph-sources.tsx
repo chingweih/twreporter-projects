@@ -1,10 +1,10 @@
 import { ActionButton, Button } from '@keystar/ui/button'
-import { Dialog, DialogTrigger } from '@keystar/ui/dialog'
+import { Dialog, DialogTrigger, useDialogContainer } from '@keystar/ui/dialog'
 import { FieldPrimitive } from '@keystar/ui/field'
 import { Icon } from '@keystar/ui/icon'
 import { plusIcon } from '@keystar/ui/icon/icons/plusIcon'
-import { HStack, Surface, VStack } from '@keystar/ui/layout'
-import { Content } from '@keystar/ui/slots'
+import { HStack, VStack } from '@keystar/ui/layout'
+import { Content, Footer } from '@keystar/ui/slots'
 import { tokenSchema } from '@keystar/ui/style'
 import { Item, TabList, TabPanels, Tabs } from '@keystar/ui/tabs'
 import { TextField } from '@keystar/ui/text-field'
@@ -87,39 +87,37 @@ function SourceEditor({
   const removeColumn = (column: number) =>
     setMatrix(matrix.map((row) => row.filter((_, index) => index !== column)))
   return (
-    <Surface
-      border="neutral"
-      borderRadius="medium"
-      minWidth={0}
-      padding="large"
-    >
-      <VStack gap="large" minWidth={0}>
-        <HStack alignItems="end" justifyContent="space-between">
-          <TextField
-            description="Use lowercase words separated by single hyphens."
-            isRequired
-            isReadOnly={!onChange}
-            label="Source ID"
-            value={source.id}
-            onChange={(value) => onChange?.({ ...source, id: value })}
-          />
-          {onRemove && (
-            <Button prominence="low" tone="critical" onPress={onRemove}>
-              Remove source
-            </Button>
-          )}
-        </HStack>
-        <SourceTable
-          rows={matrix}
-          onCellCommit={onChange && setCell}
-          onPaste={paste}
-          onRemoveRow={
-            onChange &&
-            ((row) => setMatrix(matrix.filter((_, index) => index !== row)))
-          }
-          onRemoveColumn={onChange && removeColumn}
+    <VStack gap="medium" minWidth={0}>
+      <HStack alignItems="end" justifyContent="space-between" gap="regular">
+        <TextField
+          isRequired
+          isReadOnly={!onChange}
+          label="資料 ID"
+          value={source.id}
+          onChange={(value) => onChange?.({ ...source, id: value })}
         />
-        {onChange && (
+        {onRemove && (
+          <Button prominence="low" tone="critical" onPress={onRemove}>
+            移除資料
+          </Button>
+        )}
+      </HStack>
+      <SourceTable
+        rows={matrix}
+        onCellCommit={onChange && setCell}
+        onPaste={paste}
+        onRemoveRow={
+          onChange &&
+          ((row) => setMatrix(matrix.filter((_, index) => index !== row)))
+        }
+        onRemoveColumn={onChange && removeColumn}
+      />
+      {onChange && (
+        <HStack
+          gap="regular"
+          alignItems="center"
+          justifyContent="space-between"
+        >
           <HStack gap="regular">
             <ActionButton
               onPress={() =>
@@ -130,18 +128,134 @@ function SourceEditor({
               }
             >
               <Icon src={plusIcon} />
-              <Text>Add row</Text>
+              <Text>新增列</Text>
             </ActionButton>
             <ActionButton
               onPress={() => setMatrix(matrix.map((row) => [...row, '']))}
             >
               <Icon src={plusIcon} />
-              <Text>Add column</Text>
+              <Text>新增欄</Text>
             </ActionButton>
           </HStack>
-        )}
-      </VStack>
-    </Surface>
+          <Text size="small" color="neutralSecondary">
+            可在任一儲存格貼上 CSV 或 Google Sheets 資料
+          </Text>
+        </HStack>
+      )}
+    </VStack>
+  )
+}
+
+function SourcesDialog({
+  title,
+  sources,
+  activeSource,
+  setActiveSource,
+  dialogRef,
+  commitCell,
+  onChange,
+  setSources,
+}: {
+  title: string
+  sources: GraphSources
+  activeSource: number
+  setActiveSource: (next: number) => void
+  dialogRef: React.RefObject<HTMLDivElement | null>
+  commitCell: () => void
+  onChange?: (next: string) => void
+  setSources: (next: GraphSources) => void
+}) {
+  const { dismiss } = useDialogContainer()
+  return (
+    <Dialog
+      ref={dialogRef}
+      size="large"
+      UNSAFE_style={{
+        width: '90vw',
+        backgroundColor: tokenSchema.color.background.surface,
+      }}
+    >
+      <Heading>{title}</Heading>
+      <Content>
+        <VStack gap="medium">
+          <HStack justifyContent="end">
+            {onChange && (
+              <ActionButton
+                onPress={() => {
+                  commitCell()
+                  setSources([
+                    ...sources,
+                    { id: `source-${sources.length + 1}`, data: '' },
+                  ])
+                  setActiveSource(sources.length)
+                }}
+              >
+                <Icon src={plusIcon} />
+                <Text>新增資料</Text>
+              </ActionButton>
+            )}
+          </HStack>
+          {sources.length > 0 && (
+            <Tabs
+              aria-label="CSV 資料"
+              selectedKey={String(Math.min(activeSource, sources.length - 1))}
+              onSelectionChange={(key) => {
+                commitCell()
+                setActiveSource(Number(key))
+              }}
+            >
+              <TabList>
+                {sources.map((source, index) => (
+                  <Item key={String(index)}>
+                    {source.id || `資料 ${index + 1}`}
+                  </Item>
+                ))}
+              </TabList>
+              <TabPanels
+                UNSAFE_style={{ paddingTop: tokenSchema.size.space.medium }}
+              >
+                {sources.map((source, index) => (
+                  <Item key={String(index)}>
+                    <SourceEditor
+                      source={source}
+                      onChange={
+                        onChange &&
+                        ((next) =>
+                          setSources(
+                            sources.map((item, i) =>
+                              i === index ? next : item,
+                            ),
+                          ))
+                      }
+                      onRemove={
+                        onChange &&
+                        (() => {
+                          setSources(sources.filter((_, i) => i !== index))
+                          setActiveSource(Math.max(0, index - 1))
+                        })
+                      }
+                    />
+                  </Item>
+                ))}
+              </TabPanels>
+            </Tabs>
+          )}
+        </VStack>
+      </Content>
+      <Footer>
+        <HStack justifyContent="end" width="100%">
+          <Button
+            prominence="high"
+            onPress={() => {
+              commitCell()
+              dismiss()
+            }}
+          >
+            完成
+          </Button>
+        </HStack>
+      </Footer>
+    </Dialog>
   )
 }
 
@@ -163,13 +277,7 @@ export function Field({
   const setSources = (next: GraphSources) => onChange?.(JSON.stringify(next))
 
   return (
-    <FieldPrimitive
-      label={field.label}
-      description={
-        field.description ??
-        'Paste CSV or a range copied from Google Sheets into any cell.'
-      }
-    >
+    <FieldPrimitive label={field.label} description={field.description}>
       <DialogTrigger
         type="modal"
         isDismissable
@@ -177,78 +285,19 @@ export function Field({
           if (!open) commitCell()
         }}
       >
-        <ActionButton>
-          {onChange ? 'Edit sources' : 'View sources'}
+        <ActionButton alignSelf="start">
+          {onChange ? '編輯資料' : '檢視資料'}
         </ActionButton>
-        <Dialog ref={dialogRef} size="large" UNSAFE_style={{ width: '90vw' }}>
-          <Heading>{field.label}</Heading>
-          <Content>
-            <VStack gap="large">
-              {sources.length > 0 && (
-                <Tabs
-                  aria-label="CSV sources"
-                  selectedKey={String(
-                    Math.min(activeSource, sources.length - 1),
-                  )}
-                  onSelectionChange={(key) => {
-                    commitCell()
-                    setActiveSource(Number(key))
-                  }}
-                >
-                  <TabList>
-                    {sources.map((source, index) => (
-                      <Item key={String(index)}>
-                        {source.id || `Source ${index + 1}`}
-                      </Item>
-                    ))}
-                  </TabList>
-                  <TabPanels
-                    UNSAFE_style={{ paddingTop: tokenSchema.size.space.large }}
-                  >
-                    {sources.map((source, index) => (
-                      <Item key={String(index)}>
-                        <SourceEditor
-                          source={source}
-                          onChange={
-                            onChange &&
-                            ((next) =>
-                              setSources(
-                                sources.map((item, i) =>
-                                  i === index ? next : item,
-                                ),
-                              ))
-                          }
-                          onRemove={
-                            onChange &&
-                            (() => {
-                              setSources(sources.filter((_, i) => i !== index))
-                              setActiveSource(Math.max(0, index - 1))
-                            })
-                          }
-                        />
-                      </Item>
-                    ))}
-                  </TabPanels>
-                </Tabs>
-              )}
-              {onChange && (
-                <ActionButton
-                  alignSelf="start"
-                  onPress={() => {
-                    setSources([
-                      ...sources,
-                      { id: crypto.randomUUID(), data: '' },
-                    ])
-                    setActiveSource(sources.length)
-                  }}
-                >
-                  <Icon src={plusIcon} />
-                  <Text>Add source</Text>
-                </ActionButton>
-              )}
-            </VStack>
-          </Content>
-        </Dialog>
+        <SourcesDialog
+          title={field.label}
+          sources={sources}
+          activeSource={activeSource}
+          setActiveSource={setActiveSource}
+          dialogRef={dialogRef}
+          commitCell={commitCell}
+          onChange={onChange}
+          setSources={setSources}
+        />
       </DialogTrigger>
     </FieldPrimitive>
   )

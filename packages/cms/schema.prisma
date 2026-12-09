@@ -11,11 +11,13 @@ generator client {
 }
 
 model User {
-  id        String    @id @default(cuid())
-  name      String    @default("")
-  email     String    @unique @default("")
-  password  String
-  createdAt DateTime? @default(now())
+  id                                 String                   @id @default(cuid())
+  name                               String                   @default("")
+  email                              String                   @unique @default("")
+  password                           String
+  createdAt                          DateTime?                @default(now())
+  from_GraphAnnotation_resolvedBy    GraphAnnotation[]        @relation("GraphAnnotation_resolvedBy")
+  from_GraphAnnotationComment_author GraphAnnotationComment[] @relation("GraphAnnotationComment_author")
 }
 
 model Story {
@@ -29,20 +31,52 @@ model Story {
 }
 
 model Graph {
-  id            String    @id @default(cuid())
-  name          String    @default("")
-  story         Story?    @relation("Graph_story", fields: [storyId], references: [id])
-  storyId       String?   @map("story")
-  previewUrl    String    @default("")
-  schema        Json?     @default("{\"type\":\"object\",\"properties\":{}}")
-  sources       Json?     @default("[]")
-  config        Json?     @default("{}")
-  publishedHash String    @default("")
+  id            String            @id @default(cuid())
+  name          String            @default("")
+  story         Story?            @relation("Graph_story", fields: [storyId], references: [id])
+  storyId       String?           @map("story")
+  previewUrl    String            @default("")
+  schema        Json?             @default("{\"type\":\"object\",\"properties\":{}}")
+  sources       Json?             @default("[]")
+  config        Json?             @default("{}")
+  publishedHash String            @default("")
+  annotations   GraphAnnotation[] @relation("GraphAnnotation_graph")
   publishedAt   DateTime?
-  createdAt     DateTime? @default(now())
-  updatedAt     DateTime? @updatedAt
+  createdAt     DateTime?         @default(now())
+  updatedAt     DateTime?         @updatedAt
 
   @@index([storyId])
+}
+
+model GraphAnnotation {
+  id            String                   @id @default(cuid())
+  graph         Graph?                   @relation("GraphAnnotation_graph", fields: [graphId], references: [id], onDelete: Cascade)
+  graphId       String?                  @map("graph")
+  marks         Json?                    @default("{\"elements\":[],\"regions\":[],\"strokes\":[]}")
+  viewportWidth Int
+  resolvedAt    DateTime?
+  resolvedBy    User?                    @relation("GraphAnnotation_resolvedBy", fields: [resolvedById], references: [id])
+  resolvedById  String?                  @map("resolvedBy")
+  comments      GraphAnnotationComment[] @relation("GraphAnnotationComment_annotation")
+  createdAt     DateTime?                @default(now())
+  updatedAt     DateTime?                @updatedAt
+
+  @@index([graphId])
+  @@index([resolvedById])
+}
+
+model GraphAnnotationComment {
+  id           String           @id @default(cuid())
+  annotation   GraphAnnotation? @relation("GraphAnnotationComment_annotation", fields: [annotationId], references: [id], onDelete: Cascade)
+  annotationId String?          @map("annotation")
+  author       User?            @relation("GraphAnnotationComment_author", fields: [authorId], references: [id])
+  authorId     String?          @map("author")
+  body         String           @default("")
+  createdAt    DateTime?        @default(now())
+  updatedAt    DateTime?        @updatedAt
+
+  @@index([annotationId])
+  @@index([authorId])
 }
 
 model Illustration {
