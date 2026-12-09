@@ -68,21 +68,6 @@ type Gesture =
     }
   | { readonly kind: 'draw'; readonly points: readonly AnnotationPoint[] }
 
-function toggleDraftElement(
-  draft: readonly DraftMark[],
-  mark: AnnotationElementMark,
-  additive: boolean,
-): readonly DraftMark[] {
-  const existing = draft.find(
-    (item) => item.kind === 'element' && item.mark.selector === mark.selector,
-  )
-  if (existing) return draft.filter((item) => item !== existing)
-  const kept = additive
-    ? draft
-    : draft.filter((item) => item.kind !== 'element')
-  return [...kept, { kind: 'element', mark }]
-}
-
 export interface UseAnnotationOptions {
   readonly target: HTMLIFrameElement | null
   /** Threads to draw; the caller decides which ones are visible. */
@@ -185,7 +170,17 @@ export function useAnnotation({
       label: picked.label,
       rect: toNormalizedRect(scaleRect(picked.rect, scale), content),
     }
-    setDraft((current) => toggleDraftElement(current, mark, additive))
+    setDraft((current) => {
+      const existing = current.find(
+        (item) =>
+          item.kind === 'element' && item.mark.selector === mark.selector,
+      )
+      if (existing) return current.filter((item) => item !== existing)
+      const kept = additive
+        ? current
+        : current.filter((item) => item.kind !== 'element')
+      return [...kept, { kind: 'element', mark }]
+    })
   }
 
   const handleAttach = useEffectEvent(() => {
