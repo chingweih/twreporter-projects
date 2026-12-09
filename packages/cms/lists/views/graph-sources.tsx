@@ -183,10 +183,10 @@ function SourcesDialog({
               <ActionButton
                 onPress={() => {
                   commitCell()
-                  setSources([
-                    ...sources,
-                    { id: `source-${sources.length + 1}`, data: '' },
-                  ])
+                  const ids = new Set(sources.map(({ id }) => id))
+                  let next = sources.length + 1
+                  while (ids.has(`source-${next}`)) next++
+                  setSources([...sources, { id: `source-${next}`, data: '' }])
                   setActiveSource(sources.length)
                 }}
               >

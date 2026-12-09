@@ -538,32 +538,30 @@ export function AnnotationOverlay({
         zIndex: 5,
       }}
     >
-      {controller.showAnnotations &&
-        isReady &&
-        controller.documentVersion > 0 && (
-          <div
-            style={{
-              position: 'absolute',
-              inset: 0,
-              opacity: isAnnotating ? 0.3 : 1,
-              transition: 'opacity 140ms ease',
-              pointerEvents: 'none',
-            }}
-          >
-            {controller.threads.map((thread, index) => (
-              <SavedThreadLayer
-                key={thread.id}
-                thread={thread}
-                index={index}
-                controller={controller}
-                canvasWidth={canvasWidth}
-                canvasHeight={canvasHeight}
-                currentViewportWidth={currentViewportWidth}
-                onJumpViewportWidth={onJumpViewportWidth}
-              />
-            ))}
-          </div>
-        )}
+      {controller.showAnnotations && isReady && (
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            opacity: isAnnotating ? 0.3 : 1,
+            transition: 'opacity 140ms ease',
+            pointerEvents: 'none',
+          }}
+        >
+          {controller.threads.map((thread, index) => (
+            <SavedThreadLayer
+              key={thread.id}
+              thread={thread}
+              index={index}
+              controller={controller}
+              canvasWidth={canvasWidth}
+              canvasHeight={canvasHeight}
+              currentViewportWidth={currentViewportWidth}
+              onJumpViewportWidth={onJumpViewportWidth}
+            />
+          ))}
+        </div>
+      )}
 
       {isAnnotating && (
         <>

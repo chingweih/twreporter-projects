@@ -68,11 +68,6 @@ type Gesture =
     }
   | { readonly kind: 'draw'; readonly points: readonly AnnotationPoint[] }
 
-interface HoveredElement {
-  readonly label: string
-  readonly rect: AnnotationRect
-}
-
 function toMarks(draft: readonly DraftMark[]): AnnotationMarks {
   return {
     elements: draft.flatMap((item) =>
@@ -164,8 +159,10 @@ export function useAnnotation({
   const [showAnnotations, setShowAnnotations] = useState(true)
   const [draft, setDraft] = useState<readonly DraftMark[]>([])
   const [liveGesture, setLiveGesture] = useState<Gesture | null>(null)
-  const [rawHoveredElement, setHoveredElement] =
-    useState<HoveredElement | null>(null)
+  const [rawHoveredElement, setHoveredElement] = useState<{
+    label: string
+    rect: AnnotationRect
+  } | null>(null)
   const [guest, setGuest] = useState<RemoteProxy<GuestMethods> | null>(null)
   const [trackedRects, setTrackedRects] = useState<
     Readonly<Record<string, AnnotationRect | null>>
