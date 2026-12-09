@@ -1,68 +1,25 @@
 <script lang="ts">
   import type { ComponentProps } from '@lab-reporter/ddd-shared/components/types.ts'
-  import Shell from '@lab-reporter/ddd-shared/components/shared/Shell.svelte'
   import { createGraphic } from '@lab-reporter/ddd-shared/utils/graphic-data.svelte.ts'
+  import Article from '../lib/components/scroll-letters/Article.svelte'
+  import Editor from '../lib/components/scroll-letters/Editor.svelte'
   import { scrollLettersConfigSchema } from '../lib/components/scroll-letters/types.ts'
 
-  const props: ComponentProps = $props()
+  const {
+    host,
+    config,
+  }: Pick<ComponentProps, 'config'> & { host: HTMLElement } = $props()
   const graphic = createGraphic(
     'twreporter-2026-12-fishercrew-scroll-letters',
     scrollLettersConfigSchema,
-    () => props,
+    () => ({ config }),
   )
-  const config = $derived(graphic.config)
-  const csv = $derived(graphic.csv)
 </script>
 
-{#if config && csv}
-  <Shell
-    bind:title={config.title}
-    bind:subtitle={config.subtitle}
-    bind:footnotes={config.footnotes}
-    wide={config.wide}
-    backdrop={config.backdrop}
-    editable={graphic.editable}
-    empty={!csv.rows.length}
-  >
-    <table>
-      <thead>
-        <tr>
-          {#each csv.headers as header}
-            <th>{header}</th>
-          {/each}
-        </tr>
-      </thead>
-      <tbody>
-        {#each csv.rows as row}
-          <tr>
-            {#each csv.headers as header}
-              {#if graphic.editable}
-                <td
-                  contenteditable="plaintext-only"
-                  bind:innerText={row[header]}
-                ></td>
-              {:else}
-                <td>{row[header]}</td>
-              {/if}
-            {/each}
-          </tr>
-        {/each}
-      </tbody>
-    </table>
-  </Shell>
-{:else}
-  <Shell error={graphic.error} loading={graphic.loading} empty />
+{#if graphic.config}
+  {#if graphic.editable}
+    <Editor config={graphic.config} />
+  {:else}
+    <Article config={graphic.config} {host} />
+  {/if}
 {/if}
-
-<style>
-  table {
-    width: 100%;
-    border-collapse: collapse;
-  }
-  th,
-  td {
-    padding: 8px;
-    border-bottom: 1px solid var(--neutral-gray-200);
-    text-align: left;
-  }
-</style>

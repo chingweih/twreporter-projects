@@ -1,6 +1,344 @@
 {
-  "title": "ScrollLetters",
-  "footnotes": [],
-  "wide": false,
-  "backdrop": true
+  "background": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/texture.webp",
+  "letters": [
+    {
+      "id": "l01-envelope",
+      "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/l01-envelope.webp"
+    },
+    {
+      "id": "l01-envelope-flag",
+      "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/l01-envelope-flag.webp"
+    },
+    {
+      "id": "l01-envelope-flag-2",
+      "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/l01-envelope-flag.webp"
+    },
+    {
+      "id": "l02-letter-p1",
+      "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/l02-letter-p1.webp"
+    },
+    {
+      "id": "l03-letter-p2-front",
+      "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/l03-letter-p2-front.webp"
+    },
+    {
+      "id": "l04-letter-p2-back",
+      "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/l04-letter-p2-back.webp"
+    },
+    {
+      "id": "l05-letter-p3-front",
+      "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/l05-letter-p3-front.webp"
+    },
+    {
+      "id": "l06-letter-p3-back",
+      "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/l06-letter-p3-back.webp"
+    },
+    {
+      "id": "l07-letter-sakura",
+      "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/l07-letter-sakura.webp"
+    },
+    {
+      "id": "l09-letter-kokotu",
+      "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/l09-letter-kokotu.webp"
+    },
+    {
+      "id": "l10-letter-lawyer",
+      "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/l10-letter-lawyer.webp"
+    },
+    {
+      "id": "l21-envelope-aung-zaw-myo",
+      "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/l21-envelope-aung-zaw-myo.webp"
+    },
+    {
+      "id": "l22-envelope-hlaing-oo",
+      "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/l22-envelope-hlaing-oo.webp"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s0",
+      "mobile": "inline",
+      "letters": [
+        {
+          "letter": "l02-letter-p1",
+          "x": 561,
+          "y": 553,
+          "width": 634,
+          "rotate": 6.7
+        },
+        {
+          "letter": "l01-envelope",
+          "x": 271,
+          "y": 664,
+          "width": 364,
+          "rotate": -6.25
+        }
+      ]
+    },
+    {
+      "id": "s1-1",
+      "mobile": "inline",
+      "letters": [
+        {
+          "letter": "l01-envelope",
+          "x": 200,
+          "y": 771,
+          "width": 254,
+          "rotate": 10.39
+        },
+        {
+          "letter": "l02-letter-p1",
+          "x": 267,
+          "y": 367,
+          "width": 381,
+          "rotate": 4.48
+        },
+        {
+          "letter": "l07-letter-sakura",
+          "x": 211,
+          "y": 593,
+          "width": 343,
+          "rotate": -6.49
+        },
+        {
+          "letter": "l10-letter-lawyer",
+          "x": 390,
+          "y": 718,
+          "width": 366,
+          "rotate": 8.41
+        },
+        {
+          "letter": "l06-letter-p3-back",
+          "x": 412,
+          "y": 447,
+          "width": 408,
+          "rotate": -11.2
+        },
+        {
+          "letter": "l04-letter-p2-back",
+          "x": 681,
+          "y": 743,
+          "width": 412,
+          "rotate": -9.75
+        },
+        {
+          "letter": "l01-envelope-flag",
+          "x": 742,
+          "y": 546,
+          "width": 254,
+          "rotate": -19.28
+        },
+        {
+          "letter": "l05-letter-p3-front",
+          "x": 572,
+          "y": 648,
+          "width": 399,
+          "rotate": -0.62
+        },
+        {
+          "letter": "l03-letter-p2-front",
+          "x": 547,
+          "y": 342,
+          "width": 379,
+          "rotate": 8.55
+        },
+        {
+          "letter": "l09-letter-kokotu",
+          "x": 708,
+          "y": 399,
+          "width": 381,
+          "rotate": -10.23
+        }
+      ]
+    },
+    {
+      "id": "s1-2",
+      "hint": "可點擊放大閱讀信件",
+      "expand": "l02-letter-p1",
+      "mobile": "inline",
+      "letters": [
+        {
+          "letter": "l02-letter-p1",
+          "x": 669,
+          "y": 633,
+          "width": 494,
+          "rotate": 0
+        },
+        {
+          "letter": "l07-letter-sakura",
+          "x": 118,
+          "y": 1085,
+          "width": 381,
+          "rotate": 0
+        },
+        {
+          "letter": "l10-letter-lawyer",
+          "x": 402,
+          "y": 985,
+          "width": 365,
+          "rotate": 0
+        },
+        {
+          "letter": "l03-letter-p2-front",
+          "x": 763,
+          "y": 1045,
+          "width": 380,
+          "rotate": 0
+        },
+        {
+          "letter": "l05-letter-p3-front",
+          "x": 318,
+          "y": 1150,
+          "width": 399,
+          "rotate": 0
+        },
+        {
+          "letter": "l09-letter-kokotu",
+          "x": 549,
+          "y": 1194,
+          "width": 381,
+          "rotate": 0
+        },
+        {
+          "letter": "l06-letter-p3-back",
+          "x": 881,
+          "y": 1259,
+          "width": 408,
+          "rotate": 0
+        },
+        {
+          "letter": "l04-letter-p2-back",
+          "x": 677,
+          "y": 1410,
+          "width": 412,
+          "rotate": 0
+        },
+        {
+          "letter": "l01-envelope-flag",
+          "x": 1049,
+          "y": 1282,
+          "width": 266,
+          "rotate": 0
+        },
+        {
+          "letter": "l01-envelope-flag-2",
+          "x": -31,
+          "y": 1282,
+          "width": 266,
+          "rotate": 0
+        },
+        {
+          "letter": "l01-envelope",
+          "x": 186,
+          "y": 1410,
+          "width": 291,
+          "rotate": 0
+        }
+      ]
+    },
+    {
+      "id": "s1-3",
+      "hint": "可點擊放大閱讀信件",
+      "mobile": "dock",
+      "letters": [
+        {
+          "letter": "l02-letter-p1",
+          "x": 669,
+          "y": 748,
+          "width": 494,
+          "rotate": 0
+        },
+        {
+          "letter": "l07-letter-sakura",
+          "x": 118,
+          "y": 829,
+          "width": 381,
+          "rotate": 0
+        },
+        {
+          "letter": "l10-letter-lawyer",
+          "x": 402,
+          "y": 729,
+          "width": 365,
+          "rotate": 0
+        },
+        {
+          "letter": "l03-letter-p2-front",
+          "x": 763,
+          "y": 789,
+          "width": 380,
+          "rotate": 0
+        },
+        {
+          "letter": "l05-letter-p3-front",
+          "x": 318,
+          "y": 894,
+          "width": 399,
+          "rotate": 0
+        },
+        {
+          "letter": "l09-letter-kokotu",
+          "x": 549,
+          "y": 938,
+          "width": 381,
+          "rotate": 0
+        },
+        {
+          "letter": "l06-letter-p3-back",
+          "x": 881,
+          "y": 1003,
+          "width": 408,
+          "rotate": 0
+        },
+        {
+          "letter": "l04-letter-p2-back",
+          "x": 677,
+          "y": 1154,
+          "width": 412,
+          "rotate": 0
+        },
+        {
+          "letter": "l01-envelope-flag",
+          "x": 1049,
+          "y": 1026,
+          "width": 266,
+          "rotate": 0
+        },
+        {
+          "letter": "l01-envelope-flag-2",
+          "x": -31,
+          "y": 1026,
+          "width": 266,
+          "rotate": 0
+        },
+        {
+          "letter": "l01-envelope",
+          "x": 186,
+          "y": 1154,
+          "width": 291,
+          "rotate": 0
+        }
+      ]
+    },
+    {
+      "id": "s1-4",
+      "mobile": "inline",
+      "letters": [
+        {
+          "letter": "l22-envelope-hlaing-oo",
+          "x": 332,
+          "y": 544,
+          "width": 383,
+          "rotate": -10.16
+        },
+        {
+          "letter": "l21-envelope-aung-zaw-myo",
+          "x": 635,
+          "y": 614,
+          "width": 327,
+          "rotate": 8.09
+        }
+      ]
+    }
+  ]
 }

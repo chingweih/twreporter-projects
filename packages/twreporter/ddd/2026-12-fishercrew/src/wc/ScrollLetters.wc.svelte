@@ -5,9 +5,9 @@
   import type { ComponentProps } from '@lab-reporter/ddd-shared/components/types.ts'
   import ScrollLetters from './ScrollLetters.svelte'
 
-  const { src, config }: ComponentProps = $props()
+  const { config }: Pick<ComponentProps, 'config'> = $props()
 </script>
 
-<Layout>
-  <ScrollLetters {src} {config} />
+<Layout hideInEditor>
+  <ScrollLetters {config} host={$host()} />
 </Layout>
