@@ -68,20 +68,6 @@ type Gesture =
     }
   | { readonly kind: 'draw'; readonly points: readonly AnnotationPoint[] }
 
-function toMarks(draft: readonly DraftMark[]): AnnotationMarks {
-  return {
-    elements: draft.flatMap((item) =>
-      item.kind === 'element' ? [item.mark] : [],
-    ),
-    regions: draft.flatMap((item) =>
-      item.kind === 'region' ? [item.mark] : [],
-    ),
-    strokes: draft.flatMap((item) =>
-      item.kind === 'stroke' ? [item.mark] : [],
-    ),
-  }
-}
-
 function toggleDraftElement(
   draft: readonly DraftMark[],
   mark: AnnotationElementMark,
@@ -95,27 +81,6 @@ function toggleDraftElement(
     ? draft
     : draft.filter((item) => item.kind !== 'element')
   return [...kept, { kind: 'element', mark }]
-}
-
-function toContentMetrics(
-  metrics: BridgeMetrics,
-  canvasWidth: number,
-  canvasHeight: number,
-  scale: number,
-): ContentMetrics {
-  return {
-    width: Math.max(canvasWidth, metrics.scrollWidth * scale),
-    height: Math.max(canvasHeight, metrics.scrollHeight * scale),
-    scrollX: metrics.scrollX * scale,
-    scrollY: metrics.scrollY * scale,
-  }
-}
-
-function isEditableTarget(target: EventTarget | null): boolean {
-  return (
-    target instanceof HTMLElement &&
-    (target.matches('input, textarea, select') || target.isContentEditable)
-  )
 }
 
 export interface UseAnnotationOptions {
@@ -176,8 +141,23 @@ export function useAnnotation({
   const canSelectElements = enabled && guest !== null && documentVersion > 0
   const activeThread =
     threads.find((thread) => thread.id === activeThreadId) ?? null
-  const draftMarks = toMarks(draft)
-  const content = toContentMetrics(layout, canvasWidth, canvasHeight, scale)
+  const draftMarks: AnnotationMarks = {
+    elements: draft.flatMap((item) =>
+      item.kind === 'element' ? [item.mark] : [],
+    ),
+    regions: draft.flatMap((item) =>
+      item.kind === 'region' ? [item.mark] : [],
+    ),
+    strokes: draft.flatMap((item) =>
+      item.kind === 'stroke' ? [item.mark] : [],
+    ),
+  }
+  const content: ContentMetrics = {
+    width: Math.max(canvasWidth, layout.scrollWidth * scale),
+    height: Math.max(canvasHeight, layout.scrollHeight * scale),
+    scrollX: layout.scrollX * scale,
+    scrollY: layout.scrollY * scale,
+  }
 
   const updateGesture = (next: Gesture | null) => {
     gestureRef.current = next
@@ -295,7 +275,13 @@ export function useAnnotation({
   })
 
   const handleShortcut = useEffectEvent((event: KeyboardEvent) => {
-    if (mode !== 'annotating' || isEditableTarget(event.target)) return
+    if (
+      mode !== 'annotating' ||
+      (event.target instanceof HTMLElement &&
+        (event.target.matches('input, textarea, select') ||
+          event.target.isContentEditable))
+    )
+      return
     const key = event.key.toLowerCase()
     if (event.metaKey || event.ctrlKey) {
       if (key !== 'z') return

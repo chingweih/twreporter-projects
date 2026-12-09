@@ -201,6 +201,12 @@ if (window.parent !== window) {
   })
   window.addEventListener('resize', scheduleLayout, { passive: true })
   window.addEventListener('load', scheduleLayout)
+  new MutationObserver(scheduleLayout).observe(document.documentElement, {
+    attributes: true,
+    characterData: true,
+    childList: true,
+    subtree: true,
+  })
   document.addEventListener(
     'DOMContentLoaded',
     () => new ResizeObserver(scheduleLayout).observe(document.body),
