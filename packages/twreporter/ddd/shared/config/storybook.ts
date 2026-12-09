@@ -58,6 +58,9 @@ export function createStorybookConfig(
       config.server = {
         ...config.server,
         watch: { ignored: ['**/local/**'] },
+        // Lets twreporter.org articles load local embeds during testing.
+        cors: { origin: /^https:\/\/([\w-]+\.)*twreporter\.org$/ },
+        headers: { 'Access-Control-Allow-Private-Network': 'true' },
       }
       return config
     },
