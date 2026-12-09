@@ -1,9 +1,22 @@
 import {
+  clearCache,
   layoutWithLines,
   measureNaturalWidth,
   prepareWithSegments,
   type PreparedTextWithSegments,
 } from '@chenglou/pretext'
+import { createSubscriber } from 'svelte/reactivity'
+
+/** Call inside `$derived` to prepare text again with fresh widths after a web font loads. */
+export const trackFontLoads = createSubscriber((update) => {
+  clearCache()
+  function onFontLoad() {
+    clearCache()
+    update()
+  }
+  document.fonts.addEventListener('loadingdone', onFontLoad)
+  return () => document.fonts.removeEventListener('loadingdone', onFontLoad)
+})
 
 const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
 

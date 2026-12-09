@@ -1,25 +1,15 @@
 <script module lang="ts">
-  import { clearCache, prepareWithSegments } from '@chenglou/pretext'
-  import { createSubscriber } from 'svelte/reactivity'
+  import { prepareWithSegments } from '@chenglou/pretext'
 
   const fontFamily = "'Roboto Slab', 'Noto Sans TC', sans-serif"
   const resizeSettleMs = 120
   const viewportCallbacks = new WeakMap<Element, (visible: boolean) => void>()
   let viewportObserver: IntersectionObserver | undefined
-  const trackFontLoads = createSubscriber((update) => {
-    clearCache()
-    function onFontLoad() {
-      clearCache()
-      update()
-    }
-    document.fonts.addEventListener('loadingdone', onFontLoad)
-    return () => document.fonts.removeEventListener('loadingdone', onFontLoad)
-  })
 </script>
 
 <script lang="ts">
   import { diffArrays } from 'diff'
-  import { placeTextSegments } from '../../utils/text-layout.ts'
+  import { placeTextSegments, trackFontLoads } from '../../utils/text-layout.ts'
 
   let {
     full,
