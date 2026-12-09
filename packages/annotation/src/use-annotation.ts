@@ -22,7 +22,6 @@ import {
 import {
   ANNOTATION_BRIDGE_CHANNEL,
   type BridgeMetrics,
-  type BridgeTarget,
   type GuestMethods,
   type HostMethods,
 } from './iframe-bridge'
@@ -100,6 +99,12 @@ export function useAnnotation({
   const [tool, setToolState] = useState<AnnotationTool>('region')
   const [showAnnotations, setShowAnnotations] = useState(true)
   const [draft, setDraft] = useState<readonly DraftMark[]>([])
+  // Draft marks are page pixels at one layout, so a new width starts a new draft.
+  const [draftViewportWidth, setDraftViewportWidth] = useState(viewportWidth)
+  if (draftViewportWidth !== viewportWidth) {
+    setDraftViewportWidth(viewportWidth)
+    setDraft([])
+  }
   const [liveGesture, setLiveGesture] = useState<Gesture | null>(null)
   const [rawHoveredElement, setHoveredElement] = useState<{
     label: string
@@ -143,40 +148,6 @@ export function useAnnotation({
   const notifyUserInteraction = useEffectEvent(() => {
     for (const listener of interactionListenersRef.current) listener()
   })
-
-  const applyHover = (picked: BridgeTarget | null) => {
-    if (mode !== 'annotating' || tool !== 'select') return
-    setHoveredElement(
-      picked
-        ? { label: picked.label, rect: scaleRect(picked.rect, scale) }
-        : null,
-    )
-  }
-
-  const applyPick = (picked: BridgeTarget | null, additive: boolean) => {
-    if (!picked) return
-    const mark = {
-      id: crypto.randomUUID(),
-      selector: picked.selector,
-      label: picked.label,
-      rect: {
-        ...picked.rect,
-        x: picked.rect.x + layout.scrollX,
-        y: picked.rect.y + layout.scrollY,
-      },
-    }
-    setDraft((current) => {
-      const existing = current.find(
-        (item) =>
-          item.kind === 'element' && item.mark.selector === mark.selector,
-      )
-      if (existing) return current.filter((item) => item !== existing)
-      const kept = additive
-        ? current
-        : current.filter((item) => item.kind !== 'element')
-      return [...kept, { kind: 'element', mark }]
-    })
-  }
 
   const handleAttach = useEffectEvent(() => {
     setDocumentVersion((version) => version + 1)
@@ -322,41 +293,55 @@ export function useAnnotation({
       ? guest.hitTest(pointer.x / scale, pointer.y / scale).catch(() => null)
       : Promise.resolve(null)
 
-  const hoverAt = async (pointer: Pointer) => {
-    const requestId = ++hoverRequestIdRef.current
-    const picked = await hitTest(pointer)
-    if (requestId === hoverRequestIdRef.current) applyHover(picked)
-  }
-
-  const selectAt = async (pointer: Pointer, additive: boolean) =>
-    applyPick(await hitTest(pointer), additive)
-
-  const eraseAt = (pointer: Pointer) => {
-    const markRect = (item: DraftMark) => {
-      switch (item.kind) {
-        case 'element':
-          return resolveElementRect(item.mark)
-        case 'region':
-          return toCanvasRect(item.mark.rect, view)
-        case 'stroke':
-          return strokeCanvasBounds(item.mark, view)
-      }
-    }
-    setDraft((current) => {
-      const hit = current.findLast((item) =>
-        pointInsideRect(pointer, markRect(item)),
-      )
-      return hit ? current.filter((item) => item !== hit) : current
-    })
-  }
-
   const handlePointerDown: PointerEventHandler<HTMLElement> = (event) => {
     if (mode !== 'annotating' || event.button !== 0) return
     const pointer = readPointer(event)
     event.preventDefault()
     event.stopPropagation()
-    if (tool === 'select') return void selectAt(pointer, event.shiftKey)
-    if (tool === 'erase') return eraseAt(pointer)
+    if (tool === 'select') {
+      const additive = event.shiftKey
+      void hitTest(pointer).then((picked) => {
+        if (!picked) return
+        const mark = {
+          id: crypto.randomUUID(),
+          selector: picked.selector,
+          label: picked.label,
+          rect: {
+            ...picked.rect,
+            x: picked.rect.x + layout.scrollX,
+            y: picked.rect.y + layout.scrollY,
+          },
+        }
+        setDraft((current) => {
+          const existing = current.find(
+            (item) =>
+              item.kind === 'element' && item.mark.selector === mark.selector,
+          )
+          if (existing) return current.filter((item) => item !== existing)
+          const kept = additive
+            ? current
+            : current.filter((item) => item.kind !== 'element')
+          return [...kept, { kind: 'element', mark }]
+        })
+      })
+      return
+    }
+    if (tool === 'erase') {
+      setDraft((current) => {
+        const hit = current.findLast((item) =>
+          pointInsideRect(
+            pointer,
+            item.kind === 'element'
+              ? resolveElementRect(item.mark)
+              : item.kind === 'region'
+                ? toCanvasRect(item.mark.rect, view)
+                : strokeCanvasBounds(item.mark, view),
+          ),
+        )
+        return hit ? current.filter((item) => item !== hit) : current
+      })
+      return
+    }
     try {
       event.currentTarget.setPointerCapture(event.pointerId)
     } catch {
@@ -378,7 +363,17 @@ export function useAnnotation({
     const pointer = readPointer(event)
     const gesture = gestureRef.current
     if (!gesture) {
-      if (tool === 'select') void hoverAt(pointer)
+      if (tool === 'select') {
+        const requestId = ++hoverRequestIdRef.current
+        void hitTest(pointer).then((picked) => {
+          if (requestId !== hoverRequestIdRef.current) return
+          setHoveredElement(
+            picked
+              ? { label: picked.label, rect: scaleRect(picked.rect, scale) }
+              : null,
+          )
+        })
+      }
       return
     }
     event.preventDefault()
