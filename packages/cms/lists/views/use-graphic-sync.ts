@@ -193,22 +193,6 @@ export function useGraphicPreviewSync(
       : ''
   const expectedEventOrigin = isProxiedPreview ? 'null' : postTargetOrigin
 
-  const applyIncomingGraphicUpdate = (
-    message: Extract<z.infer<typeof messageSchema>, { field: string }>,
-  ) => {
-    const writer = store.get(writers[message.field])
-    if (writer?.graphId !== graphId) return
-    const next = JSON.stringify(message.value, null, 2)
-    if (JSON.stringify(message.value) === JSON.stringify(state[message.field]))
-      return
-    // The next Keystone render already represents this incoming update.
-    lastState.current = JSON.stringify({
-      ...state,
-      [message.field]: message.value,
-    })
-    writer.onChange(next)
-  }
-
   const receiveMessage = useEffectEvent((event: MessageEvent) => {
     if (
       event.origin !== expectedEventOrigin ||
@@ -231,7 +215,18 @@ export function useGraphicPreviewSync(
     }
 
     if (!ready) return
-    applyIncomingGraphicUpdate(message)
+    const writer = store.get(writers[message.field])
+    if (
+      writer?.graphId !== graphId ||
+      JSON.stringify(message.value) === JSON.stringify(state[message.field])
+    )
+      return
+    // The next Keystone render already represents this incoming update.
+    lastState.current = JSON.stringify({
+      ...state,
+      [message.field]: message.value,
+    })
+    writer.onChange(JSON.stringify(message.value, null, 2))
   })
 
   useEffect(() => {

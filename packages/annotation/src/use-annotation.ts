@@ -120,7 +120,8 @@ export function useAnnotation({
   const hoverRequestIdRef = useRef(0)
   const interactionListenersRef = useRef(new Set<() => void>())
 
-  const canSelectElements = enabled && guest !== null && documentVersion > 0
+  // Marks are page pixels, so annotating needs the guest's scroll offsets.
+  const isConnected = enabled && guest !== null && documentVersion > 0
   const activeThread =
     threads.find((thread) => thread.id === activeThreadId) ?? null
   const draftMarks: AnnotationMarks = {
@@ -213,14 +214,11 @@ export function useAnnotation({
     resetDraft()
     onActiveThreadChange(null)
     setShowAnnotations(true)
-    setToolState(
-      nextTool === 'select' && !canSelectElements ? 'region' : nextTool,
-    )
+    setToolState(nextTool)
     setMode('annotating')
   }
 
   const setTool = (next: AnnotationTool) => {
-    if (next === 'select' && !canSelectElements) return
     updateGesture(null)
     setToolState(next)
     setHoveredElement(null)
@@ -468,7 +466,7 @@ export function useAnnotation({
   return {
     mode,
     tool,
-    canSelectElements,
+    isConnected,
     showAnnotations,
     threads,
     activeThreadId,

@@ -515,7 +515,6 @@ export function AnnotationOverlay({
   canvasWidth,
   canvasHeight,
   currentViewportWidth,
-  isReady,
   onJumpViewportWidth,
   onCanvasElement,
 }: {
@@ -523,7 +522,6 @@ export function AnnotationOverlay({
   canvasWidth: number
   canvasHeight: number
   currentViewportWidth: number
-  isReady: boolean
   onJumpViewportWidth: (width: number) => void
   onCanvasElement: (element: HTMLDivElement | null) => void
 }) {
@@ -538,7 +536,7 @@ export function AnnotationOverlay({
         zIndex: 5,
       }}
     >
-      {controller.showAnnotations && isReady && (
+      {controller.showAnnotations && controller.isConnected && (
         <div
           style={{
             position: 'absolute',

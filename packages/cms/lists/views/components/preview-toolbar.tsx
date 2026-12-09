@@ -249,7 +249,7 @@ function AnnotationButtons({
             icon={tool.icon}
             isSelected={active}
             isDisabled={
-              (tool.id === 'select' && !annotation.canSelectElements) ||
+              !annotation.isConnected ||
               (tool.id === 'erase' && !annotation.hasDraftMarks)
             }
             onPress={() => {

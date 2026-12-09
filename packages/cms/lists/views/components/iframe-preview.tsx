@@ -242,7 +242,6 @@ export function IframePreview({
                 canvasWidth={canvasWidth}
                 canvasHeight={canvasHeight}
                 currentViewportWidth={width}
-                isReady={isReady}
                 onJumpViewportWidth={onViewportWidthChange}
                 onCanvasElement={setCanvasElement}
               />
