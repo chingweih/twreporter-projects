@@ -19,7 +19,6 @@ import type { FieldProps } from '@keystone-6/core/types'
 import { intlFormatDistance } from 'date-fns'
 import { useEffect, useRef, useState } from 'react'
 import { z } from 'zod'
-import { twreporterColor } from '../../constants/colors'
 import { CommentEditor } from './components/comment-editor'
 import { IconButton } from './components/icon-button'
 import {
@@ -77,8 +76,7 @@ const badgeClass = css({
   width: 24,
   height: 24,
   borderRadius: 12,
-  backgroundColor: twreporterColor.neutralGray300,
-  color: twreporterColor.neutralGray900,
+  backgroundColor: color.scale.slate6,
   fontSize: 13,
   fontWeight: 400,
 })

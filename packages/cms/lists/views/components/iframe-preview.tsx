@@ -16,7 +16,6 @@ import {
   useEffectEvent,
   useRef,
 } from 'react'
-import { twreporterColor } from '../../../constants/colors'
 import {
   isReflowed,
   useGraphAnnotationMutation,
@@ -192,7 +191,7 @@ export function IframePreview({
               height: '100%',
               marginInline: 'auto',
               overflow: 'hidden',
-              backgroundColor: twreporterColor.neutralWhite,
+              backgroundColor: color.scale.white,
             }}
           >
             <iframe

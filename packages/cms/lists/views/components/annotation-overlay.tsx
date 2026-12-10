@@ -4,7 +4,6 @@ import { Icon } from '@keystar/ui/icon'
 import { checkIcon } from '@keystar/ui/icon/icons/checkIcon'
 import { css, tokenSchema } from '@keystar/ui/style'
 import type { ComponentProps, Ref } from 'react'
-import { twreporterColor } from '../../../constants/colors'
 import {
   type GraphAnnotationThread,
   isReflowed,
@@ -12,16 +11,17 @@ import {
 } from '../use-graph-annotations'
 import { offscreenArrow, pinPosition } from './pin-position'
 
-const ACCENT = twreporterColor.supportiveMain
+const ACCENT = tokenSchema.color.background.accentEmphasis
 const RESOLVED = tokenSchema.color.foreground.neutralSecondary
+const ON_ACCENT = tokenSchema.color.foreground.onEmphasis
 
 const overlayClass = css({
   position: 'absolute',
   inset: 0,
   isolation: 'isolate',
   pointerEvents: 'none',
-  '& > div, & svg': { position: 'absolute', inset: 0 },
-  '& svg': { width: '100%', height: '100%' },
+  '& > div, & > svg, & > div > svg': { position: 'absolute', inset: 0 },
+  '& > svg, & > div > svg': { width: '100%', height: '100%' },
 })
 
 const threadsClass = css({
@@ -47,7 +47,7 @@ const targetLabelClass = css({
   overflow: 'hidden',
   borderRadius: 5,
   backgroundColor: ACCENT,
-  color: twreporterColor.neutralGray900,
+  color: ON_ACCENT,
   fontSize: 11,
   fontWeight: 600,
   lineHeight: '16px',
@@ -65,9 +65,10 @@ const pinClass = css({
   height: 22,
   padding: '0 5px',
   transform: 'translate(-50%, -50%)',
-  border: `2px solid ${twreporterColor.neutralWhite}`,
+  border: `2px solid ${ON_ACCENT}`,
   borderRadius: 11,
   boxShadow: '0 2px 6px rgba(0, 0, 0, 0.2)',
+  color: ON_ACCENT,
   font: 'inherit',
   fontSize: 11,
   fontWeight: 600,
@@ -162,8 +163,6 @@ function Thread({
           zIndex: isActive ? 2 : 1,
           borderStyle: arrow || isOtherWidth ? 'dashed' : 'solid',
           backgroundColor: color,
-          color:
-            twreporterColor[resolvedAt ? 'neutralWhite' : 'neutralGray900'],
           outline: isActive ? `3px solid ${fade(28)}` : undefined,
         }}
       >
@@ -223,6 +222,8 @@ export function AnnotationOverlay({
             style={{
               left: Math.max(4, Math.min(targetRect.x, ui.canvas.width - 180)),
               top: targetRect.y >= 26 ? targetRect.y - 24 : targetRect.y + 4,
+              right: 'auto',
+              bottom: 'auto',
             }}
           >
             {target.label}
