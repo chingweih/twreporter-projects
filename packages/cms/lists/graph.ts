@@ -184,16 +184,6 @@ export const Graph: Lists.Graph = list({
         listView: { fieldMode: 'hidden' },
       },
     }),
-    annotations: relationship({
-      ref: 'GraphAnnotation.graph',
-      many: true,
-      access: { create: () => false, update: () => false },
-      ui: {
-        createView: { fieldMode: 'hidden' },
-        itemView: { fieldMode: 'hidden' },
-        listView: { fieldMode: 'hidden' },
-      },
-    }),
     ...group({
       label: '其他資訊',
       ui: { defaultOpen: false },

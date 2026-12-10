@@ -1,18 +1,19 @@
-// `/preview-proxy/...` needs a session and redirects to `/preview-proxy/s/<token>/...`.
-// Sandboxed iframes send no cookies, so the token authorizes their asset requests.
-export function previewProxyOriginPath(
-  protocol: string,
-  host: string,
-  token?: string,
-): string {
-  return `${token ? `/preview-proxy/s/${token}` : '/preview-proxy'}/${protocol}/${host}`
-}
+import { graphComponents } from '../../constants/components'
 
-export function toPreviewProxyPath(url: URL, token?: string): string {
-  const origin = previewProxyOriginPath(
-    url.protocol.slice(0, -1),
-    url.host,
-    token,
-  )
-  return `${origin}${url.pathname}${url.search}`
+// The proxy needs no login, so every preset must be on a public https origin.
+const PROXIED_ORIGINS = new Set(
+  graphComponents.map(({ previewUrl }) => new URL(previewUrl).origin),
+)
+
+export const PREVIEW_PROXY_PATH = '/preview-proxy/'
+
+/** Returns the proxied path, or the URL itself when its origin is not proxied. */
+export const toPreviewSrc = (url: URL) =>
+  PROXIED_ORIGINS.has(url.origin)
+    ? `${PREVIEW_PROXY_PATH}${url.host}${url.pathname}${url.search}`
+    : url.href
+
+export function parsePreviewSrc(src: string) {
+  const url = URL.parse(`https://${src.slice(PREVIEW_PROXY_PATH.length)}`)
+  return url && PROXIED_ORIGINS.has(url.origin) ? url : null
 }

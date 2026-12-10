@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts",
+    ".": "./src/use-annotation.ts",
     "./schema": "./src/schema.ts",
     "./guest": "./src/guest.ts"
   },
@@ -12,8 +12,8 @@
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
-    "@floating-ui/react-dom": "^2.1.9",
     "@medv/finder": "^4.0.2",
+    "@tanstack/react-hotkeys": "^0.35.0",
     "penpal": "^8.0.1",
     "perfect-freehand": "^1.2.3",
     "zod": "^4.4.3"
@@ -24,7 +24,6 @@
   },
   "devDependencies": {
     "@types/react": "^19.2.18",
-    "@types/react-dom": "~19.2.3",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "typescript": "^6.0.0"

@@ -1,734 +1,244 @@
-import {
-  type AnnotationController,
-  type AnnotationRect,
-  type AnnotationThread,
-  isReflowedAtWidth,
-  useAnnotationFloating,
-} from '@data-reporter/annotation'
+import type { AnnotationController } from '@data-reporter/annotation'
+import type { AnnotationRect } from '@data-reporter/annotation/schema'
 import { Icon } from '@keystar/ui/icon'
 import { checkIcon } from '@keystar/ui/icon/icons/checkIcon'
-import { tokenSchema } from '@keystar/ui/style'
-import {
-  type CSSProperties,
-  type KeyboardEvent,
-  useEffect,
-  useRef,
-  useState,
-} from 'react'
-import TextareaAutosize, {
-  type TextareaAutosizeProps,
-} from 'react-textarea-autosize'
+import { css, tokenSchema } from '@keystar/ui/style'
+import type { ComponentProps, Ref } from 'react'
 import { twreporterColor } from '../../../constants/colors'
+import {
+  type GraphAnnotationThread,
+  isReflowed,
+  type useGraphAnnotationUI,
+} from '../use-graph-annotations'
+import { offscreenArrow, pinPosition } from './pin-position'
 
 const ACCENT = twreporterColor.supportiveMain
-const ACCENT_FILL = `color-mix(in srgb, ${ACCENT} 16%, transparent)`
-const ACCENT_FILL_IDLE = `color-mix(in srgb, ${ACCENT} 10%, transparent)`
-const ACCENT_BORDER_IDLE = `color-mix(in srgb, ${ACCENT} 80%, transparent)`
-const RESOLVED_STROKE = tokenSchema.color.foreground.neutralSecondary
-const RESOLVED_FILL = `color-mix(in srgb, ${RESOLVED_STROKE} 10%, transparent)`
-const SURFACE = tokenSchema.color.background.surface
-const BORDER = tokenSchema.color.alias.borderIdle
-const TEXT = tokenSchema.color.foreground.neutral
-const ON_ACCENT = twreporterColor.neutralGray900
-const PIN_RADIUS = 11
-const PIN_GAP = 4
+const RESOLVED = tokenSchema.color.foreground.neutralSecondary
 
-export const annotationTextareaStyle = {
-  display: 'block',
+const overlayClass = css({
+  position: 'absolute',
+  inset: 0,
+  isolation: 'isolate',
+  pointerEvents: 'none',
+  '& > div, & svg': { position: 'absolute', inset: 0 },
+  '& svg': { width: '100%', height: '100%' },
+})
+
+const threadsClass = css({
+  transition: 'opacity 140ms ease',
+  '&[data-dimmed=true]': { opacity: 0.3 },
+  '&[data-dimmed=false] button': { pointerEvents: 'auto' },
+})
+
+const boxClass = css({
+  position: 'absolute',
   boxSizing: 'border-box',
-  width: '100%',
-  minWidth: 0,
-  resize: 'none',
-  border: 0,
-  borderBottom: `1px solid ${BORDER}`,
-  backgroundColor: 'transparent',
-  color: TEXT,
-  fontFamily: 'inherit',
-  fontSize: 13,
-  lineHeight: '20px',
-  padding: '5px 0',
-  outline: 'none',
-} satisfies TextareaAutosizeProps['style']
+  padding: 0,
+  border: `2px solid ${ACCENT}`,
+  borderRadius: 3,
+  backgroundColor: `color-mix(in srgb, ${ACCENT} 16%, transparent)`,
+  cursor: 'pointer',
+})
 
-export function isPlainEnterSubmit(
-  event: KeyboardEvent<HTMLTextAreaElement>,
-): boolean {
-  return (
-    event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing
-  )
-}
+const targetLabelClass = css({
+  position: 'absolute',
+  maxWidth: 240,
+  padding: '2px 7px',
+  overflow: 'hidden',
+  borderRadius: 5,
+  backgroundColor: ACCENT,
+  color: twreporterColor.neutralGray900,
+  fontSize: 11,
+  fontWeight: 600,
+  lineHeight: '16px',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+})
 
-function markBoxStyle(rect: AnnotationRect, zIndex: number): CSSProperties {
-  return {
-    position: 'absolute',
-    left: rect.x,
-    top: rect.y,
-    width: rect.width,
-    height: rect.height,
-    border: `2px solid ${ACCENT}`,
-    backgroundColor: ACCENT_FILL,
-    borderRadius: 3,
-    boxSizing: 'border-box',
-    pointerEvents: 'none',
-    zIndex,
-  }
-}
+const pinClass = css({
+  position: 'absolute',
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: 2,
+  minWidth: 22,
+  height: 22,
+  padding: '0 5px',
+  transform: 'translate(-50%, -50%)',
+  border: `2px solid ${twreporterColor.neutralWhite}`,
+  borderRadius: 11,
+  boxShadow: '0 2px 6px rgba(0, 0, 0, 0.2)',
+  font: 'inherit',
+  fontSize: 11,
+  fontWeight: 600,
+  lineHeight: 1,
+  cursor: 'pointer',
+})
 
-type OffscreenSide = 'left' | 'right' | 'top' | 'bottom'
+const toStyle = ({ x, y, width, height }: AnnotationRect) => ({
+  left: x,
+  top: y,
+  width,
+  height,
+})
 
-const OFFSCREEN_ARROW: Record<OffscreenSide, string> = {
-  left: '←',
-  right: '→',
-  top: '↑',
-  bottom: '↓',
-}
-
-function detectOffscreenSide(
-  bounds: AnnotationRect,
-  canvasWidth: number,
-  canvasHeight: number,
-): OffscreenSide | null {
-  const cx = bounds.x + bounds.width / 2
-  const cy = bounds.y + bounds.height / 2
-  if (bounds.x + bounds.width <= 0 || cx < 0) return 'left'
-  if (bounds.x >= canvasWidth || cx > canvasWidth) return 'right'
-  if (bounds.y + bounds.height <= 0 || cy < 0) return 'top'
-  if (bounds.y >= canvasHeight || cy > canvasHeight) return 'bottom'
-  return null
-}
-
-// Off-screen pins stick to the edge they point toward.
-function resolveOffscreenPin(
-  side: OffscreenSide,
-  bounds: AnnotationRect,
-  canvasWidth: number,
-  canvasHeight: number,
-) {
-  const padX = side === 'left' || side === 'right' ? 24 : 13
-  const padY = 13
-  const right = Math.max(padX, canvasWidth - padX)
-  const bottom = Math.max(padY, canvasHeight - padY)
-  const x = Math.min(Math.max(padX, bounds.x + bounds.width / 2), right)
-  const y = Math.min(
-    Math.max(
-      padY,
-      Math.min(bounds.y + PIN_RADIUS, bounds.y + bounds.height / 2),
-    ),
-    bottom,
-  )
-  return {
-    left: side === 'left' ? padX : side === 'right' ? right : x,
-    top: side === 'top' ? padY : side === 'bottom' ? bottom : y,
-  }
-}
-
-// Places the pin beside the marks without covering them: inside tall bars and
-// full-width regions, beside other marks when there is room.
-function resolvePinPosition(
-  bounds: AnnotationRect,
-  canvasWidth: number,
-  canvasHeight: number,
-  preferLeft: boolean,
-) {
-  const r = PIN_RADIUS
-  const span = r * 2 + PIN_GAP
-  const lineY = Math.min(bounds.y + r, bounds.y + bounds.height / 2)
-  const isTallBar =
-    bounds.height >= 72 && bounds.width >= 14 && bounds.width < 160
-  const isWideCell = bounds.width >= 96 && bounds.height <= 48
-  const isFullWidthRegion =
-    bounds.height >= 64 && bounds.width > canvasWidth - span * 2
-
-  let x = bounds.x + bounds.width - r
-  let y = bounds.y + bounds.height + r + PIN_GAP
-  if (isTallBar) {
-    x = bounds.x + bounds.width / 2
-    y = bounds.y + r + 4
-  } else if (isFullWidthRegion) {
-    x = bounds.x + bounds.width - r - 4
-    y = bounds.y + r + 4
-  } else if (preferLeft && bounds.x >= span) {
-    x = bounds.x - r - PIN_GAP
-    y = bounds.y + bounds.height / 2
-  } else if (bounds.x + bounds.width + span <= canvasWidth) {
-    x = bounds.x + bounds.width + r + PIN_GAP
-    y = lineY
-  } else if (isWideCell) {
-    x = bounds.x + r + 6
-    y = bounds.y + bounds.height / 2
-  } else if (bounds.x >= span) {
-    x = bounds.x - r - PIN_GAP
-    y = lineY
-  }
-
-  const pad = r + 2
-  return {
-    left: Math.min(Math.max(pad, x), Math.max(pad, canvasWidth - pad)),
-    top: Math.min(Math.max(pad, y), Math.max(pad, canvasHeight - pad)),
-  }
-}
-
-function pinStyle({
-  hasArrow,
-  muted,
-  isResolved,
-  isActive,
-  interactive,
-}: {
-  hasArrow: boolean
-  muted: boolean
-  isResolved: boolean
-  isActive: boolean
-  interactive: boolean
-}): CSSProperties {
-  return {
-    position: 'absolute',
-    transform: 'translate(-50%, -50%)',
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 2,
-    boxSizing: 'border-box',
-    minWidth: 20,
-    height: hasArrow ? 18 : 20,
-    paddingInline: hasArrow ? 4 : 5,
-    borderRadius: 999,
-    border: `2px ${muted ? 'dashed' : 'solid'} ${twreporterColor.neutralWhite}`,
-    backgroundColor: isResolved ? RESOLVED_STROKE : ACCENT,
-    color: isResolved ? twreporterColor.neutralWhite : ON_ACCENT,
-    opacity: muted && !isActive ? 0.85 : 1,
-    fontSize: hasArrow ? 10 : 11,
-    fontWeight: 600,
-    lineHeight: 1,
-    fontVariantNumeric: 'tabular-nums',
-    boxShadow: isActive
-      ? `0 0 0 3px color-mix(in srgb, ${ACCENT} 28%, transparent), 0 2px 6px rgba(0,0,0,0.22)`
-      : '0 2px 6px rgba(0, 0, 0, 0.2)',
-    cursor: 'pointer',
-    pointerEvents: interactive ? 'auto' : 'none',
-    zIndex: isActive ? 4 : 2,
-  }
-}
-
-function ThreadPin({
-  bounds,
-  canvasWidth,
-  canvasHeight,
-  preferLeft,
-  index,
-  viewportWidth,
-  isResolved,
-  isActive,
-  isReflowed,
-  interactive,
-  onHover,
-  onActivate,
-}: {
-  bounds: AnnotationRect
-  canvasWidth: number
-  canvasHeight: number
-  preferLeft: boolean
-  index: number
-  viewportWidth: number
-  isResolved: boolean
-  isActive: boolean
-  isReflowed: boolean
-  interactive: boolean
-  onHover: (hovered: boolean) => void
-  onActivate: () => void
-}) {
-  const offscreen = detectOffscreenSide(bounds, canvasWidth, canvasHeight)
-  const position = offscreen
-    ? resolveOffscreenPin(offscreen, bounds, canvasWidth, canvasHeight)
-    : resolvePinPosition(bounds, canvasWidth, canvasHeight, preferLeft)
-  const label = isReflowed
-    ? `開啟留言 ${index + 1}（${viewportWidth}px）`
-    : `開啟留言 ${index + 1}`
-
-  return (
-    <button
-      type="button"
-      title={offscreen ? `${label} (off-screen)` : label}
-      aria-label={label}
-      style={{
-        ...pinStyle({
-          hasArrow: offscreen !== null,
-          muted: isReflowed || offscreen !== null,
-          isResolved,
-          isActive,
-          interactive,
-        }),
-        left: position.left,
-        top: position.top,
-      }}
-      onMouseEnter={() => onHover(true)}
-      onMouseLeave={() => onHover(false)}
-      onClick={(event) => {
-        event.stopPropagation()
-        onActivate()
-      }}
-    >
-      {isResolved ? <Icon src={checkIcon} size="small" /> : index + 1}
-      {offscreen && (
-        <span style={{ order: offscreen === 'left' ? -1 : 1 }}>
-          {OFFSCREEN_ARROW[offscreen]}
-        </span>
-      )}
-    </button>
-  )
-}
-
-function SavedThreadLayer({
+function Thread({
   thread,
   index,
-  controller,
-  canvasWidth,
-  canvasHeight,
-  currentViewportWidth,
-  onJumpViewportWidth,
+  annotation,
+  ui,
 }: {
-  thread: AnnotationThread
+  thread: GraphAnnotationThread
   index: number
-  controller: AnnotationController
-  canvasWidth: number
-  canvasHeight: number
-  currentViewportWidth: number
-  onJumpViewportWidth: (width: number) => void
+  annotation: AnnotationController
+  ui: ReturnType<typeof useGraphAnnotationUI>
 }) {
-  const isReflowed = isReflowedAtWidth(thread, currentViewportWidth)
-  const firstElement = thread.marks.elements[0]
-  if (isReflowed && !firstElement) return null
-
-  const interactive = controller.mode === 'idle'
-  const isResolved = Boolean(thread.resolvedAt)
-  const isActive =
-    thread.id === controller.activeThreadId ||
-    thread.id === controller.hoveredThreadId
-  const stroke = isResolved
-    ? RESOLVED_STROKE
-    : isActive
-      ? ACCENT
-      : ACCENT_BORDER_IDLE
-  const fill = isResolved
-    ? RESOLVED_FILL
-    : isActive
-      ? ACCENT_FILL
-      : ACCENT_FILL_IDLE
-  const pinBounds = controller.resolveMarksBounds(
-    firstElement
-      ? { elements: [firstElement], regions: [], strokes: [] }
-      : thread.marks,
+  const { id, viewportWidth, resolvedAt } = thread
+  const isOtherWidth = isReflowed(thread, ui.width)
+  const marks = isOtherWidth
+    ? { ...thread.marks, regions: [], strokes: [] }
+    : thread.marks
+  const [element] = marks.elements
+  const bounds = annotation.boundsOf(
+    element ? { elements: [element], regions: [], strokes: [] } : marks,
   )
-  const boxes = [
-    ...thread.marks.elements.map((mark) => ({
-      id: mark.id,
-      rect: controller.resolveElementRect(mark),
-    })),
-    ...(isReflowed
-      ? []
-      : thread.marks.regions.map((region) => ({
-          id: region.id,
-          rect: controller.resolveRegionRect(region.rect),
-        }))),
-  ].filter(
-    (box) => detectOffscreenSide(box.rect, canvasWidth, canvasHeight) === null,
-  )
+  if (!bounds) return null
 
-  const setHovered = (hovered: boolean) => {
-    if (interactive) controller.setHoveredThreadId(hovered ? thread.id : null)
-  }
-  const activate = () => {
-    if (isReflowed) {
-      onJumpViewportWidth(thread.viewportWidth)
-      controller.setActiveThreadId(thread.id)
-      return
-    }
-    controller.setActiveThreadId(
-      controller.activeThreadId === thread.id ? null : thread.id,
-    )
-  }
+  const isActive = id === ui.activeThreadId || id === ui.hoveredThreadId
+  const color = resolvedAt ? RESOLVED : ACCENT
+  const fade = (percent: number) =>
+    `color-mix(in srgb, ${color} ${percent}%, transparent)`
+  const buttonProps = {
+    type: 'button',
+    onClick: () => {
+      if (isOtherWidth) ui.setViewportWidth(viewportWidth)
+      ui.update({
+        activeThreadId: id === ui.activeThreadId && !isOtherWidth ? null : id,
+      })
+    },
+    onMouseEnter: () => ui.update({ hoveredThreadId: id }),
+    onMouseLeave: () => ui.update({ hoveredThreadId: null }),
+  } satisfies ComponentProps<'button'>
 
+  const pinRect = annotation.toCanvas(bounds)
+  const arrow = offscreenArrow(pinRect, ui.canvas)
+  const label = `開啟留言 ${index + 1}${isOtherWidth ? `（${viewportWidth}px）` : ''}`
   return (
     <>
-      {!isReflowed && thread.marks.strokes.length > 0 && (
-        <svg
-          aria-hidden="true"
-          width={canvasWidth}
-          height={canvasHeight}
-          style={{
-            position: 'absolute',
-            inset: 0,
-            overflow: 'visible',
-            pointerEvents: 'none',
-          }}
-        >
-          {thread.marks.strokes.map((mark) => (
-            <path
-              key={mark.id}
-              d={controller.getStrokePath(mark.points, mark.width)}
-              fill={stroke}
-            />
-          ))}
-        </svg>
-      )}
-
-      {boxes.map((box) => (
-        <button
-          key={box.id}
-          type="button"
-          tabIndex={-1}
-          aria-label={`選取留言 ${index + 1}`}
-          style={{
-            position: 'absolute',
-            left: box.rect.x,
-            top: box.rect.y,
-            width: box.rect.width,
-            height: box.rect.height,
-            padding: 0,
-            border: `${isActive ? 2 : 1.5}px solid ${stroke}`,
-            backgroundColor: fill,
-            borderRadius: 3,
-            boxSizing: 'border-box',
-            pointerEvents: interactive ? 'auto' : 'none',
-            cursor: 'pointer',
-            zIndex: isActive ? 3 : 1,
-          }}
-          onMouseEnter={() => setHovered(true)}
-          onMouseLeave={() => setHovered(false)}
-          onClick={(event) => {
-            event.stopPropagation()
-            activate()
-          }}
-        />
-      ))}
-
-      {pinBounds && (
-        <ThreadPin
-          bounds={pinBounds}
-          canvasWidth={canvasWidth}
-          canvasHeight={canvasHeight}
-          preferLeft={Boolean(firstElement?.label.startsWith('li'))}
-          index={index}
-          viewportWidth={thread.viewportWidth}
-          isResolved={isResolved}
-          isActive={isActive}
-          isReflowed={isReflowed}
-          interactive={interactive}
-          onHover={setHovered}
-          onActivate={activate}
-        />
-      )}
+      <svg aria-hidden="true" fill={isActive ? color : fade(80)}>
+        {marks.strokes.map((stroke) => (
+          <polygon key={stroke.id} points={annotation.strokeOutline(stroke)} />
+        ))}
+      </svg>
+      {annotation.boxesOf(marks).map((box) => {
+        const rect = annotation.toCanvas(box.rect)
+        if (offscreenArrow(rect, ui.canvas)) return null
+        return (
+          <button
+            key={box.id}
+            {...buttonProps}
+            tabIndex={-1}
+            aria-label={`選取留言 ${index + 1}`}
+            className={boxClass}
+            style={{
+              ...toStyle(rect),
+              borderColor: isActive ? color : fade(80),
+              backgroundColor: fade(isActive ? 16 : 10),
+            }}
+          />
+        )
+      })}
+      <button
+        {...buttonProps}
+        aria-label={label}
+        title={label}
+        className={pinClass}
+        style={{
+          ...pinPosition(
+            pinRect,
+            ui.canvas,
+            Boolean(element?.label.startsWith('li')),
+          ),
+          zIndex: isActive ? 2 : 1,
+          borderStyle: arrow || isOtherWidth ? 'dashed' : 'solid',
+          backgroundColor: color,
+          color:
+            twreporterColor[resolvedAt ? 'neutralWhite' : 'neutralGray900'],
+          outline: isActive ? `3px solid ${fade(28)}` : undefined,
+        }}
+      >
+        {arrow === '←' && arrow}
+        {resolvedAt ? <Icon src={checkIcon} size="small" /> : index + 1}
+        {arrow !== '←' && arrow}
+      </button>
     </>
   )
 }
 
-function DraftMarksLayer({
-  controller,
-  canvasWidth,
-  canvasHeight,
+/** Draws pins and marks over the iframe in canvas pixels. */
+export function AnnotationOverlay({
+  annotation,
+  ui,
+  threads,
+  draftAnchorRef,
 }: {
-  controller: AnnotationController
-  canvasWidth: number
-  canvasHeight: number
+  annotation: AnnotationController
+  ui: ReturnType<typeof useGraphAnnotationUI>
+  threads: readonly GraphAnnotationThread[]
+  draftAnchorRef: Ref<HTMLDivElement>
 }) {
-  const { draft, liveRect, liveStroke, hoveredElement } = controller
+  const { tool, target, live, draftBounds, toCanvas } = annotation
+  const targetRect = target && toCanvas(target.rect)
   return (
-    <>
-      <svg
-        aria-hidden="true"
-        width={canvasWidth}
-        height={canvasHeight}
-        style={{
-          position: 'absolute',
-          inset: 0,
-          overflow: 'visible',
-          pointerEvents: 'none',
-          zIndex: 8,
-        }}
-      >
-        {draft.strokes.map((stroke) => (
-          <path
-            key={stroke.id}
-            d={controller.getStrokePath(stroke.points, stroke.width)}
-            fill={ACCENT}
+    <div className={overlayClass}>
+      <div className={threadsClass} data-dimmed={tool !== null}>
+        {threads.map((thread, index) => (
+          <Thread
+            key={thread.id}
+            thread={thread}
+            index={index}
+            annotation={annotation}
+            ui={ui}
           />
         ))}
-        {liveStroke && (
-          <path d={controller.getStrokePath(liveStroke)} fill={ACCENT} />
-        )}
+      </div>
+
+      {annotation.boxesOf(live).map(({ id, rect }) => (
+        <div key={id} className={boxClass} style={toStyle(toCanvas(rect))} />
+      ))}
+      <svg aria-hidden="true" fill={ACCENT}>
+        {live.strokes.map((stroke) => (
+          <polygon key={stroke.id} points={annotation.strokeOutline(stroke)} />
+        ))}
       </svg>
+      {draftBounds && (
+        <div ref={draftAnchorRef} style={toStyle(toCanvas(draftBounds))} />
+      )}
 
-      {draft.elements.map((mark) => (
-        <div
-          key={mark.id}
-          style={markBoxStyle(controller.resolveElementRect(mark), 8)}
-        />
-      ))}
-      {draft.regions.map((region) => (
-        <div
-          key={region.id}
-          style={markBoxStyle(controller.resolveRegionRect(region.rect), 8)}
-        />
-      ))}
-      {liveRect && <div style={markBoxStyle(liveRect, 9)} />}
-
-      {hoveredElement && (
+      {target && targetRect && (
         <>
-          <div style={markBoxStyle(hoveredElement.rect, 9)} />
+          <div className={boxClass} style={toStyle(targetRect)} />
           <div
+            className={targetLabelClass}
             style={{
-              position: 'absolute',
-              left: Math.min(
-                Math.max(4, hoveredElement.rect.x),
-                Math.max(4, canvasWidth - 180),
-              ),
-              top:
-                hoveredElement.rect.y >= 26
-                  ? hoveredElement.rect.y - 24
-                  : hoveredElement.rect.y + 4,
-              maxWidth: 240,
-              padding: '2px 7px',
-              borderRadius: 5,
-              backgroundColor: ACCENT,
-              color: ON_ACCENT,
-              fontSize: 11,
-              fontWeight: 600,
-              lineHeight: '16px',
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.18)',
-              pointerEvents: 'none',
-              zIndex: 11,
+              left: Math.max(4, Math.min(targetRect.x, ui.canvas.width - 180)),
+              top: targetRect.y >= 26 ? targetRect.y - 24 : targetRect.y + 4,
             }}
           >
-            {hoveredElement.label}
+            {target.label}
           </div>
         </>
       )}
-    </>
-  )
-}
 
-export function AnnotationOverlay({
-  controller,
-  canvasWidth,
-  canvasHeight,
-  currentViewportWidth,
-  onJumpViewportWidth,
-  onCanvasElement,
-}: {
-  controller: AnnotationController
-  canvasWidth: number
-  canvasHeight: number
-  currentViewportWidth: number
-  onJumpViewportWidth: (width: number) => void
-  onCanvasElement: (element: HTMLDivElement | null) => void
-}) {
-  const isAnnotating = controller.mode === 'annotating'
-  return (
-    <div
-      ref={onCanvasElement}
-      style={{
-        position: 'absolute',
-        inset: 0,
-        pointerEvents: 'none',
-        zIndex: 5,
-      }}
-    >
-      {controller.showAnnotations && controller.isConnected && (
+      {tool && (
         <div
+          {...annotation.inputProps}
           style={{
-            position: 'absolute',
-            inset: 0,
-            opacity: isAnnotating ? 0.3 : 1,
-            transition: 'opacity 140ms ease',
-            pointerEvents: 'none',
-          }}
-        >
-          {controller.threads.map((thread, index) => (
-            <SavedThreadLayer
-              key={thread.id}
-              thread={thread}
-              index={index}
-              controller={controller}
-              canvasWidth={canvasWidth}
-              canvasHeight={canvasHeight}
-              currentViewportWidth={currentViewportWidth}
-              onJumpViewportWidth={onJumpViewportWidth}
-            />
-          ))}
-        </div>
-      )}
-
-      {isAnnotating && (
-        <>
-          <DraftMarksLayer
-            controller={controller}
-            canvasWidth={canvasWidth}
-            canvasHeight={canvasHeight}
-          />
-          <div
-            {...controller.inputLayerProps}
-            style={{
-              position: 'absolute',
-              inset: 0,
-              pointerEvents: 'auto',
-              cursor: controller.tool === 'erase' ? 'pointer' : 'crosshair',
-              touchAction: 'none',
-              zIndex: 10,
-            }}
-          />
-        </>
-      )}
-    </div>
-  )
-}
-
-export function DraftComposer({
-  controller,
-  anchorRect,
-  canvasElement,
-  boundaryElement,
-}: {
-  controller: AnnotationController
-  anchorRect: AnnotationRect
-  canvasElement: HTMLDivElement | null
-  boundaryElement: HTMLDivElement | null
-}) {
-  const [commentText, setCommentText] = useState('')
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const composerRef = useRef<HTMLTextAreaElement>(null)
-  const canSubmit = !controller.isSubmitting && commentText.trim().length > 0
-  const { setFloatingElement, floatingStyles } = useAnnotationFloating({
-    anchorRect,
-    canvasElement,
-    boundaryElement,
-    placement: 'bottom-start',
-  })
-
-  useEffect(() => {
-    composerRef.current?.focus({ preventScroll: true })
-  }, [])
-
-  const submit = async () => {
-    const trimmed = commentText.trim()
-    if (!canSubmit) return
-    setErrorMessage(null)
-    try {
-      await controller.submitDraft(trimmed)
-      setCommentText('')
-    } catch {
-      setErrorMessage('無法送出留言，請再試一次。')
-    }
-  }
-
-  const firstElement = controller.draft.elements[0]
-  return (
-    <div
-      ref={setFloatingElement}
-      style={{
-        ...floatingStyles,
-        pointerEvents: 'auto',
-        zIndex: 25,
-        width: 'min(340px, calc(100% - 16px))',
-        borderRadius: 12,
-        border: `1px solid ${BORDER}`,
-        backgroundColor: `color-mix(in srgb, ${SURFACE} 97%, transparent)`,
-        backdropFilter: 'blur(12px)',
-        boxShadow: '0 14px 36px rgba(0, 0, 0, 0.48)',
-        overflow: 'hidden',
-      }}
-    >
-      {firstElement && (
-        <div
-          style={{
-            padding: '6px 10px 0',
-            fontSize: 11,
-            fontWeight: 500,
-            color: tokenSchema.color.foreground.neutralSecondary,
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-          }}
-        >
-          {firstElement.label}
-        </div>
-      )}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'flex-end',
-          gap: 8,
-          padding: 8,
-        }}
-      >
-        <TextareaAutosize
-          ref={composerRef}
-          minRows={1}
-          maxRows={4}
-          dir="auto"
-          aria-label="標註留言"
-          placeholder="說明想修改的地方…"
-          disabled={controller.isSubmitting}
-          value={commentText}
-          style={{ ...annotationTextareaStyle, flex: 1 }}
-          onChange={(event) => {
-            setCommentText(event.currentTarget.value)
-            setErrorMessage(null)
-          }}
-          onKeyDown={(event) => {
-            // Keeps the window shortcuts (tools, undo, Esc) out of the textarea.
-            event.stopPropagation()
-            if (event.key === 'Escape') {
-              event.preventDefault()
-              controller.cancelAnnotating()
-            } else if (
-              (event.metaKey || event.ctrlKey) &&
-              event.key.toLowerCase() === 'z' &&
-              commentText.length === 0
-            ) {
-              event.preventDefault()
-              controller.undoDraft()
-            } else if (isPlainEnterSubmit(event)) {
-              event.preventDefault()
-              void submit()
-            }
+            pointerEvents: 'auto',
+            cursor: tool === 'erase' ? 'pointer' : 'crosshair',
+            touchAction: 'none',
           }}
         />
-        <button
-          type="button"
-          disabled={!canSubmit}
-          title="送出（Enter）"
-          onClick={() => void submit()}
-          style={{
-            height: 32,
-            paddingInline: 12,
-            flexShrink: 0,
-            border: 0,
-            borderRadius: 7,
-            backgroundColor: ACCENT,
-            color: ON_ACCENT,
-            fontSize: 12,
-            fontWeight: 600,
-            cursor: canSubmit ? 'pointer' : 'default',
-            opacity: canSubmit ? 1 : 0.45,
-          }}
-        >
-          {controller.isSubmitting ? '送出中…' : '留言'}
-        </button>
-      </div>
-      {errorMessage && (
-        <div
-          role="alert"
-          style={{
-            padding: '0 8px 8px',
-            fontSize: 11,
-            color: tokenSchema.color.foreground.critical,
-          }}
-        >
-          {errorMessage}
-        </div>
       )}
     </div>
   )

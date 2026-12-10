@@ -1,449 +1,279 @@
-import type { AnnotationController } from '@data-reporter/annotation'
 import {
-  ActionButton,
-  actionButtonClassList,
-  ToggleButton,
-} from '@keystar/ui/button'
-import { Icon } from '@keystar/ui/icon'
+  ANNOTATION_TOOLS,
+  type AnnotationController,
+} from '@data-reporter/annotation'
+import { ActionButton } from '@keystar/ui/button'
 import { boxSelectIcon } from '@keystar/ui/icon/icons/boxSelectIcon'
 import { eraserIcon } from '@keystar/ui/icon/icons/eraserIcon'
 import { eyeIcon } from '@keystar/ui/icon/icons/eyeIcon'
 import { eyeOffIcon } from '@keystar/ui/icon/icons/eyeOffIcon'
-import { link2Icon } from '@keystar/ui/icon/icons/link2Icon'
 import { minusIcon } from '@keystar/ui/icon/icons/minusIcon'
 import { mousePointer2Icon } from '@keystar/ui/icon/icons/mousePointer2Icon'
 import { pencilIcon } from '@keystar/ui/icon/icons/pencilIcon'
 import { plusIcon } from '@keystar/ui/icon/icons/plusIcon'
-import { rotateCcwIcon } from '@keystar/ui/icon/icons/rotateCcwIcon'
 import { undo2Icon } from '@keystar/ui/icon/icons/undo2Icon'
 import { css, tokenSchema } from '@keystar/ui/style'
 import { Tooltip, TooltipTrigger } from '@keystar/ui/tooltip'
-import { type ComponentProps, useState } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
+import type { useGraphAnnotationUI } from '../use-graph-annotations'
+import { IconButton } from './icon-button'
 
 const WIDTH_PRESETS = [
   { label: '手機', width: 375 },
   { label: '平板', width: 680 },
   { label: '桌機', width: 1440 },
   { label: '4K', width: 1920 },
-] as const
-
+]
 const MIN_WIDTH = 320
 const MAX_WIDTH = 2400
-const ZOOM_STEPS = [25, 50, 75, 100, 125] as const
-const MIN_ZOOM = ZOOM_STEPS[0]
-const MAX_ZOOM = ZOOM_STEPS[4]
-
-const focusRing = {
-  '&:focus-visible': {
-    outline: `${tokenSchema.size.alias.focusRing} solid ${tokenSchema.color.alias.focusRing}`,
-    outlineOffset: -2,
-  },
+const TOOLS = {
+  select: { label: '選取元素', icon: mousePointer2Icon },
+  region: { label: '框選區域', icon: boxSelectIcon },
+  draw: { label: '手繪', icon: pencilIcon },
+  erase: { label: '擦除標記', icon: eraserIcon },
 }
 
-const presetClass = css({
-  ...focusRing,
+const { color } = tokenSchema
+const { scale } = color
+const fadedSlate = (percent: number) =>
+  `color-mix(in srgb, ${scale.slate10} ${percent}%, ${color.background.canvas})`
+
+const toolbarClass = css({
   display: 'flex',
-  flex: '1 0 auto',
+  flexWrap: 'wrap',
   alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: 8,
-  height: 24,
-  paddingInline: 8,
-  border: 0,
-  backgroundColor: tokenSchema.color.background.canvas,
-  color: tokenSchema.color.foreground.neutralSecondary,
-  fontFamily: 'inherit',
-  fontSize: 12,
-  lineHeight: 1.5,
-  letterSpacing: '0.01em',
-  whiteSpace: 'nowrap',
-  cursor: 'pointer',
-  '& small': { fontSize: 8 },
-  '&:hover': { color: tokenSchema.color.foreground.neutral },
-  '&[aria-pressed=true]': {
-    backgroundColor: tokenSchema.color.background.surfaceTertiary,
-    color: tokenSchema.color.foreground.neutral,
-  },
-  '&[aria-pressed=true] small': {
-    color: tokenSchema.color.foreground.neutralSecondary,
-  },
+  gap: 10,
+  '& > div': { display: 'flex', alignItems: 'center', gap: 3 },
 })
 
-const freeClass = css({
+const widthsClass = css({
   display: 'flex',
-  flexShrink: 0,
-  alignItems: 'center',
-  gap: 5,
-  boxSizing: 'border-box',
-  width: 100,
-  height: 24,
-  paddingInline: 8,
-  borderRadius: 5,
-  backgroundColor: `color-mix(in srgb, ${tokenSchema.color.scale.slate10} 80%, ${tokenSchema.color.background.canvas})`,
-  color: tokenSchema.color.background.surface,
-  fontSize: 12,
+  flex: '1 1 480px',
+  gap: 2,
+  minWidth: 0,
+  margin: 0,
+  padding: 0,
+  overflow: 'hidden',
+  border: 0,
+  borderRadius: 6,
   '& button': {
-    ...focusRing,
-    padding: 0,
+    display: 'flex',
+    flex: '1 0 auto',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+    height: 24,
+    paddingInline: 8,
     border: 0,
-    background: 'none',
-    color: 'inherit',
+    backgroundColor: color.background.canvas,
+    color: color.foreground.neutralSecondary,
     font: 'inherit',
-    fontWeight: 500,
-    letterSpacing: '0.01em',
+    fontSize: 12,
     cursor: 'pointer',
+    '&:hover': { color: color.foreground.neutral },
+    '&:focus-visible': {
+      outline: `${tokenSchema.size.alias.focusRing} solid ${tokenSchema.color.alias.focusRing}`,
+      outlineOffset: -2,
+    },
+    '&[aria-pressed=true]': {
+      backgroundColor: color.background.surfaceTertiary,
+      color: color.foreground.neutral,
+    },
+  },
+  '& small': { fontSize: 8 },
+  // The custom width.
+  '& > div': {
+    display: 'flex',
+    alignItems: 'center',
+    width: 100,
+    borderRadius: 5,
+    backgroundColor: fadedSlate(80),
+    '& button, & button:hover': {
+      paddingInlineEnd: 5,
+      backgroundColor: 'transparent',
+      color: color.background.surface,
+      fontWeight: 500,
+    },
   },
   '& label': {
     display: 'flex',
-    flex: 1,
-    minWidth: 0,
     alignItems: 'center',
-    alignSelf: 'stretch',
+    marginInlineEnd: 8,
     paddingInline: 5,
     borderRadius: 5,
-    backgroundColor: `color-mix(in srgb, ${tokenSchema.color.scale.slate10} 60%, ${tokenSchema.color.background.canvas})`,
+    backgroundColor: fadedSlate(60),
+    color: scale.slate5,
     fontSize: 8,
-    cursor: 'text',
+    lineHeight: '24px',
   },
   '& input': {
-    flex: 1,
-    minWidth: 0,
+    width: 26,
     padding: 0,
     border: 0,
     outline: 'none',
     appearance: 'textfield',
     background: 'none',
-    color: 'inherit',
+    color: color.background.surface,
     font: 'inherit',
     fontWeight: 600,
-    fontVariantNumeric: 'tabular-nums',
+    '&::-webkit-inner-spin-button': { appearance: 'none' },
   },
-  '& input::-webkit-outer-spin-button, & input::-webkit-inner-spin-button': {
-    appearance: 'none',
-    margin: 0,
-  },
-  '& label:focus-within': {
-    outline: `${tokenSchema.size.alias.focusRing} solid ${tokenSchema.color.alias.focusRing}`,
-  },
-  '& label span': { color: tokenSchema.color.scale.slate5 },
 })
 
-// `&&&&` outranks ActionButton's own prominence and state selectors.
-const iconButtonClass = css({
+const buttonClass = css({
+  // Outranks ActionButton's own prominence and state selectors.
   '&&&&': {
-    boxSizing: 'border-box',
-    width: 28,
     minWidth: 28,
     height: 27,
-    padding: 6,
+    paddingInline: 4,
     border: 0,
-    borderInlineStart: `1px solid ${tokenSchema.color.background.surface}`,
-    borderRadius: 6,
-    backgroundColor: tokenSchema.color.background.canvas,
-    color: tokenSchema.color.foreground.neutral,
-    cursor: 'pointer',
-    '&[data-interaction=hover], &[data-interaction=press]': {
-      backgroundColor: tokenSchema.color.background.canvas,
-      color: tokenSchema.color.foreground.neutralEmphasis,
-    },
-    '&[data-selected]': {
-      backgroundColor: tokenSchema.color.background.surfaceTertiary,
-      color: tokenSchema.color.foreground.neutralEmphasis,
-    },
-    '&:disabled': { cursor: 'default', opacity: 0.4 },
-  },
-})
-
-const zoomLabelClass = css({
-  '&&&&': {
-    minWidth: 35,
-    height: 27,
-    paddingInline: 0,
-    border: 0,
-    backgroundColor: 'transparent',
-    color: tokenSchema.color.foreground.neutral,
+    backgroundColor: color.background.canvas,
     fontSize: 12,
-    letterSpacing: '0.01em',
     fontVariantNumeric: 'tabular-nums',
-    cursor: 'pointer',
-    [actionButtonClassList.selector('text', 'descendant')]: { marginInline: 0 },
-    '&[data-interaction=hover], &[data-interaction=press]': {
-      backgroundColor: 'transparent',
-      color: tokenSchema.color.foreground.neutralEmphasis,
+    '&[data-selected]': {
+      backgroundColor: color.background.surfaceTertiary,
+      color: color.foreground.neutralEmphasis,
     },
+    '&:disabled': { opacity: 0.4 },
   },
 })
 
-const ANNOTATION_TOOLS = [
-  { id: 'select', label: '選取元素', key: 'V', icon: mousePointer2Icon },
-  { id: 'region', label: '框選區域', key: 'R', icon: boxSelectIcon },
-  { id: 'draw', label: '手繪', key: 'D', icon: pencilIcon },
-  { id: 'erase', label: '擦除標記', key: 'E', icon: eraserIcon },
-] as const
-
-function ToolbarButton({
-  label,
-  tooltip = label,
-  icon,
-  isSelected,
-  isDisabled,
-  onPress,
-}: {
-  label: string
-  tooltip?: string
-  icon: ComponentProps<typeof Icon>['src']
-  isSelected?: boolean
-  isDisabled?: boolean
-  onPress: () => void
-}) {
-  return (
-    <TooltipTrigger delay={400}>
-      {isSelected === undefined ? (
-        <ActionButton
-          aria-label={label}
-          isDisabled={isDisabled}
-          onPress={onPress}
-          UNSAFE_className={iconButtonClass}
-        >
-          <Icon src={icon} size="small" />
-        </ActionButton>
-      ) : (
-        <ToggleButton
-          aria-label={label}
-          isSelected={isSelected}
-          isDisabled={isDisabled}
-          onPress={onPress}
-          UNSAFE_className={iconButtonClass}
-        >
-          <Icon src={icon} size="small" />
-        </ToggleButton>
-      )}
-      <Tooltip>{tooltip}</Tooltip>
-    </TooltipTrigger>
-  )
-}
-
-function AnnotationButtons({
-  annotation,
-}: {
-  annotation: AnnotationController
-}) {
-  const isAnnotating = annotation.mode === 'annotating'
-  return (
-    <div
-      role="toolbar"
-      aria-label="標註工具"
-      style={{ display: 'flex', alignItems: 'center', gap: 3 }}
-    >
-      {ANNOTATION_TOOLS.map((tool) => {
-        const active = isAnnotating && annotation.tool === tool.id
-        return (
-          <ToolbarButton
-            key={tool.id}
-            label={tool.label}
-            tooltip={
-              active
-                ? `${tool.label}（Esc 離開）`
-                : `${tool.label} (${tool.key})`
-            }
-            icon={tool.icon}
-            isSelected={active}
-            isDisabled={
-              !annotation.isConnected ||
-              (tool.id === 'erase' && !annotation.hasDraftMarks)
-            }
-            onPress={() => {
-              if (active) annotation.cancelAnnotating()
-              else if (isAnnotating) annotation.setTool(tool.id)
-              else annotation.startAnnotating(tool.id)
-            }}
-          />
-        )
-      })}
-      <ToolbarButton
-        label="復原"
-        tooltip="復原（Cmd/Ctrl+Z）"
-        icon={undo2Icon}
-        isDisabled={!annotation.hasDraftMarks}
-        onPress={annotation.undoDraft}
-      />
-      <ToolbarButton
-        label={annotation.showAnnotations ? '隱藏標註' : '顯示標註'}
-        icon={annotation.showAnnotations ? eyeIcon : eyeOffIcon}
-        isDisabled={annotation.threads.length === 0}
-        onPress={() => {
-          const next = !annotation.showAnnotations
-          annotation.setShowAnnotations(next)
-          if (!next) annotation.setActiveThreadId(null)
-        }}
-      />
-    </div>
-  )
-}
-
-export type ZoomMode = 'fit' | number
+export const ToolbarButton = (props: ComponentProps<typeof IconButton>) => (
+  <IconButton {...props} UNSAFE_className={buttonClass} />
+)
 
 export function PreviewToolbar({
-  viewportWidth,
-  width,
-  zoomMode,
-  zoomPercent,
+  ui,
   annotation,
-  onViewportWidthChange,
-  onZoomModeChange,
-  onReload,
-  canReload,
-  showUrlInput,
-  onToggleUrlInput,
+  hasThreads,
+  children,
 }: {
-  viewportWidth: number | undefined
-  width: number
-  zoomMode: ZoomMode
-  zoomPercent: number
-  annotation?: AnnotationController
-  onViewportWidthChange: (width: number | undefined) => void
-  onZoomModeChange: (mode: ZoomMode) => void
-  onReload?: () => void
-  canReload?: boolean
-  showUrlInput?: boolean
-  onToggleUrlInput?: () => void
+  ui: ReturnType<typeof useGraphAnnotationUI>
+  annotation: AnnotationController | undefined
+  hasThreads: boolean
+  children: ReactNode
 }) {
-  const [widthDraft, setWidthDraft] = useState<string | null>(null)
-  const commitWidthDraft = (raw: string) => {
-    setWidthDraft(null)
-    const parsed = Number.parseInt(raw, 10)
-    if (!Number.isFinite(parsed)) return
-    onViewportWidthChange(Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, parsed)))
-  }
-
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'center',
-        gap: 10,
-        minWidth: 0,
-      }}
-    >
-      <fieldset
-        aria-label="預覽寬度"
-        style={{
-          display: 'flex',
-          flex: '1 1 480px',
-          gap: 2,
-          minWidth: 0,
-          margin: 0,
-          padding: 0,
-          border: 0,
-          borderRadius: 6,
-          overflow: 'hidden',
-        }}
-      >
-        {WIDTH_PRESETS.map((preset) => (
+    <div className={toolbarClass}>
+      <fieldset aria-label="預覽寬度" className={widthsClass}>
+        {WIDTH_PRESETS.map(({ label, width }) => (
           <button
-            key={preset.label}
+            key={label}
             type="button"
-            className={presetClass}
-            aria-pressed={viewportWidth === preset.width}
-            onClick={() => {
-              setWidthDraft(null)
-              onViewportWidthChange(preset.width)
-            }}
+            aria-pressed={ui.viewportWidth === width}
+            onClick={() => ui.setViewportWidth(width)}
           >
-            <span>{preset.label}</span>
-            <small>{preset.width}px</small>
+            {label}
+            <small>{width}px</small>
           </button>
         ))}
-        <div className={freeClass}>
+        <div>
           <button
             type="button"
             title="符合預覽框寬度"
-            onClick={() => {
-              setWidthDraft(null)
-              onViewportWidthChange(undefined)
-            }}
+            onClick={() => ui.setViewportWidth(null)}
           >
             自訂
           </button>
           <label>
             <input
+              // A new width from outside resets the typed text.
+              key={ui.width}
               type="number"
               aria-label="預覽寬度（px）"
               min={MIN_WIDTH}
               max={MAX_WIDTH}
-              value={widthDraft ?? (width > 0 ? String(width) : '')}
-              onChange={(event) => setWidthDraft(event.currentTarget.value)}
-              onBlur={(event) => commitWidthDraft(event.currentTarget.value)}
+              defaultValue={ui.width}
+              onBlur={({ currentTarget: { valueAsNumber } }) => {
+                if (!valueAsNumber || valueAsNumber === ui.width) return
+                ui.setViewportWidth(
+                  Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, valueAsNumber)),
+                )
+              }}
               onKeyDown={(event) => {
-                if (event.key === 'Enter') {
-                  event.preventDefault()
-                  commitWidthDraft(event.currentTarget.value)
-                  event.currentTarget.blur()
-                } else if (event.key === 'Escape') {
-                  setWidthDraft(null)
-                  event.currentTarget.blur()
-                }
+                if (event.key === 'Escape') {
+                  event.currentTarget.valueAsNumber = ui.width
+                } else if (event.key !== 'Enter') return
+                event.preventDefault()
+                event.currentTarget.blur()
               }}
             />
-            <span>px</span>
+            px
           </label>
         </div>
       </fieldset>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
+      <div>
         <ToolbarButton
           label="縮小"
           icon={minusIcon}
-          isDisabled={zoomPercent <= MIN_ZOOM}
-          onPress={() =>
-            onZoomModeChange(
-              ZOOM_STEPS.findLast((step) => step < zoomPercent) ?? MIN_ZOOM,
-            )
-          }
+          isDisabled={ui.scale <= 0.25}
+          onPress={() => ui.update({ zoom: Math.ceil(ui.scale * 4 - 1) / 4 })}
         />
         <TooltipTrigger delay={400}>
           <ActionButton
-            aria-label={`縮放 ${zoomPercent}%`}
-            onPress={() => onZoomModeChange(zoomMode === 'fit' ? 100 : 'fit')}
-            UNSAFE_className={zoomLabelClass}
+            aria-label={`縮放 ${Math.round(ui.scale * 100)}%`}
+            onPress={() => ui.update({ zoom: ui.zoom === null ? 1 : null })}
+            UNSAFE_className={buttonClass}
+            UNSAFE_style={{ backgroundColor: 'transparent' }}
           >
-            {zoomPercent}%
+            {Math.round(ui.scale * 100)}%
           </ActionButton>
-          <Tooltip>{zoomMode === 'fit' ? '縮放至 100%' : '符合預覽框'}</Tooltip>
+          <Tooltip>{ui.zoom === null ? '縮放至 100%' : '符合預覽框'}</Tooltip>
         </TooltipTrigger>
         <ToolbarButton
           label="放大"
           icon={plusIcon}
-          isDisabled={zoomPercent >= MAX_ZOOM}
-          onPress={() =>
-            onZoomModeChange(
-              ZOOM_STEPS.find((step) => step > zoomPercent) ?? MAX_ZOOM,
-            )
-          }
+          isDisabled={ui.scale >= 1.25}
+          onPress={() => ui.update({ zoom: Math.floor(ui.scale * 4 + 1) / 4 })}
         />
       </div>
 
-      {annotation && <AnnotationButtons annotation={annotation} />}
+      {annotation && (
+        <div role="toolbar" aria-label="標註工具">
+          {ANNOTATION_TOOLS.map(({ id, hotkey }) => {
+            const { label, icon } = TOOLS[id]
+            const isSelected = annotation.tool === id
+            return (
+              <ToolbarButton
+                key={id}
+                label={label}
+                tooltip={`${label}${isSelected ? '（Esc 離開）' : ` (${hotkey})`}`}
+                icon={icon}
+                isSelected={isSelected}
+                isDisabled={
+                  !annotation.isConnected ||
+                  (id === 'erase' && !annotation.draftBounds)
+                }
+                onPress={() => {
+                  annotation.selectTool(isSelected ? null : id)
+                  ui.update({ activeThreadId: null, areMarksVisible: true })
+                }}
+              />
+            )
+          })}
+          <ToolbarButton
+            label="復原"
+            tooltip="復原（Cmd/Ctrl+Z）"
+            icon={undo2Icon}
+            isDisabled={!annotation.draftBounds}
+            onPress={annotation.undo}
+          />
+          <ToolbarButton
+            label={ui.areMarksVisible ? '隱藏標註' : '顯示標註'}
+            icon={ui.areMarksVisible ? eyeIcon : eyeOffIcon}
+            isDisabled={!hasThreads}
+            onPress={() =>
+              ui.update({
+                activeThreadId: null,
+                areMarksVisible: !ui.areMarksVisible,
+              })
+            }
+          />
+        </div>
+      )}
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
-        {onToggleUrlInput && (
-          <ToolbarButton
-            label={showUrlInput ? '隱藏預覽網址' : '編輯預覽網址'}
-            icon={link2Icon}
-            isSelected={Boolean(showUrlInput)}
-            onPress={onToggleUrlInput}
-          />
-        )}
-        {onReload && (
-          <ToolbarButton
-            label="重新載入預覽"
-            icon={rotateCcwIcon}
-            isDisabled={!canReload}
-            onPress={onReload}
-          />
-        )}
-      </div>
+      <div>{children}</div>
     </div>
   )
 }

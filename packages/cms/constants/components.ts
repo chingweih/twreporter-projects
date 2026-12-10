@@ -7,12 +7,3 @@ export const graphComponents = [
       'https://projects.twreporter.org/twreporter/ddd/shared/storybook/iframe.html?id=components-table--default&viewMode=story',
   },
 ]
-
-export const defaultPreviewProxyOrigins: readonly string[] = Array.from(
-  new Set(
-    graphComponents.flatMap(({ previewUrl }) => {
-      const parsed = URL.parse(previewUrl)
-      return parsed ? [parsed.origin] : []
-    }),
-  ),
-)

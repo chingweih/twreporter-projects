@@ -1,39 +1,23 @@
-import type { AnnotationRect } from './schema'
+import type { AnnotationElement, AnnotationRect } from './schema'
 
-export const ANNOTATION_BRIDGE_CHANNEL = '@data-reporter/annotation'
-
-export type BridgeMetrics = {
+/** Page pixels, like the saved marks. */
+export type GuestLayout = {
   scrollX: number
   scrollY: number
-}
-
-export type BridgeTarget = {
-  selector: string
-  label: string
-  rect: AnnotationRect
-}
-
-export type BridgeScrollRequest = {
-  selector?: string
-  x?: number
-  y?: number
+  /** Rects of the tracked selectors that are on the page. */
+  rects: Record<string, AnnotationRect>
 }
 
 /** Exposed by the guest script inside the previewed page. */
 export type GuestMethods = {
-  hitTest: (x: number, y: number) => BridgeTarget | null
-  /** Sets the selectors whose rects every later `layout` call carries. */
+  hitTest: (x: number, y: number) => Omit<AnnotationElement, 'id'> | null
   track: (selectors: string[]) => void
-  scrollTo: (request: BridgeScrollRequest) => void
+  reveal: (rect: AnnotationRect, selector?: string) => void
 }
 
-/** Exposed by the host page that embeds the preview. */
+/** Exposed by the page that embeds the preview. */
 export type HostMethods = {
-  /** Called once per guest document. */
+  /** Called once per loaded document. */
   attach: () => void
-  layout: (
-    metrics: BridgeMetrics,
-    rects: Record<string, AnnotationRect | null>,
-  ) => void
-  userInput: () => void
+  updateLayout: (layout: GuestLayout) => void
 }

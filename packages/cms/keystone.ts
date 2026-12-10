@@ -1,11 +1,20 @@
-import { annotationMarksSchema } from '@data-reporter/annotation/schema'
-import { config, gWithContext } from '@keystone-6/core'
 import { PrismaPg } from '@prisma/adapter-pg'
+// Welcome to Keystone!
+//
+// This file is what Keystone uses as the entry-point to your headless backend
+//
+// Keystone imports the default export of this file, expecting a Keystone configuration object
+//   you can find out more at https://keystonejs.com/docs/apis/config
+
+import { config } from '@keystone-6/core'
 import express from 'express'
 import type { NextConfig } from 'next'
+
+// authentication is configured separately here too, but you might move this elsewhere
+// when you write your list-level access control functions, as they typically rely on session data
 import { session, withAuth } from './auth.ts'
 import { env } from './env.ts'
-import type { Context, TypeInfo } from './generated/keystone/types'
+import type { TypeInfo } from './generated/keystone/types'
 import { registerPreviewProxy } from './lib/preview-proxy'
 import {
   draftCacheControl,
@@ -14,55 +23,6 @@ import {
 } from './lib/storage'
 import { illustrationDraftFile } from './lists/actions/illustration-publishing.ts'
 import { lists } from './schema.ts'
-
-const g = gWithContext<Context>()
-
-const extendGraphqlSchema = g.extend((base) => ({
-  query: {
-    previewProxyAllowedOrigins: g.field({
-      type: g.nonNull(g.list(g.nonNull(g.String))),
-      resolve: (_source, _args, context) =>
-        context.session ? [...env.PREVIEW_PROXY_ALLOWED_ORIGINS] : [],
-    }),
-  },
-  mutation: {
-    createGraphAnnotationThread: g.field({
-      type: base.object('GraphAnnotation'),
-      args: {
-        graphId: g.arg({ type: g.nonNull(g.ID) }),
-        marks: g.arg({ type: g.nonNull(g.JSON) }),
-        viewportWidth: g.arg({ type: g.nonNull(g.Int) }),
-        body: g.arg({ type: g.nonNull(g.String) }),
-      },
-      resolve: async (
-        _source,
-        { graphId, marks, viewportWidth, body },
-        context,
-      ) => {
-        if (!context.session?.itemId) {
-          throw new Error('Authentication required')
-        }
-        const trimmedBody = body.trim()
-        if (!trimmedBody) throw new Error('Comment body cannot be empty')
-        if (viewportWidth < 1) throw new Error('Viewport width must be >= 1')
-        const parsedMarks = annotationMarksSchema.parse(marks)
-        return context.prisma.graphAnnotation.create({
-          data: {
-            graph: { connect: { id: graphId } },
-            marks: parsedMarks,
-            viewportWidth,
-            comments: {
-              create: {
-                body: trimmedBody,
-                author: { connect: { id: context.session.itemId } },
-              },
-            },
-          },
-        })
-      },
-    }),
-  },
-}))
 
 export default withAuth(
   config<TypeInfo>({
@@ -103,7 +63,6 @@ export default withAuth(
     },
 
     graphql: {
-      extendGraphqlSchema,
       bodyParser: { limit: '10mb' },
       apolloConfig: {
         introspection: true,
@@ -113,7 +72,7 @@ export default withAuth(
     lists,
     server: {
       extendExpressApp: (app, context) => {
-        registerPreviewProxy(app, context)
+        registerPreviewProxy(app)
 
         app.get('/illustration-drafts/:id/:file', async (req, res, next) => {
           const requestContext = await context.withRequest(req, res)
@@ -175,9 +134,9 @@ export default withAuth(
               redirect: false,
               lastModified: false,
               maxAge: storageMaxAgeSeconds * 1000,
-              setHeaders: (res) => {
-                res.setHeader('Access-Control-Allow-Origin', '*')
-              },
+              // Sandboxed previews have an opaque origin.
+              setHeaders: (res) =>
+                res.setHeader('Access-Control-Allow-Origin', '*'),
             }),
           )
         }

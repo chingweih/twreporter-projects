@@ -119,6 +119,7 @@ export function SourceTable({
   const virtualRows = virtualizer.getVirtualItems()
   const bottomSpace =
     virtualizer.getTotalSize() - (virtualRows.at(-1)?.end ?? 0)
+
   return (
     <div
       ref={scrollRef}

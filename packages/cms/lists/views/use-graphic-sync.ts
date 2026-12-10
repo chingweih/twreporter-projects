@@ -4,15 +4,15 @@ import type { FieldProps } from '@keystone-6/core/types'
 import { atom, useStore } from 'jotai'
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { z } from 'zod'
-import { defaultPreviewProxyOrigins } from '../../constants/components'
 import {
   graphPublishedFilesSchema,
   graphSourcesValueSchema,
 } from '../../lib/contracts/graph'
-import { toPreviewProxyPath } from '../../lib/contracts/preview-proxy'
+import {
+  PREVIEW_PROXY_PATH,
+  toPreviewSrc,
+} from '../../lib/contracts/preview-proxy'
 import { decodeJson, jsonObjectSchema } from '../../lib/json'
-
-const PROXYABLE_PREVIEW_ORIGINS = new Set(defaultPreviewProxyOrigins)
 
 export const GraphicMessageType = {
   Set: 'graphic:set',
@@ -48,22 +48,10 @@ const messageSchema = z.union([
   }),
 ])
 
-function toSameOriginPreviewUrl(
-  url: URL,
-  allowedOrigins: ReadonlySet<string>,
-): string {
-  return typeof window !== 'undefined' &&
-    url.origin !== window.location.origin &&
-    allowedOrigins.has(url.origin)
-    ? toPreviewProxyPath(url)
-    : url.href
-}
-
 // Publication URLs are derived only when loading; never persist them in previewUrl.
 function normalizeGraphicPreviewUrl(
   value: string,
   itemValue: FieldProps<typeof textController>['itemValue'],
-  allowedOrigins: ReadonlySet<string>,
 ) {
   const url = URL.parse(value)
   if (!url || !['http:', 'https:'].includes(url.protocol)) return value
@@ -73,7 +61,7 @@ function normalizeGraphicPreviewUrl(
   const publication = graphPublishedFilesSchema.safeParse(
     itemValue.publishedFiles,
   )
-  if (!publication.success) return toSameOriginPreviewUrl(url, allowedOrigins)
+  if (!publication.success) return toPreviewSrc(url)
 
   const defaults = {
     src: publication.data.sources[0]?.url,
@@ -102,7 +90,14 @@ function normalizeGraphicPreviewUrl(
     }
   }
   if (args.length) url.searchParams.set('args', args.join(';'))
-  return toSameOriginPreviewUrl(url, allowedOrigins)
+  return toPreviewSrc(url)
+}
+
+// Proxied previews are sandboxed, so their origin is opaque.
+function previewOrigins(url: string) {
+  if (url.startsWith(PREVIEW_PROXY_PATH)) return { sender: 'null', target: '*' }
+  const { origin } = new URL(url, window.location.href)
+  return { sender: origin, target: origin }
 }
 
 export function useGraphicSync(
@@ -125,10 +120,11 @@ export function useGraphicSync(
   }, [graphId, onChange, store, writerAtom])
 }
 
-export function useGraphicPreviewSync(
-  { itemValue, value, onChange }: FieldProps<typeof textController>,
-  allowedProxyOrigins?: readonly string[],
-) {
+export function useGraphicPreviewSync({
+  itemValue,
+  value,
+  onChange,
+}: FieldProps<typeof textController>) {
   useGraphicSync('previewUrl', {
     itemValue,
     onChange: onChange
@@ -139,9 +135,7 @@ export function useGraphicPreviewSync(
           })
       : undefined,
   })
-  const [iframeElement, setIframeElement] = useState<HTMLIFrameElement | null>(
-    null,
-  )
+  const [iframe, setIframe] = useState<HTMLIFrameElement | null>(null)
   const lastState = useRef('')
   const graphId = z.string().catch('').parse(itemValue.id)
   const store = useStore()
@@ -163,102 +157,68 @@ export function useGraphicPreviewSync(
         ? value.initial.value
         : value.initial.prev
       : currentUrl
-  const allowedOrigins = useMemo(
-    () =>
-      allowedProxyOrigins
-        ? new Set(allowedProxyOrigins)
-        : PROXYABLE_PREVIEW_ORIGINS,
-    [allowedProxyOrigins],
-  )
-  const [loaded, setLoaded] = useState<{
-    sourceUrl: string
-    revision: number
-    readyUrl: string | null
-  }>(() => ({
-    sourceUrl: savedUrl,
+  const [loaded, setLoaded] = useState({
+    url: normalizeGraphicPreviewUrl(savedUrl, itemValue),
     revision: 0,
-    readyUrl: null,
-  }))
-  const effectiveUrl = normalizeGraphicPreviewUrl(
-    loaded.sourceUrl,
-    itemValue,
-    allowedOrigins,
-  )
-  const ready = effectiveUrl.length > 0 && loaded.readyUrl === effectiveUrl
-  const isProxiedPreview = effectiveUrl.startsWith('/preview-proxy/')
-  const postTargetOrigin = isProxiedPreview
-    ? '*'
-    : effectiveUrl && typeof window !== 'undefined'
-      ? new URL(effectiveUrl, window.location.href).origin
-      : ''
-  const expectedEventOrigin = isProxiedPreview ? 'null' : postTargetOrigin
+    ready: false,
+  })
 
   const receiveMessage = useEffectEvent((event: MessageEvent) => {
-    if (
-      event.origin !== expectedEventOrigin ||
-      event.source !== iframeElement?.contentWindow
-    ) {
+    const { sender, target } = previewOrigins(loaded.url)
+    if (event.origin !== sender || event.source !== iframe?.contentWindow)
       return
-    }
     const result = messageSchema.safeParse(event.data)
     if (!result.success) return
     const message = result.data
 
     if (message.type === GraphicMessageType.Ready) {
       lastState.current = stateJson
-      iframeElement?.contentWindow?.postMessage(
+      iframe?.contentWindow?.postMessage(
         { type: GraphicMessageType.Set, state },
-        postTargetOrigin,
+        target,
       )
-      setLoaded((current) => ({ ...current, readyUrl: effectiveUrl }))
+      setLoaded((current) => ({ ...current, ready: true }))
       return
     }
 
-    if (!ready) return
+    if (!loaded.ready) return
     const writer = store.get(writers[message.field])
-    if (
-      writer?.graphId !== graphId ||
-      JSON.stringify(message.value) === JSON.stringify(state[message.field])
-    )
-      return
+    if (writer?.graphId !== graphId) return
+    const next = JSON.stringify(message.value)
+    if (next === JSON.stringify(state[message.field])) return
     // The next Keystone render already represents this incoming update.
     lastState.current = JSON.stringify({
       ...state,
       [message.field]: message.value,
     })
-    writer.onChange(JSON.stringify(message.value, null, 2))
+    writer.onChange(next)
   })
 
   useEffect(() => {
-    if (!effectiveUrl) return
+    if (!loaded.url) return
     window.addEventListener('message', receiveMessage)
     return () => window.removeEventListener('message', receiveMessage)
-  }, [effectiveUrl])
+  }, [loaded.url])
 
   useEffect(() => {
-    if (!effectiveUrl || !ready || stateJson === lastState.current) return
+    if (!loaded.url || !loaded.ready || stateJson === lastState.current) return
     lastState.current = stateJson
-    iframeElement?.contentWindow?.postMessage(
+    iframe?.contentWindow?.postMessage(
       { type: GraphicMessageType.Set, state },
-      postTargetOrigin,
+      previewOrigins(loaded.url).target,
     )
-  }, [effectiveUrl, ready, iframeElement, postTargetOrigin, state, stateJson])
+  }, [iframe, loaded.url, loaded.ready, state, stateJson])
 
   return {
-    iframeElement,
-    setIframeElement,
-    isProxiedPreview,
-    loaded: {
-      url: effectiveUrl,
-      revision: loaded.revision,
-      ready,
-    },
+    iframe,
+    setIframe,
+    loaded,
     currentUrl,
     loadPreview: () =>
       setLoaded((current) => ({
-        sourceUrl: currentUrl,
+        url: normalizeGraphicPreviewUrl(currentUrl, itemValue),
         revision: current.revision + 1,
-        readyUrl: null,
+        ready: false,
       })),
   }
 }

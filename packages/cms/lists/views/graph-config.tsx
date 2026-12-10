@@ -120,7 +120,7 @@ const formStyles = css({
       cursor: 'default',
     },
   },
-  '& button.config-add-button': {
+  '& .rjsf-array-item-add, & .rjsf-object-property-expand': {
     width: 'auto',
     height: 28,
     gap: 4,
@@ -199,9 +199,9 @@ const formStyles = css({
 export function Field(props: FieldProps<typeof controller>) {
   const { field, itemValue, onChange, value } = props
   useGraphicSync('config', { itemValue, onChange })
-  const mountedRef = useRef(false)
+  const isMounted = useRef(false)
   useEffect(() => {
-    mountedRef.current = true
+    isMounted.current = true
   }, [])
   const schema = decodeJson(
     String(itemValue.schema ?? ''),
@@ -209,10 +209,6 @@ export function Field(props: FieldProps<typeof controller>) {
     {},
   )
   const formData = decodeJson(value || '{}', jsonObjectSchema.nullable(), null)
-  const rawJsonValue =
-    formData !== null && !value.includes('\n')
-      ? JSON.stringify(formData, null, 2)
-      : value
 
   return (
     <FieldPrimitive
@@ -230,7 +226,12 @@ export function Field(props: FieldProps<typeof controller>) {
             }
             isReadOnly={!onChange}
             minHeight="scale.2400"
-            value={rawJsonValue}
+            // Saved JSON is compact. Text typed here keeps its own format.
+            value={
+              formData && !value.includes('\n')
+                ? JSON.stringify(formData, null, 2)
+                : value
+            }
             onChange={onChange}
           />
         </JsonDisclosure>
@@ -255,12 +256,14 @@ export function Field(props: FieldProps<typeof controller>) {
             templates={graphConfigTemplates}
             widgets={{ color: ColorPicker }}
             validator={validator}
-            onChange={({ formData: nextFormData }) => {
-              if (!mountedRef.current || !onChange) return
-              if (JSON.stringify(nextFormData) === JSON.stringify(formData)) {
-                return
+            onChange={({ formData: next }) => {
+              // RJSF fills in defaults when it mounts. That is not an edit.
+              if (
+                isMounted.current &&
+                JSON.stringify(next) !== JSON.stringify(formData)
+              ) {
+                onChange?.(JSON.stringify(next, null, 2))
               }
-              onChange(JSON.stringify(nextFormData, null, 2))
             }}
           />
         )}
