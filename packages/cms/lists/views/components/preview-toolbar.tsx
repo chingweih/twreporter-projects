@@ -14,7 +14,7 @@ import { plusIcon } from '@keystar/ui/icon/icons/plusIcon'
 import { undo2Icon } from '@keystar/ui/icon/icons/undo2Icon'
 import { css, tokenSchema } from '@keystar/ui/style'
 import { Tooltip, TooltipTrigger } from '@keystar/ui/tooltip'
-import type { ComponentProps, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import type { useGraphAnnotationUI } from '../use-graph-annotations'
 import { IconButton } from './icon-button'
 
@@ -34,113 +34,93 @@ const TOOLS = {
 }
 
 const { color } = tokenSchema
-const { scale } = color
-const fadedSlate = (percent: number) =>
-  `color-mix(in srgb, ${scale.slate10} ${percent}%, ${color.background.canvas})`
-
 const toolbarClass = css({
   display: 'flex',
   flexWrap: 'wrap',
   alignItems: 'center',
-  gap: 10,
-  '& > div': { display: 'flex', alignItems: 'center', gap: 3 },
+  gap: 8,
+  '& > fieldset:not(:first-child)': {
+    display: 'flex',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    minWidth: 0,
+    margin: 0,
+    border: 0,
+    gap: 2,
+    padding: 2,
+    backgroundColor: color.background.canvas,
+    borderRadius: 8,
+    '&:last-child': { marginInlineStart: 'auto' },
+    '& button': { paddingInline: 5, fontVariantNumeric: 'tabular-nums' },
+    '& button[data-selected]:enabled': {
+      backgroundColor: color.background.accent,
+      borderColor: color.foreground.accent,
+      color: color.foreground.accent,
+    },
+  },
 })
 
 const widthsClass = css({
   display: 'flex',
   flex: '1 1 480px',
-  gap: 2,
+  flexWrap: 'wrap',
+  gap: 4,
   minWidth: 0,
   margin: 0,
   padding: 0,
-  overflow: 'hidden',
   border: 0,
-  borderRadius: 6,
-  '& button': {
+  fontSize: 13,
+  fontVariantNumeric: 'tabular-nums',
+  '& button, & label': {
     display: 'flex',
-    flex: '1 0 auto',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
-    height: 24,
+    justifyContent: 'center',
+    gap: 6,
+    height: 34,
     paddingInline: 8,
     border: 0,
+    borderRadius: 6,
     backgroundColor: color.background.canvas,
-    color: color.foreground.neutralSecondary,
+    color: color.foreground.neutral,
     font: 'inherit',
-    fontSize: 12,
+    whiteSpace: 'nowrap',
+  },
+  '& button': {
+    flex: '1 0 auto',
     cursor: 'pointer',
-    '&:hover': { color: color.foreground.neutral },
-    '&:focus-visible': {
-      outline: `${tokenSchema.size.alias.focusRing} solid ${tokenSchema.color.alias.focusRing}`,
-      outlineOffset: -2,
-    },
+    '&:hover': { backgroundColor: color.alias.backgroundHovered },
     '&[aria-pressed=true]': {
-      backgroundColor: color.background.surfaceTertiary,
-      color: color.foreground.neutral,
+      backgroundColor: color.background.accent,
+      color: color.foreground.accent,
+      fontWeight: 600,
     },
   },
-  '& small': { fontSize: 8 },
-  // The custom width.
-  '& > div': {
-    display: 'flex',
-    alignItems: 'center',
-    width: 100,
-    borderRadius: 5,
-    backgroundColor: fadedSlate(80),
-    '& button, & button:hover': {
-      paddingInlineEnd: 5,
-      backgroundColor: 'transparent',
-      color: color.background.surface,
-      fontWeight: 500,
-    },
+  '& button:focus-visible, & label:focus-within': {
+    outline: `2px solid ${color.alias.focusRing}`,
+    outlineOffset: -2,
   },
+  '& small': { fontSize: 11 },
+  '& > div': { display: 'flex', flex: '1 0 auto', gap: 4 },
   '& label': {
-    display: 'flex',
-    alignItems: 'center',
-    marginInlineEnd: 8,
-    paddingInline: 5,
-    borderRadius: 5,
-    backgroundColor: fadedSlate(60),
-    color: scale.slate5,
-    fontSize: 8,
-    lineHeight: '24px',
+    gap: 3,
+    fontSize: 12,
+    color: color.foreground.neutralSecondary,
+    boxShadow: `inset 0 0 0 1px ${color.border.neutral}`,
   },
   '& input': {
-    width: 26,
+    width: '4.5ch',
     padding: 0,
     border: 0,
     outline: 'none',
     appearance: 'textfield',
     background: 'none',
-    color: color.background.surface,
+    color: color.foreground.neutralEmphasis,
     font: 'inherit',
-    fontWeight: 600,
+    fontSize: 13,
+    textAlign: 'end',
     '&::-webkit-inner-spin-button': { appearance: 'none' },
   },
 })
-
-const buttonClass = css({
-  // Outranks ActionButton's own prominence and state selectors.
-  '&&&&': {
-    minWidth: 28,
-    height: 27,
-    paddingInline: 4,
-    border: 0,
-    backgroundColor: color.background.canvas,
-    fontSize: 12,
-    fontVariantNumeric: 'tabular-nums',
-    '&[data-selected]': {
-      backgroundColor: color.background.surfaceTertiary,
-      color: color.foreground.neutralEmphasis,
-    },
-    '&:disabled': { opacity: 0.4 },
-  },
-})
-
-export const ToolbarButton = (props: ComponentProps<typeof IconButton>) => (
-  <IconButton {...props} UNSAFE_className={buttonClass} />
-)
 
 export function PreviewToolbar({
   ui,
@@ -155,7 +135,11 @@ export function PreviewToolbar({
 }) {
   return (
     <div className={toolbarClass}>
-      <fieldset aria-label="預覽寬度" className={widthsClass}>
+      <fieldset
+        aria-label="預覽寬度"
+        className={widthsClass}
+        disabled={annotation?.isSubmitting}
+      >
         {WIDTH_PRESETS.map(({ label, width }) => (
           <button
             key={label}
@@ -170,28 +154,34 @@ export function PreviewToolbar({
         <div>
           <button
             type="button"
+            aria-pressed={ui.viewportWidth === null}
             title="符合預覽框寬度"
             onClick={() => ui.setViewportWidth(null)}
           >
-            自訂
+            自動
           </button>
           <label>
             <input
               // A new width from outside resets the typed text.
               key={ui.width}
               type="number"
-              aria-label="預覽寬度（px）"
+              aria-label="自訂預覽寬度（px）"
+              onFocus={(event) => event.currentTarget.select()}
               min={MIN_WIDTH}
               max={MAX_WIDTH}
               defaultValue={ui.width}
-              onBlur={({ currentTarget: { valueAsNumber } }) => {
-                if (!valueAsNumber || valueAsNumber === ui.width) return
-                ui.setViewportWidth(
-                  Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, valueAsNumber)),
-                )
+              onBlur={({ currentTarget }) => {
+                const width = Math.round(currentTarget.valueAsNumber)
+                const next =
+                  width && width !== ui.width
+                    ? Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, width))
+                    : ui.width
+                currentTarget.valueAsNumber = next
+                if (next !== ui.width) ui.setViewportWidth(next)
               }}
               onKeyDown={(event) => {
                 if (event.key === 'Escape') {
+                  event.stopPropagation()
                   event.currentTarget.valueAsNumber = ui.width
                 } else if (event.key !== 'Enter') return
                 event.preventDefault()
@@ -203,8 +193,8 @@ export function PreviewToolbar({
         </div>
       </fieldset>
 
-      <div>
-        <ToolbarButton
+      <fieldset aria-label="預覽縮放">
+        <IconButton
           label="縮小"
           icon={minusIcon}
           isDisabled={ui.scale <= 0.25}
@@ -212,38 +202,47 @@ export function PreviewToolbar({
         />
         <TooltipTrigger delay={400}>
           <ActionButton
-            aria-label={`縮放 ${Math.round(ui.scale * 100)}%`}
+            aria-label={`目前縮放 ${Math.round(ui.scale * 100)}%，${ui.zoom === null ? '縮放至 100%' : '符合預覽框'}`}
             onPress={() => ui.update({ zoom: ui.zoom === null ? 1 : null })}
-            UNSAFE_className={buttonClass}
-            UNSAFE_style={{ backgroundColor: 'transparent' }}
+            prominence="low"
           >
             {Math.round(ui.scale * 100)}%
           </ActionButton>
           <Tooltip>{ui.zoom === null ? '縮放至 100%' : '符合預覽框'}</Tooltip>
         </TooltipTrigger>
-        <ToolbarButton
+        <IconButton
           label="放大"
           icon={plusIcon}
           isDisabled={ui.scale >= 1.25}
           onPress={() => ui.update({ zoom: Math.floor(ui.scale * 4 + 1) / 4 })}
         />
-      </div>
+      </fieldset>
 
       {annotation && (
-        <div role="toolbar" aria-label="標註工具">
+        <fieldset aria-label="標註工具">
           {ANNOTATION_TOOLS.map(({ id, hotkey }) => {
             const { label, icon } = TOOLS[id]
             const isSelected = annotation.tool === id
             return (
-              <ToolbarButton
+              <IconButton
                 key={id}
                 label={label}
-                tooltip={`${label}${isSelected ? '（Esc 離開）' : ` (${hotkey})`}`}
+                tooltip={
+                  isSelected
+                    ? `${label}（Esc 離開）`
+                    : annotation.tool
+                      ? `${label}（${hotkey}）`
+                      : id === 'select'
+                        ? '選取元素，按住 Shift 可多選'
+                        : label
+                }
                 icon={icon}
                 isSelected={isSelected}
                 isDisabled={
                   !annotation.isConnected ||
-                  (id === 'erase' && !annotation.draftBounds)
+                  annotation.restoreWidth !== null ||
+                  annotation.isSubmitting ||
+                  (id === 'erase' && !annotation.draftBounds && !isSelected)
                 }
                 onPress={() => {
                   annotation.selectTool(isSelected ? null : id)
@@ -252,14 +251,14 @@ export function PreviewToolbar({
               />
             )
           })}
-          <ToolbarButton
+          <IconButton
             label="復原"
             tooltip="復原（Cmd/Ctrl+Z）"
             icon={undo2Icon}
-            isDisabled={!annotation.draftBounds}
+            isDisabled={annotation.isSubmitting || !annotation.draftBounds}
             onPress={annotation.undo}
           />
-          <ToolbarButton
+          <IconButton
             label={ui.areMarksVisible ? '隱藏標註' : '顯示標註'}
             icon={ui.areMarksVisible ? eyeIcon : eyeOffIcon}
             isDisabled={!hasThreads}
@@ -270,10 +269,10 @@ export function PreviewToolbar({
               })
             }
           />
-        </div>
+        </fieldset>
       )}
 
-      <div>{children}</div>
+      <fieldset aria-label="預覽網址與載入">{children}</fieldset>
     </div>
   )
 }

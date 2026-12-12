@@ -1,8 +1,7 @@
 import { useHotkeys } from '@tanstack/react-hotkeys'
-import { connect, type RemoteProxy, WindowMessenger } from 'penpal'
 import { getStroke } from 'perfect-freehand'
-import { type PointerEvent, useEffect, useState } from 'react'
-import type { GuestLayout, GuestMethods, HostMethods } from './iframe-bridge'
+import { type PointerEvent, useMemo, useState } from 'react'
+import { useIframeBridge } from './iframe-bridge'
 import type {
   AnnotationElement,
   AnnotationMarks,
@@ -10,7 +9,6 @@ import type {
   AnnotationRect,
 } from './schema'
 
-const EMPTY_MARKS: AnnotationMarks = { elements: [], regions: [], strokes: [] }
 // Screen pixels.
 const MIN_REGION_SIZE = 6
 const MIN_POINT_DISTANCE = 2
@@ -24,11 +22,44 @@ export const ANNOTATION_TOOLS = [
 export type AnnotationTool = (typeof ANNOTATION_TOOLS)[number]['id']
 export type AnnotationController = ReturnType<typeof useAnnotation>
 
-const mergeMarks = (items: readonly AnnotationMarks[]): AnnotationMarks => ({
-  elements: items.flatMap(({ elements }) => elements),
-  regions: items.flatMap(({ regions }) => regions),
-  strokes: items.flatMap(({ strokes }) => strokes),
-})
+// Undo needs insertion order. The saved format groups marks by tool.
+type Mark = AnnotationMarks[keyof AnnotationMarks][number]
+
+function groupMarks(items: readonly Mark[]) {
+  const marks: AnnotationMarks = { elements: [], regions: [], strokes: [] }
+  for (const item of items) {
+    if ('selector' in item) marks.elements.push(item)
+    else if ('points' in item) marks.strokes.push(item)
+    else marks.regions.push(item)
+  }
+  return marks
+}
+
+type Gesture = {
+  pointerId: number
+  id: string
+  start: AnnotationPoint
+} & (
+  | { kind: 'region'; end: AnnotationPoint }
+  | { kind: 'draw'; points: AnnotationPoint[] }
+)
+
+function drawnMark(
+  gesture: Gesture,
+): AnnotationMarks['regions' | 'strokes'][number] {
+  const { id, start } = gesture
+  if (gesture.kind === 'draw') return { id, points: gesture.points, width: 4 }
+  const { end } = gesture
+  return {
+    id,
+    rect: {
+      x: Math.min(start.x, end.x),
+      y: Math.min(start.y, end.y),
+      width: Math.abs(end.x - start.x),
+      height: Math.abs(end.y - start.y),
+    },
+  }
+}
 
 /**
  * Connects to the guest script in the iframe and owns the unsent draft.
@@ -43,167 +74,129 @@ export function useAnnotation({
   onDismiss,
 }: {
   iframe: HTMLIFrameElement | null
-  /** Elements of the saved threads, which the guest keeps reporting rects for. */
   selectors: readonly string[]
   viewportWidth: number
   scale: number
   /** Resolves to whether the draft was saved. A failed draft stays open. */
   onSubmit: (marks: AnnotationMarks, body: string) => Promise<boolean>
-  /** Escape while no tool is active. */
   onDismiss?: () => void
 }) {
-  const [guest, setGuest] = useState<RemoteProxy<GuestMethods> | null>(null)
-  const [documentVersion, setDocumentVersion] = useState(0)
-  const [layout, setLayout] = useState<GuestLayout>({
-    scrollX: 0,
-    scrollY: 0,
-    rects: {},
-  })
-  const [tool, setTool] = useState<AnnotationTool | null>(null)
+  const [draft, setDraft] = useState<{
+    viewportWidth: number
+    tool: AnnotationTool | null
+    items: readonly Mark[]
+    isSubmitting: boolean
+  }>({ viewportWidth, tool: null, items: [], isSubmitting: false })
+  const { items, isSubmitting } = draft
   const [target, setTarget] = useState<Omit<AnnotationElement, 'id'> | null>(
     null,
   )
-  const [gesture, setGesture] = useState<{
-    id: string
-    points: AnnotationPoint[]
-  } | null>(null)
-  // One item per mark, oldest first.
-  const [draft, setDraft] = useState<readonly AnnotationMarks[]>([])
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [gesture, setGesture] = useState<Gesture | null>(null)
 
-  // Draft marks only line up at the width they were drawn at.
-  const [draftWidth, setDraftWidth] = useState(viewportWidth)
-  if (draftWidth !== viewportWidth) {
-    setDraftWidth(viewportWidth)
-    setDraft([])
+  // Elements follow reflow. A drawing stays at its original page width.
+  const widthChanged = draft.viewportWidth !== viewportWidth
+  const restoreWidth =
+    widthChanged && items.some((item) => !('selector' in item))
+      ? draft.viewportWidth
+      : null
+  const tool = restoreWidth === null ? draft.tool : null
+  if (widthChanged && restoreWidth === null)
+    setDraft({ ...draft, viewportWidth })
+  if (widthChanged && (target || gesture)) {
+    setTarget(null)
+    setGesture(null)
   }
 
-  useEffect(() => {
-    if (!iframe?.contentWindow) return
-    const connection = connect<GuestMethods>({
-      // Proxied previews have an opaque origin. The messenger still only talks
-      // to this iframe's window.
-      messenger: new WindowMessenger({
-        remoteWindow: iframe.contentWindow,
-        allowedOrigins: ['*'],
-      }),
-      methods: {
-        attach: () => setDocumentVersion((version) => version + 1),
-        updateLayout: setLayout,
-      } satisfies HostMethods,
-    })
-    connection.promise.then(setGuest, () => {})
-    return () => {
-      connection.destroy()
-      setGuest(null)
-    }
-  }, [iframe])
-
-  const marks = mergeMarks(draft)
-  const trackedKey = [
-    ...selectors,
-    ...marks.elements.map(({ selector }) => selector),
-  ].join('\0')
-  useEffect(() => {
-    // Async, because penpal throws when Fast Refresh has closed the connection.
-    const track = async () => {
-      if (documentVersion > 0) {
-        await guest?.track(trackedKey.split('\0').filter(Boolean))
-      }
-    }
-    track().catch(() => {})
-  }, [guest, documentVersion, trackedKey])
+  const marks = useMemo(
+    () => groupMarks(restoreWidth === null ? items : []),
+    [items, restoreWidth],
+  )
+  const { guest, documentVersion, layout } = useIframeBridge(
+    iframe,
+    selectors,
+    marks.elements,
+  )
 
   const selectTool = (next: AnnotationTool | null) => {
     if (isSubmitting) return
-    setTool(next)
+    setDraft({ ...draft, tool: next, items: next ? items : [] })
     setTarget(null)
     setGesture(null)
-    if (!next) setDraft([])
   }
   const undo = () => {
-    if (!isSubmitting) setDraft(draft.slice(0, -1))
+    if (!isSubmitting) setDraft({ ...draft, items: items.slice(0, -1) })
   }
 
   useHotkeys([
     ...ANNOTATION_TOOLS.map(({ id, hotkey }) => ({
       hotkey,
       callback: () => selectTool(id),
-      options: { enabled: tool !== null },
+      options: {
+        enabled:
+          tool !== null &&
+          !isSubmitting &&
+          (id !== 'erase' || items.length > 0),
+      },
     })),
     {
       hotkey: 'Mod+Z',
       callback: (event) => {
-        // A field with text keeps its own undo.
         const field = event.target
         if (
-          (field instanceof HTMLInputElement ||
-            field instanceof HTMLTextAreaElement) &&
-          field.value
+          field instanceof HTMLInputElement ||
+          (field instanceof HTMLElement && field.isContentEditable) ||
+          (field instanceof HTMLTextAreaElement && field.value)
         )
           return
         event.preventDefault()
         undo()
       },
-      options: { enabled: tool !== null, preventDefault: false },
+      options: {
+        enabled: tool !== null && items.length > 0 && !isSubmitting,
+        preventDefault: false,
+      },
     },
     {
       hotkey: 'Escape',
-      callback: () => (tool ? selectTool(null) : onDismiss?.()),
+      callback: () => (draft.tool ? selectTool(null) : onDismiss?.()),
       options: {
-        enabled: tool !== null || onDismiss !== undefined,
-        ignoreInputs: tool === null,
+        enabled:
+          !isSubmitting && (draft.tool !== null || onDismiss !== undefined),
+        ignoreInputs: true,
       },
     },
   ])
 
-  /** The live page rects of the elements and regions. */
+  const rectOf = (item: AnnotationMarks['elements' | 'regions'][number]) =>
+    'selector' in item ? (layout.rects[item.selector] ?? item.rect) : item.rect
   const boxesOf = ({ elements, regions }: AnnotationMarks) => [
-    ...elements.map(({ id, selector, rect }) => ({
-      id,
-      rect: layout.rects[selector] ?? rect,
-    })),
+    ...elements.map((item) => ({ id: item.id, rect: rectOf(item) })),
     ...regions,
   ]
-  /** The page rect around every mark. */
   const boundsOf = (marks: AnnotationMarks) => {
-    const rects = [
-      ...boxesOf(marks).map(({ rect }) => rect),
-      ...marks.strokes.flatMap(({ points, width }) =>
-        points.map(({ x, y }) => ({
-          x: x - width - 4,
-          y: y - width - 4,
-          width: width * 2 + 8,
-          height: width * 2 + 8,
-        })),
-      ),
-    ]
-    if (rects.length === 0) return null
-    const x = Math.min(...rects.map((rect) => rect.x))
-    const y = Math.min(...rects.map((rect) => rect.y))
-    return {
-      x,
-      y,
-      width: Math.max(...rects.map((rect) => rect.x + rect.width)) - x,
-      height: Math.max(...rects.map((rect) => rect.y + rect.height)) - y,
+    let x = Infinity
+    let y = Infinity
+    let right = -Infinity
+    let bottom = -Infinity
+    for (const { rect } of boxesOf(marks)) {
+      x = Math.min(x, rect.x)
+      y = Math.min(y, rect.y)
+      right = Math.max(right, rect.x + rect.width)
+      bottom = Math.max(bottom, rect.y + rect.height)
     }
-  }
-
-  const getLiveMark = (): AnnotationMarks | null => {
-    const start = gesture?.points[0]
-    const end = gesture?.points.at(-1)
-    if (!gesture || !start || !end) return null
-    if (tool === 'draw')
-      return { ...EMPTY_MARKS, strokes: [{ ...gesture, width: 4 }] }
-    const rect = {
-      x: Math.min(start.x, end.x),
-      y: Math.min(start.y, end.y),
-      width: Math.abs(end.x - start.x),
-      height: Math.abs(end.y - start.y),
+    for (const { points, width } of marks.strokes) {
+      const padding = width + 4
+      for (const point of points) {
+        x = Math.min(x, point.x - padding)
+        y = Math.min(y, point.y - padding)
+        right = Math.max(right, point.x + padding)
+        bottom = Math.max(bottom, point.y + padding)
+      }
     }
-    return { ...EMPTY_MARKS, regions: [{ id: gesture.id, rect }] }
+    return x === Infinity
+      ? null
+      : { x, y, width: right - x, height: bottom - y }
   }
-  const liveMark = getLiveMark()
 
   const hitTest = async (canvasX: number, canvasY: number) =>
     guest?.hitTest(canvasX / scale, canvasY / scale).catch(() => null) ?? null
@@ -211,14 +204,45 @@ export function useAnnotation({
     x: nativeEvent.offsetX / scale + layout.scrollX,
     y: nativeEvent.offsetY / scale + layout.scrollY,
   })
+  const extendGesture = (current: Gesture, point: AnnotationPoint): Gesture => {
+    if (current.kind === 'region') return { ...current, end: point }
+    const last = current.points.at(-1) ?? current.start
+    const distance = Math.hypot(point.x - last.x, point.y - last.y)
+    return distance * scale < MIN_POINT_DISTANCE
+      ? current
+      : { ...current, points: [...current.points, point] }
+  }
+
+  const erase = (point: AnnotationPoint) => {
+    const context =
+      marks.strokes.length && document.createElement('canvas').getContext('2d')
+    const index = items.findLastIndex((item) => {
+      if ('points' in item) {
+        if (!context) return false
+        const path = new Path2D()
+        for (const { x, y } of item.points) path.lineTo(x, y)
+        context.lineCap = 'round'
+        context.lineJoin = 'round'
+        context.lineWidth = item.width + 10 / scale
+        return context.isPointInStroke(path, point.x, point.y)
+      }
+      const bounds = rectOf(item)
+      return (
+        point.x >= bounds.x &&
+        point.x <= bounds.x + bounds.width &&
+        point.y >= bounds.y &&
+        point.y <= bounds.y + bounds.height
+      )
+    })
+    if (index >= 0) setDraft({ ...draft, items: items.toSpliced(index, 1) })
+  }
 
   return {
     isConnected: guest !== null && documentVersion > 0,
-    /** Changes when the iframe loads a new document. */
     documentVersion,
     isSubmitting,
+    restoreWidth,
     tool,
-    /** The element under the pointer that a click would add. */
     target:
       tool === 'select' &&
       !marks.elements.some(({ selector }) => selector === target?.selector)
@@ -226,8 +250,7 @@ export function useAnnotation({
         : null,
     draft: marks,
     draftBounds: boundsOf(marks),
-    /** The draft plus the mark that is being drawn. */
-    live: liveMark ? mergeMarks([...draft, liveMark]) : marks,
+    live: gesture ? groupMarks([...items, drawnMark(gesture)]) : marks,
     boxesOf,
     boundsOf,
     toCanvas: (rect: AnnotationRect) => ({
@@ -236,7 +259,6 @@ export function useAnnotation({
       width: rect.width * scale,
       height: rect.height * scale,
     }),
-    /** The outline of a stroke in canvas pixels, for an SVG polygon. */
     strokeOutline: ({ points, width }: AnnotationMarks['strokes'][number]) =>
       getStroke(
         points.map(({ x, y }) => [
@@ -249,84 +271,95 @@ export function useAnnotation({
     undo,
     reveal: (saved: AnnotationMarks) => {
       const bounds = boundsOf(saved)
-      if (!bounds) return
-      guest?.reveal(bounds, saved.elements[0]?.selector).catch(() => {})
+      if (bounds)
+        guest?.reveal(bounds, saved.elements[0]?.selector).catch(() => {})
+      return bounds
     },
     submit: async (body: string) => {
-      setIsSubmitting(true)
-      const isSaved = await onSubmit(marks, body)
-      setIsSubmitting(false)
-      if (isSaved) selectTool(null)
-      return isSaved
+      if (isSubmitting || !items.length || restoreWidth !== null) return false
+      setDraft({ ...draft, isSubmitting: true })
+      setGesture(null)
+      setTarget(null)
+      let saved = false
+      try {
+        saved = await onSubmit(marks, body)
+        return saved
+      } finally {
+        setDraft((current) => ({
+          ...current,
+          tool: saved ? null : current.tool,
+          items: saved ? [] : current.items,
+          isSubmitting: false,
+        }))
+      }
     },
-    /** For a layer that covers the iframe while a tool is active. */
     inputProps: {
       onPointerDown: async (event: PointerEvent) => {
-        if (isSubmitting || event.button !== 0) return
+        if (isSubmitting || !event.isPrimary || event.button !== 0) return
         const point = toPagePoint(event)
         if (tool === 'region' || tool === 'draw') {
-          event.currentTarget.setPointerCapture(event.pointerId)
-          setGesture({ id: crypto.randomUUID(), points: [point] })
+          const { pointerId } = event
+          event.currentTarget.setPointerCapture(pointerId)
+          const start = { id: crypto.randomUUID(), pointerId, start: point }
+          setGesture(
+            tool === 'region'
+              ? { ...start, kind: tool, end: point }
+              : { ...start, kind: tool, points: [point] },
+          )
           return
         }
-        if (tool === 'erase') {
-          const hit = draft.findLast((item) => {
-            const bounds = boundsOf(item)
-            return (
-              bounds &&
-              point.x >= bounds.x &&
-              point.x <= bounds.x + bounds.width &&
-              point.y >= bounds.y &&
-              point.y <= bounds.y + bounds.height
-            )
-          })
-          setDraft(draft.filter((item) => item !== hit))
-          return
-        }
-        const isAdditive = event.shiftKey
-        const { offsetX, offsetY } = event.nativeEvent
+        if (tool === 'erase') return erase(point)
+        const {
+          shiftKey,
+          nativeEvent: { offsetX, offsetY },
+        } = event
         const picked = await hitTest(offsetX, offsetY)
         if (!picked) return
+        const element = { ...picked, id: crypto.randomUUID() }
         setDraft((current) => {
-          const others = current.filter(
-            ({ elements: [element] }) => element?.selector !== picked.selector,
+          // The click can finish after Escape, a resize, or a submit.
+          if (
+            current.tool !== 'select' ||
+            current.viewportWidth !== viewportWidth ||
+            current.isSubmitting
           )
-          // A second click on an element removes it.
-          if (others.length < current.length) return others
-          const kept = isAdditive
-            ? current
-            : current.filter(({ elements }) => elements.length === 0)
-          const element = { ...picked, id: crypto.randomUUID() }
-          return [...kept, { ...EMPTY_MARKS, elements: [element] }]
+            return current
+          const index = current.items.findIndex(
+            (item) => 'selector' in item && item.selector === picked.selector,
+          )
+          if (index >= 0)
+            return { ...current, items: current.items.toSpliced(index, 1) }
+          const kept = shiftKey
+            ? current.items
+            : current.items.filter((item) => !('selector' in item))
+          return { ...current, items: [...kept, element] }
         })
       },
       onPointerMove: async (event: PointerEvent) => {
-        const { offsetX, offsetY } = event.nativeEvent
-        const point = toPagePoint(event)
-        setGesture((current) => {
-          const [start] = current?.points ?? []
-          const last = current?.points.at(-1)
-          if (!current || !start || !last) return current
-          if (tool === 'region') return { ...current, points: [start, point] }
-          const distance = Math.hypot(point.x - last.x, point.y - last.y)
-          return distance * scale < MIN_POINT_DISTANCE
-            ? current
-            : { ...current, points: [...current.points, point] }
-        })
-        if (tool === 'select') setTarget(await hitTest(offsetX, offsetY))
+        if (isSubmitting || !event.isPrimary) return
+        if (tool === 'select') {
+          const { offsetX, offsetY } = event.nativeEvent
+          setTarget(await hitTest(offsetX, offsetY))
+        } else if (gesture?.pointerId === event.pointerId) {
+          const point = toPagePoint(event)
+          setGesture((current) => current && extendGesture(current, point))
+        }
       },
-      onPointerUp: () => {
-        const rect = liveMark?.regions[0]?.rect
-        const isLargeEnough = rect
-          ? Math.min(rect.width, rect.height) * scale >= MIN_REGION_SIZE
-          : gesture && gesture.points.length > 1
-        if (liveMark && isLargeEnough) setDraft([...draft, liveMark])
+      onPointerUp: (event: PointerEvent) => {
+        if (gesture?.pointerId !== event.pointerId) return
+        const mark = drawnMark(extendGesture(gesture, toPagePoint(event)))
+        const isLargeEnough =
+          'rect' in mark
+            ? Math.min(mark.rect.width, mark.rect.height) * scale >=
+              MIN_REGION_SIZE
+            : mark.points.length > 1
+        if (isLargeEnough) setDraft({ ...draft, items: [...items, mark] })
         setGesture(null)
       },
       onPointerCancel: () => setGesture(null),
-      // A point outside the page has no element. Asking the guest keeps this
-      // behind the replies to earlier moves.
-      onPointerLeave: async () => setTarget(await hitTest(-1, -1)),
+      onPointerLeave: async () => {
+        if (tool === 'select') setTarget(await hitTest(-1, -1))
+      },
     },
   }
 }

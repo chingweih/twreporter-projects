@@ -1,29 +1,28 @@
 import { ActionGroup, Item } from '@keystar/ui/action-group'
-import { Avatar } from '@keystar/ui/avatar'
 import { ActionButton } from '@keystar/ui/button'
 import { AlertDialog, DialogContainer } from '@keystar/ui/dialog'
 import { FieldPrimitive } from '@keystar/ui/field'
 import { Icon } from '@keystar/ui/icon'
 import { checkIcon } from '@keystar/ui/icon/icons/checkIcon'
 import { chevronDownIcon } from '@keystar/ui/icon/icons/chevronDownIcon'
-import { chevronUpIcon } from '@keystar/ui/icon/icons/chevronUpIcon'
-import { pencilIcon } from '@keystar/ui/icon/icons/pencilIcon'
+import { chevronRightIcon } from '@keystar/ui/icon/icons/chevronRightIcon'
 import { rotateCcwIcon } from '@keystar/ui/icon/icons/rotateCcwIcon'
 import { trash2Icon } from '@keystar/ui/icon/icons/trash2Icon'
-import { VStack } from '@keystar/ui/layout'
+import { HStack, VStack } from '@keystar/ui/layout'
 import { css, tokenSchema } from '@keystar/ui/style'
 import { Tooltip, TooltipTrigger } from '@keystar/ui/tooltip'
 import { Text } from '@keystar/ui/typography'
 import type { controller } from '@keystone-6/core/fields/types/virtual/views'
 import type { FieldProps } from '@keystone-6/core/types'
-import { intlFormatDistance } from 'date-fns'
-import { useEffect, useRef, useState } from 'react'
+import { Activity, useEffect, useRef, useState } from 'react'
 import { z } from 'zod'
+import { AnnotationComment, UserAvatar } from './components/annotation-comment'
 import { CommentEditor } from './components/comment-editor'
 import { IconButton } from './components/icon-button'
 import {
   type GraphAnnotationThread,
-  isReflowed,
+  marksAtWidth,
+  threadTitle,
   useGraphAnnotationMutation,
   useGraphAnnotations,
   useGraphAnnotationUI,
@@ -33,8 +32,12 @@ const { color } = tokenSchema
 
 const cardClass = css({
   overflow: 'hidden',
-  borderRadius: 6,
+  borderRadius: 8,
   backgroundColor: color.background.surfaceSecondary,
+  '&[data-active=true]': {
+    boxShadow: `inset 0 0 0 1px ${color.border.neutral}`,
+    backgroundColor: color.background.surface,
+  },
 })
 
 const headerClass = css({
@@ -46,6 +49,9 @@ const headerClass = css({
   color: color.foreground.neutralEmphasis,
   '&[data-hovered=true]': {
     backgroundColor: color.background.surfaceTertiary,
+  },
+  '&:has([aria-expanded=true])': {
+    backgroundColor: color.background.accent,
   },
   // The toggle covers the header, and the actions sit above it.
   '& > [aria-expanded]': {
@@ -65,6 +71,14 @@ const headerClass = css({
     textAlign: 'start',
     cursor: 'pointer',
     '&::after': { content: '""', position: 'absolute', inset: 0 },
+    '&:focus-visible': {
+      outline: 'none',
+      '&::after': {
+        outline: `2px solid ${color.alias.focusRing}`,
+        outlineOffset: -2,
+        borderRadius: 8,
+      },
+    },
   },
   '& > :not([aria-expanded], svg)': { zIndex: 1 },
 })
@@ -78,134 +92,30 @@ const badgeClass = css({
   borderRadius: 12,
   backgroundColor: color.scale.slate6,
   fontSize: 13,
-  fontWeight: 400,
+  fontWeight: 600,
+  '[aria-expanded=true] &, [data-hovered=true] &': {
+    backgroundColor: color.background.accentEmphasis,
+    color: color.foreground.onEmphasis,
+  },
 })
 
 const widthChipClass = css({
   '&&': {
-    height: 20,
-    paddingInline: 0,
+    height: 26,
+    paddingInline: 6,
     borderColor: color.background.accentEmphasis,
     backgroundColor: color.background.accent,
     color: color.foreground.accent,
-    fontSize: 11,
+    fontSize: 12,
   },
-})
-
-const iconButtonClass = css({
-  '&&': { width: 24, minWidth: 24, height: 24, paddingInline: 0 },
-})
-
-const commentClass = css({
-  position: 'relative',
-  display: 'flex',
-  alignItems: 'start',
-  gap: 8,
-  color: color.foreground.neutralEmphasis,
-  fontSize: 12,
-  lineHeight: 1.5,
-  '& > p': {
-    flex: 1,
-    minWidth: 0,
-    margin: 0,
-    whiteSpace: 'pre-wrap',
-    wordBreak: 'break-word',
-  },
-  '& > time': { color: color.foreground.neutralTertiary, fontSize: 10 },
-  '& > [data-actions]': {
-    position: 'absolute',
-    top: -2,
-    right: 0,
-    display: 'flex',
-    gap: 2,
-    backgroundColor: color.background.surfaceSecondary,
-  },
-  '&:not(:hover, :focus-within) > [data-actions]': { opacity: 0 },
 })
 
 const replyClass = css({
   display: 'flex',
-  alignItems: 'start',
+  alignItems: 'center',
   gap: 8,
-  padding: '10px 12px',
-  borderRadius: '12px 12px 0 0',
-  backgroundColor: color.scale.slate5,
+  padding: '0 12px 12px',
 })
-
-const avatarClass = css({
-  '&&[data-size]': {
-    '--avatar-size': '24px',
-    '--avatar-text-size': '13px',
-    backgroundColor: color.foreground.neutralEmphasis,
-  },
-  '&& *': { color: color.background.canvas },
-})
-
-const UserAvatar = ({ name = '使用者' }: { name: string | undefined }) => (
-  <Avatar name={name} alt={name} size="xsmall" UNSAFE_className={avatarClass} />
-)
-
-function Comment({
-  comment: { id, body, createdAt, author },
-  isOwn,
-  isFirst,
-}: {
-  comment: GraphAnnotationThread['comments'][number]
-  isOwn: boolean
-  isFirst: boolean
-}) {
-  const { mutate, isPending } = useGraphAnnotationMutation()
-  const [isEditing, setIsEditing] = useState(false)
-  return (
-    <div className={commentClass}>
-      <UserAvatar name={author?.name} />
-      {isEditing ? (
-        <CommentEditor
-          autoFocus
-          label="編輯留言"
-          defaultValue={body}
-          onCancel={() => setIsEditing(false)}
-          onSubmit={async (next) => {
-            const saved = await mutate('updateComment', {
-              id,
-              data: { body: next },
-            })
-            if (saved) setIsEditing(false)
-            return saved !== null
-          }}
-        />
-      ) : (
-        <>
-          <p>{body}</p>
-          <time dateTime={createdAt} title={author?.name}>
-            {intlFormatDistance(new Date(createdAt), new Date(), {
-              locale: 'zh-TW',
-            })}
-          </time>
-          {isOwn && (
-            <div data-actions>
-              <IconButton
-                label="編輯留言"
-                icon={pencilIcon}
-                onPress={() => setIsEditing(true)}
-                UNSAFE_className={iconButtonClass}
-              />
-              {!isFirst && (
-                <IconButton
-                  label="刪除回覆"
-                  icon={trash2Icon}
-                  isDisabled={isPending}
-                  onPress={() => void mutate('deleteComment', { id })}
-                  UNSAFE_className={iconButtonClass}
-                />
-              )}
-            </div>
-          )}
-        </>
-      )}
-    </div>
-  )
-}
 
 function ThreadCard({
   thread,
@@ -218,51 +128,54 @@ function ThreadCard({
   currentUser: ReturnType<typeof useGraphAnnotations>['currentUser']
   ui: ReturnType<typeof useGraphAnnotationUI>
 }) {
-  const { id, marks, viewportWidth, resolvedAt, comments } = thread
+  const { id, viewportWidth, resolvedAt, comments } = thread
   const { mutate, isPending } = useGraphAnnotationMutation()
-  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
-  const isExpanded = id === ui.activeThreadId
-  const label = marks.elements[0]?.label
+  const [deleting, setDeleting] = useState<{
+    action: 'deleteThread' | 'deleteComment'
+    id: string
+  } | null>(null)
+  const deletingThread = deleting?.action === 'deleteThread'
+  const toggle = ui.threadButtonProps(id)
+  const isExpanded = toggle['aria-expanded']
   const cardRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (isExpanded) {
-      cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+      const reducedMotion = matchMedia(
+        '(prefers-reduced-motion: reduce)',
+      ).matches
+      cardRef.current?.scrollIntoView({
+        behavior: reducedMotion ? 'instant' : 'smooth',
+        block: 'nearest',
+      })
     }
   }, [isExpanded])
 
   return (
-    <div ref={cardRef} className={cardClass}>
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: the hover only highlights the marks. */}
-      <div
-        className={headerClass}
-        data-hovered={id === ui.hoveredThreadId}
-        onMouseEnter={() => ui.update({ hoveredThreadId: id })}
-        onMouseLeave={() => ui.update({ hoveredThreadId: null })}
-      >
-        <button
-          type="button"
-          aria-expanded={isExpanded}
-          onClick={() => ui.update({ activeThreadId: isExpanded ? null : id })}
-        >
+    <div
+      ref={cardRef}
+      className={cardClass}
+      data-active={isExpanded}
+      hidden={Boolean(resolvedAt) !== (ui.filter === 'resolved')}
+    >
+      <div className={headerClass} data-hovered={id === ui.hoveredThreadId}>
+        <button type="button" {...toggle}>
           <span className={badgeClass}>
             {resolvedAt ? <Icon src={checkIcon} size="small" /> : index + 1}
           </span>
           <Text truncate size="medium" weight="semibold" color="inherit">
-            {label?.includes(' · ') ? label : comments[0]?.body}
+            {threadTitle(thread)}
           </Text>
         </button>
-        {isReflowed(thread, ui.width) && (
+        {marksAtWidth(thread, ui.width).isReflowed && (
           <TooltipTrigger delay={400}>
             <ActionButton
-              onPress={() => {
-                ui.setViewportWidth(viewportWidth)
-                ui.update({ activeThreadId: id })
-              }}
+              aria-label={`切換至 ${viewportWidth}px 查看標註`}
+              onPress={() => ui.showAtWidth(id, viewportWidth)}
               UNSAFE_className={widthChipClass}
             >
               {viewportWidth}px
             </ActionButton>
-            <Tooltip>在 {viewportWidth}px 寬度留言</Tooltip>
+            <Tooltip>切換至 {viewportWidth}px 查看標註</Tooltip>
           </TooltipTrigger>
         )}
         {isExpanded && (
@@ -276,35 +189,40 @@ function ThreadCard({
                   resolvedAt: resolvedAt ? null : new Date().toISOString(),
                 }
                 const saved = await mutate('updateThread', { id, data })
-                if (saved) ui.update({ activeThreadId: null })
+                if (saved) ui.dismissThread(id)
               }}
-              UNSAFE_className={iconButtonClass}
+              compact
             />
             <IconButton
               label="刪除留言串"
               icon={trash2Icon}
               isDisabled={isPending}
-              onPress={() => setIsConfirmingDelete(true)}
-              UNSAFE_className={iconButtonClass}
+              onPress={() => setDeleting({ action: 'deleteThread', id })}
+              compact
             />
           </>
         )}
         <Icon
-          src={isExpanded ? chevronDownIcon : chevronUpIcon}
+          src={isExpanded ? chevronDownIcon : chevronRightIcon}
           size="small"
           color="neutralSecondary"
         />
       </div>
 
-      {isExpanded && (
-        <>
+      <Activity mode={isExpanded ? 'visible' : 'hidden'}>
+        <div id={toggle['aria-controls']}>
           <VStack gap="regular" padding="medium">
             {comments.map((comment, commentIndex) => (
-              <Comment
+              <AnnotationComment
                 key={comment.id}
                 comment={comment}
                 isOwn={!!currentUser && comment.author?.id === currentUser.id}
-                isFirst={commentIndex === 0}
+                onDelete={
+                  commentIndex === 0
+                    ? undefined
+                    : () =>
+                        setDeleting({ action: 'deleteComment', id: comment.id })
+                }
               />
             ))}
           </VStack>
@@ -312,6 +230,7 @@ function ThreadCard({
             <UserAvatar name={currentUser?.name} />
             <CommentEditor
               label="回覆"
+              isPending={isPending}
               onSubmit={async (body) => {
                 const annotation = { connect: { id } }
                 const data = { annotation, body }
@@ -319,22 +238,25 @@ function ThreadCard({
               }}
             />
           </div>
-        </>
-      )}
+        </div>
+      </Activity>
 
-      <DialogContainer onDismiss={() => setIsConfirmingDelete(false)}>
-        {isConfirmingDelete && (
+      <DialogContainer onDismiss={() => setDeleting(null)}>
+        {deleting && (
           <AlertDialog
-            title="刪除留言串"
+            title={deletingThread ? '刪除留言串' : '刪除回覆'}
             tone="critical"
+            autoFocusButton="cancel"
             cancelLabel="取消"
             primaryActionLabel="刪除"
             onPrimaryAction={async () => {
-              const saved = await mutate('deleteThread', { id })
-              if (saved) ui.update({ activeThreadId: null })
+              const saved = await mutate(deleting.action, { id: deleting.id })
+              if (saved && deletingThread) ui.dismissThread(id)
             }}
           >
-            這則留言和所有回覆都會刪除，無法復原。
+            {deletingThread
+              ? '這則留言和所有回覆都會刪除，無法復原。'
+              : '刪除這則回覆後就無法復原。'}
           </AlertDialog>
         )}
       </DialogContainer>
@@ -345,7 +267,8 @@ function ThreadCard({
 export function Field({ field, itemValue }: FieldProps<typeof controller>) {
   const graphId = z.string().catch('').parse(itemValue.id)
   const ui = useGraphAnnotationUI(graphId)
-  const { currentUser, ...threads } = useGraphAnnotations(graphId)
+  const { currentUser, loading, error, refetch, ...threads } =
+    useGraphAnnotations(graphId)
   return (
     <FieldPrimitive label={field.label} description={field.description}>
       <VStack gap="regular">
@@ -360,26 +283,46 @@ export function Field({ field, itemValue }: FieldProps<typeof controller>) {
             ui.update({
               filter: key === 'resolved' ? 'resolved' : 'open',
               activeThreadId: null,
+              hoveredThreadId: null,
             })
           }
         >
           <Item key="open">未解決 {threads.open.length}</Item>
           <Item key="resolved">已解決 {threads.resolved.length}</Item>
         </ActionGroup>
-        {threads[ui.filter].length === 0 && (
+        {error && (
+          <HStack gap="regular" alignItems="center">
+            <Text size="small" color="critical">
+              無法載入留言。
+            </Text>
+            <ActionButton
+              isDisabled={loading}
+              onPress={() => void refetch().catch(() => {})}
+            >
+              重試
+            </ActionButton>
+          </HStack>
+        )}
+        {!error && threads[ui.filter].length === 0 && (
           <Text size="small" color="neutralSecondary">
-            沒有{ui.filter === 'open' ? '未解決' : '已解決'}的留言
+            {loading
+              ? '載入留言中…'
+              : ui.filter === 'resolved'
+                ? '沒有已解決的留言。'
+                : '沒有未解決的留言。用預覽上方的工具選取元素、框選或手繪，就能留言。'}
           </Text>
         )}
-        {threads[ui.filter].map((thread, index) => (
-          <ThreadCard
-            key={thread.id}
-            thread={thread}
-            index={index}
-            currentUser={currentUser}
-            ui={ui}
-          />
-        ))}
+        {[threads.open, threads.resolved].flatMap((group) =>
+          group.map((thread, index) => (
+            <ThreadCard
+              key={thread.id}
+              thread={thread}
+              index={index}
+              currentUser={currentUser}
+              ui={ui}
+            />
+          )),
+        )}
       </VStack>
     </FieldPrimitive>
   )

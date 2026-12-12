@@ -3,6 +3,7 @@
 import { finder, className as isWordLikeClass } from '@medv/finder'
 import { connect, WindowMessenger } from 'penpal'
 import type { GuestLayout, GuestMethods, HostMethods } from './iframe-bridge'
+import type { AnnotationRect } from './schema'
 
 // Opaque-origin sandboxes throw on history writes, e.g. Storybook's URL sync.
 for (const method of ['pushState', 'replaceState'] as const) {
@@ -14,7 +15,17 @@ for (const method of ['pushState', 'replaceState'] as const) {
   }
 }
 
-let tracked: string[] = []
+let tracked = new Set<string>()
+
+const findElement = (selector: string) => {
+  try {
+    return document.querySelector(selector)
+  } catch {
+    // One invalid saved selector must not stop updates for the other pins.
+    tracked.delete(selector)
+    return null
+  }
+}
 
 // Svelte's hashed class names change between builds.
 const isStableClass = (name: string) =>
@@ -59,26 +70,29 @@ void connect<HostMethods>({
         : null
     },
     track: (selectors) => {
-      tracked = selectors
+      tracked = new Set(selectors)
     },
     reveal: ({ x, y, width, height }, selector) => {
-      const element = selector ? document.querySelector(selector) : null
+      const element = selector ? findElement(selector) : null
       const topmost = document.elementFromPoint(
         x + width / 2 - scrollX,
         y + height / 2 - scrollY,
       )
       const isVisible = element ? element.contains(topmost) : topmost
       if (isVisible) return
+      const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 'instant'
+        : 'smooth'
       if (element) {
         // Also scrolls nested containers.
         element.scrollIntoView({
-          behavior: 'smooth',
+          behavior,
           block: 'center',
           inline: 'center',
         })
       } else {
         scrollTo({
-          behavior: 'smooth',
+          behavior,
           left: x + (width - innerWidth) / 2,
           top: y + (height - innerHeight) / 2,
         })
@@ -91,16 +105,16 @@ void connect<HostMethods>({
   // Comparing every frame covers scrolling, resizing, animation and late content.
   const sync = () => {
     requestAnimationFrame(sync)
+    const rects: [string, AnnotationRect][] = []
+    for (const selector of tracked) {
+      const element = findElement(selector)
+      const rect = element && toPageRect(element)
+      if (rect?.width && rect.height) rects.push([selector, rect])
+    }
     const layout: GuestLayout = {
       scrollX,
       scrollY,
-      rects: Object.fromEntries(
-        tracked.flatMap((selector) => {
-          const element = document.querySelector(selector)
-          const rect = element && toPageRect(element)
-          return rect?.width && rect.height ? [[selector, rect]] : []
-        }),
-      ),
+      rects: Object.fromEntries(rects),
     }
     const next = JSON.stringify(layout)
     if (next === sent) return

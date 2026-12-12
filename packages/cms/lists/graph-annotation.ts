@@ -23,17 +23,17 @@ export const GraphAnnotation: Lists.GraphAnnotation = list({
   ui: { hideNavigation: true },
   access: authenticatedAccess,
   hooks: {
-    resolveInput: {
-      update: ({ resolvedData, context }) =>
-        resolvedData.resolvedAt === undefined
-          ? resolvedData
-          : {
-              ...resolvedData,
-              resolvedBy:
-                resolvedData.resolvedAt && context.session
-                  ? { connect: { id: context.session.itemId } }
-                  : { disconnect: true },
-            },
+    resolveInput: ({ resolvedData, context, operation }) => {
+      if (resolvedData.resolvedAt === undefined) return resolvedData
+      if (resolvedData.resolvedAt && context.session) {
+        return {
+          ...resolvedData,
+          resolvedBy: { connect: { id: context.session.itemId } },
+        }
+      }
+      return operation === 'update'
+        ? { ...resolvedData, resolvedBy: { disconnect: true } }
+        : resolvedData
     },
     validate: {
       create: ({ resolvedData, addValidationError }) => {
@@ -63,6 +63,11 @@ export const GraphAnnotation: Lists.GraphAnnotation = list({
       ref: 'GraphAnnotationComment.annotation',
       many: true,
       graphql: createOnly,
+      access: {
+        // Connecting an existing comment here would move it out of its thread.
+        create: ({ inputData: { comments } }) =>
+          !comments?.connect && !comments?.set,
+      },
     }),
     createdAt: timestamp({ defaultValue: { kind: 'now' }, graphql: readOnly }),
     updatedAt: timestamp({ db: { updatedAt: true }, graphql: readOnly }),
@@ -98,10 +103,8 @@ export const GraphAnnotationComment: Lists.GraphAnnotationComment = list({
     body: text({
       validation: { isRequired: true },
       hooks: {
-        resolveInput: ({ resolvedFieldData }) =>
-          typeof resolvedFieldData === 'string'
-            ? resolvedFieldData.trim()
-            : resolvedFieldData,
+        resolveInput: ({ inputFieldData, resolvedFieldData }) =>
+          inputFieldData?.trim() ?? resolvedFieldData,
       },
     }),
     createdAt: timestamp({ defaultValue: { kind: 'now' }, graphql: readOnly }),

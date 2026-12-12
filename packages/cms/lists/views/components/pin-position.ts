@@ -54,6 +54,7 @@ export function pinPosition(
   const clamp = (value: number, padding: number, size: number) =>
     Math.min(Math.max(padding, value), Math.max(padding, size - padding))
   return {
+    arrow,
     left: clamp(left, arrow === '←' || arrow === '→' ? 24 : 13, canvas.width),
     top: clamp(top, 13, canvas.height),
   }

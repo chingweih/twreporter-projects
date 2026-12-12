@@ -118,6 +118,7 @@ export function useGraphicSync(
     return () =>
       store.set(writerAtom, (current) => (current === writer ? null : current))
   }, [graphId, onChange, store, writerAtom])
+  return graphId
 }
 
 export function useGraphicPreviewSync({
@@ -125,7 +126,7 @@ export function useGraphicPreviewSync({
   value,
   onChange,
 }: FieldProps<typeof textController>) {
-  useGraphicSync('previewUrl', {
+  const graphId = useGraphicSync('previewUrl', {
     itemValue,
     onChange: onChange
       ? (url) =>
@@ -137,7 +138,6 @@ export function useGraphicPreviewSync({
   })
   const [iframe, setIframe] = useState<HTMLIFrameElement | null>(null)
   const lastState = useRef('')
-  const graphId = z.string().catch('').parse(itemValue.id)
   const store = useStore()
   const configValue = String(itemValue.config ?? '')
   const sourcesValue = String(itemValue.sources ?? '')
@@ -157,11 +157,11 @@ export function useGraphicPreviewSync({
         ? value.initial.value
         : value.initial.prev
       : currentUrl
-  const [loaded, setLoaded] = useState({
+  const [loaded, setLoaded] = useState(() => ({
     url: normalizeGraphicPreviewUrl(savedUrl, itemValue),
     revision: 0,
     ready: false,
-  })
+  }))
 
   const receiveMessage = useEffectEvent((event: MessageEvent) => {
     const { sender, target } = previewOrigins(loaded.url)
@@ -210,6 +210,7 @@ export function useGraphicPreviewSync({
   }, [iframe, loaded.url, loaded.ready, state, stateJson])
 
   return {
+    graphId,
     iframe,
     setIframe,
     loaded,

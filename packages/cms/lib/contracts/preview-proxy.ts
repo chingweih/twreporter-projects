@@ -7,13 +7,22 @@ const PROXIED_ORIGINS = new Set(
 
 export const PREVIEW_PROXY_PATH = '/preview-proxy/'
 
+export const proxyTarget = (url: URL | null) =>
+  url?.protocol === 'https:' &&
+  PROXIED_ORIGINS.has(url.origin) &&
+  !url.username &&
+  !url.password
+    ? url
+    : null
+
 /** Returns the proxied path, or the URL itself when its origin is not proxied. */
 export const toPreviewSrc = (url: URL) =>
-  PROXIED_ORIGINS.has(url.origin)
-    ? `${PREVIEW_PROXY_PATH}${url.host}${url.pathname}${url.search}`
+  proxyTarget(url)
+    ? `${PREVIEW_PROXY_PATH}${url.host}${url.pathname}${url.search}${url.hash}`
     : url.href
 
 export function parsePreviewSrc(src: string) {
-  const url = URL.parse(`https://${src.slice(PREVIEW_PROXY_PATH.length)}`)
-  return url && PROXIED_ORIGINS.has(url.origin) ? url : null
+  return proxyTarget(
+    URL.parse(`https://${src.slice(PREVIEW_PROXY_PATH.length)}`),
+  )
 }

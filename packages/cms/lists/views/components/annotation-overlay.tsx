@@ -3,10 +3,12 @@ import type { AnnotationRect } from '@data-reporter/annotation/schema'
 import { Icon } from '@keystar/ui/icon'
 import { checkIcon } from '@keystar/ui/icon/icons/checkIcon'
 import { css, tokenSchema } from '@keystar/ui/style'
-import type { ComponentProps, Ref } from 'react'
+import type { Ref } from 'react'
 import {
+  elementText,
   type GraphAnnotationThread,
-  isReflowed,
+  marksAtWidth,
+  threadTitle,
   type useGraphAnnotationUI,
 } from '../use-graph-annotations'
 import { offscreenArrow, pinPosition } from './pin-position'
@@ -15,23 +17,22 @@ const ACCENT = tokenSchema.color.background.accentEmphasis
 const RESOLVED = tokenSchema.color.foreground.neutralSecondary
 const ON_ACCENT = tokenSchema.color.foreground.onEmphasis
 
+const layer = { position: 'absolute', inset: 0 } as const
+
 const overlayClass = css({
-  position: 'absolute',
-  inset: 0,
+  ...layer,
   isolation: 'isolate',
   pointerEvents: 'none',
-  '& > div, & > svg, & > div > svg': { position: 'absolute', inset: 0 },
-  '& > svg, & > div > svg': { width: '100%', height: '100%' },
 })
 
 const threadsClass = css({
+  ...layer,
   transition: 'opacity 140ms ease',
-  '&[data-dimmed=true]': { opacity: 0.3 },
-  '&[data-dimmed=false] button': { pointerEvents: 'auto' },
+  '&[inert]': { opacity: 0.3 },
+  '&:not([inert]) button': { pointerEvents: 'auto' },
 })
 
 const boxClass = css({
-  position: 'absolute',
   boxSizing: 'border-box',
   padding: 0,
   border: `2px solid ${ACCENT}`,
@@ -42,13 +43,14 @@ const boxClass = css({
 
 const targetLabelClass = css({
   position: 'absolute',
-  maxWidth: 240,
-  padding: '2px 7px',
+  boxSizing: 'border-box',
+  maxWidth: 'min(240px, 100% - 8px)',
+  padding: '3px 7px',
   overflow: 'hidden',
   borderRadius: 5,
   backgroundColor: ACCENT,
   color: ON_ACCENT,
-  fontSize: 11,
+  fontSize: 12,
   fontWeight: 600,
   lineHeight: '16px',
   textOverflow: 'ellipsis',
@@ -74,14 +76,44 @@ const pinClass = css({
   fontWeight: 600,
   lineHeight: 1,
   cursor: 'pointer',
+  '&:focus-visible': {
+    outline: `2px solid ${tokenSchema.color.alias.focusRing}`,
+    outlineOffset: 1,
+  },
 })
 
 const toStyle = ({ x, y, width, height }: AnnotationRect) => ({
+  position: 'absolute' as const,
   left: x,
   top: y,
   width,
   height,
 })
+
+function Strokes({
+  strokes,
+  fill,
+  outline,
+}: {
+  strokes: GraphAnnotationThread['marks']['strokes']
+  fill: string
+  outline: AnnotationController['strokeOutline']
+}) {
+  if (!strokes.length) return null
+  return (
+    <svg
+      aria-hidden="true"
+      style={layer}
+      width="100%"
+      height="100%"
+      fill={fill}
+    >
+      {strokes.map((stroke) => (
+        <polygon key={stroke.id} points={outline(stroke)} />
+      ))}
+    </svg>
+  )
+}
 
 function Thread({
   thread,
@@ -95,51 +127,44 @@ function Thread({
   ui: ReturnType<typeof useGraphAnnotationUI>
 }) {
   const { id, viewportWidth, resolvedAt } = thread
-  const isOtherWidth = isReflowed(thread, ui.width)
-  const marks = isOtherWidth
-    ? { ...thread.marks, regions: [], strokes: [] }
-    : thread.marks
+  const { marks, isReflowed } = marksAtWidth(thread, ui.width)
   const [element] = marks.elements
-  const bounds = annotation.boundsOf(
-    element ? { elements: [element], regions: [], strokes: [] } : marks,
-  )
+  const boxes = annotation.boxesOf(marks)
+  const bounds = element ? boxes[0]?.rect : annotation.boundsOf(marks)
   if (!bounds) return null
 
-  const isActive = id === ui.activeThreadId || id === ui.hoveredThreadId
+  const isExpanded = id === ui.activeThreadId
+  const isActive = isExpanded || id === ui.hoveredThreadId
   const color = resolvedAt ? RESOLVED : ACCENT
   const fade = (percent: number) =>
     `color-mix(in srgb, ${color} ${percent}%, transparent)`
   const buttonProps = {
-    type: 'button',
-    onClick: () => {
-      if (isOtherWidth) ui.setViewportWidth(viewportWidth)
-      ui.update({
-        activeThreadId: id === ui.activeThreadId && !isOtherWidth ? null : id,
-      })
-    },
-    onMouseEnter: () => ui.update({ hoveredThreadId: id }),
-    onMouseLeave: () => ui.update({ hoveredThreadId: null }),
-  } satisfies ComponentProps<'button'>
+    ...ui.threadButtonProps(id, isReflowed ? viewportWidth : undefined),
+    'aria-label': `留言 ${index + 1}，${threadTitle(thread)}`,
+  }
 
   const pinRect = annotation.toCanvas(bounds)
-  const arrow = offscreenArrow(pinRect, ui.canvas)
-  const label = `開啟留言 ${index + 1}${isOtherWidth ? `（${viewportWidth}px）` : ''}`
+  const { arrow, left, top } = pinPosition(
+    pinRect,
+    ui.canvas,
+    Boolean(element && /^li(?:$|[. ])/.test(element.label)),
+  )
   return (
     <>
-      <svg aria-hidden="true" fill={isActive ? color : fade(80)}>
-        {marks.strokes.map((stroke) => (
-          <polygon key={stroke.id} points={annotation.strokeOutline(stroke)} />
-        ))}
-      </svg>
-      {annotation.boxesOf(marks).map((box) => {
+      <Strokes
+        strokes={marks.strokes}
+        fill={isActive ? color : fade(80)}
+        outline={annotation.strokeOutline}
+      />
+      {boxes.map((box) => {
         const rect = annotation.toCanvas(box.rect)
         if (offscreenArrow(rect, ui.canvas)) return null
         return (
           <button
             key={box.id}
+            type="button"
             {...buttonProps}
             tabIndex={-1}
-            aria-label={`選取留言 ${index + 1}`}
             className={boxClass}
             style={{
               ...toStyle(rect),
@@ -150,20 +175,17 @@ function Thread({
         )
       })}
       <button
+        type="button"
         {...buttonProps}
-        aria-label={label}
-        title={label}
+        title={thread.comments[0]?.body || threadTitle(thread)}
         className={pinClass}
         style={{
-          ...pinPosition(
-            pinRect,
-            ui.canvas,
-            Boolean(element?.label.startsWith('li')),
-          ),
+          left,
+          top,
           zIndex: isActive ? 2 : 1,
-          borderStyle: arrow || isOtherWidth ? 'dashed' : 'solid',
+          borderStyle: arrow || isReflowed ? 'dashed' : 'solid',
           backgroundColor: color,
-          outline: isActive ? `3px solid ${fade(28)}` : undefined,
+          boxShadow: isActive ? `0 0 0 3px ${fade(28)}` : undefined,
         }}
       >
         {arrow === '←' && arrow}
@@ -190,7 +212,7 @@ export function AnnotationOverlay({
   const targetRect = target && toCanvas(target.rect)
   return (
     <div className={overlayClass}>
-      <div className={threadsClass} data-dimmed={tool !== null}>
+      <div className={threadsClass} inert={tool !== null}>
         {threads.map((thread, index) => (
           <Thread
             key={thread.id}
@@ -205,11 +227,11 @@ export function AnnotationOverlay({
       {annotation.boxesOf(live).map(({ id, rect }) => (
         <div key={id} className={boxClass} style={toStyle(toCanvas(rect))} />
       ))}
-      <svg aria-hidden="true" fill={ACCENT}>
-        {live.strokes.map((stroke) => (
-          <polygon key={stroke.id} points={annotation.strokeOutline(stroke)} />
-        ))}
-      </svg>
+      <Strokes
+        strokes={live.strokes}
+        fill={ACCENT}
+        outline={annotation.strokeOutline}
+      />
       {draftBounds && (
         <div ref={draftAnchorRef} style={toStyle(toCanvas(draftBounds))} />
       )}
@@ -220,13 +242,14 @@ export function AnnotationOverlay({
           <div
             className={targetLabelClass}
             style={{
-              left: Math.max(4, Math.min(targetRect.x, ui.canvas.width - 180)),
-              top: targetRect.y >= 26 ? targetRect.y - 24 : targetRect.y + 4,
-              right: 'auto',
-              bottom: 'auto',
+              left: Math.max(4, Math.min(targetRect.x, ui.canvas.width - 244)),
+              top:
+                targetRect.y >= 30
+                  ? targetRect.y - 26
+                  : Math.max(4, targetRect.y + 4),
             }}
           >
-            {target.label}
+            {elementText(target.label) || '點選以標註'}
           </div>
         </>
       )}
@@ -235,6 +258,7 @@ export function AnnotationOverlay({
         <div
           {...annotation.inputProps}
           style={{
+            ...layer,
             pointerEvents: 'auto',
             cursor: tool === 'erase' ? 'pointer' : 'crosshair',
             touchAction: 'none',

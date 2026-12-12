@@ -6,24 +6,31 @@ import {
   shift,
   useFloating,
 } from '@floating-ui/react-dom'
+import { ActionButton } from '@keystar/ui/button'
+import { rotateCcwIcon } from '@keystar/ui/icon/icons/rotateCcwIcon'
 import { VStack } from '@keystar/ui/layout'
 import { css, tokenSchema } from '@keystar/ui/style'
 import { Text } from '@keystar/ui/typography'
 import {
+  Activity,
   type ComponentProps,
   type ReactNode,
   useEffect,
   useEffectEvent,
+  useMemo,
   useRef,
+  useState,
 } from 'react'
 import {
-  isReflowed,
+  elementText,
+  marksAtWidth,
   useGraphAnnotationMutation,
   useGraphAnnotations,
   useGraphAnnotationUI,
 } from '../use-graph-annotations'
 import { AnnotationOverlay } from './annotation-overlay'
 import { CommentEditor } from './comment-editor'
+import { IconButton } from './icon-button'
 import { PreviewToolbar } from './preview-toolbar'
 
 const { color } = tokenSchema
@@ -38,25 +45,55 @@ const frameClass = css({
   backgroundColor: color.background.canvas,
 })
 
-const loadingClass = css({
+const statusClass = css({
   position: 'absolute',
   inset: 0,
-  display: 'grid',
-  placeItems: 'center',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: 8,
   backgroundColor: color.background.canvas,
   color: color.foreground.neutralSecondary,
   fontSize: 13,
   pointerEvents: 'none',
+  '&[data-compact=true]': {
+    inset: 'auto 8px 8px',
+    flexWrap: 'wrap',
+    padding: 6,
+    border: `1px solid ${color.border.muted}`,
+    borderRadius: 6,
+    pointerEvents: 'auto',
+  },
 })
 
+function PreviewStatus({ onReload }: { onReload?: () => void }) {
+  const [delayed, setDelayed] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(() => setDelayed(true), 10_000)
+    return () => clearTimeout(timer)
+  }, [])
+
+  return (
+    <div role="status" className={statusClass} data-compact={delayed}>
+      {delayed ? '圖表尚未回應，請檢查預覽網址。' : '等待圖表載入…'}
+      {delayed && onReload && (
+        <ActionButton onPress={onReload}>重新載入</ActionButton>
+      )}
+    </div>
+  )
+}
+
 const composerClass = css({
+  boxSizing: 'border-box',
   display: 'grid',
-  gap: 6,
-  width: 'min(340px, 100% - 16px)',
-  padding: 8,
-  borderRadius: 12,
-  backgroundColor: color.scale.slate5,
-  boxShadow: '0 4px 24px rgba(0, 0, 0, 0.3)',
+  gridTemplateColumns: 'minmax(0, 1fr)',
+  gap: 8,
+  width: 'min(352px, calc(100% - 16px))',
+  padding: 10,
+  border: `1px solid ${color.border.muted}`,
+  borderRadius: 10,
+  backgroundColor: color.background.surface,
+  boxShadow: '0 4px 16px rgba(0, 0, 0, 0.14)',
 })
 
 export function IframePreview({
@@ -64,6 +101,7 @@ export function IframePreview({
   iframe,
   revision,
   isReady,
+  onReload,
   toolbarActions,
   ...props
 }: ComponentProps<'iframe'> & {
@@ -72,12 +110,12 @@ export function IframePreview({
   /** A new revision reloads the page and keeps the zoom and the draft. */
   revision: number
   isReady: boolean
+  onReload?: () => void
   toolbarActions: ReactNode
 }) {
   const ui = useGraphAnnotationUI(graphId)
   const { width, scale, activeThreadId } = ui
   const threads = useGraphAnnotations(graphId)[ui.filter]
-  const visibleThreads = ui.areMarksVisible ? threads : []
   const { mutate } = useGraphAnnotationMutation()
   const containerRef = useRef<HTMLDivElement>(null)
 
@@ -97,11 +135,16 @@ export function IframePreview({
     return () => observer.disconnect()
   }, [])
 
+  const selectors = useMemo(
+    () =>
+      threads.flatMap(({ marks }) =>
+        marks.elements.map(({ selector }) => selector),
+      ),
+    [threads],
+  )
   const annotation = useAnnotation({
     iframe,
-    selectors: threads.flatMap(({ marks }) =>
-      marks.elements.map(({ selector }) => selector),
-    ),
+    selectors,
     viewportWidth: width,
     scale,
     onSubmit: async (marks, body) => {
@@ -119,20 +162,18 @@ export function IframePreview({
       return id !== null
     },
     onDismiss: activeThreadId
-      ? () => ui.update({ activeThreadId: null })
+      ? () => ui.dismissThread(activeThreadId)
       : undefined,
   })
-  const { documentVersion, draftBounds } = annotation
+  const { documentVersion, draftBounds, restoreWidth } = annotation
 
   const reveal = useEffectEvent(() => {
     const container = containerRef.current
     const thread = threads.find(({ id }) => id === activeThreadId)
     if (!container || !thread) return
-    const { marks } = thread
-    const bounds = annotation.boundsOf(marks)
-    const hasNoElements = marks.elements.length === 0
-    if (!bounds || (hasNoElements && isReflowed(thread, width))) return
-    annotation.reveal(marks)
+    const { marks } = marksAtWidth(thread, width)
+    const bounds = annotation.reveal(marks)
+    if (!bounds) return
     const { x, width: boundsWidth } = annotation.toCanvas(bounds)
     const { scrollLeft, clientWidth } = container
     const isInView =
@@ -172,6 +213,12 @@ export function IframePreview({
         hasThreads={threads.length > 0}
       >
         {toolbarActions}
+        <IconButton
+          label="重新載入預覽"
+          icon={rotateCcwIcon}
+          isDisabled={!onReload}
+          onPress={onReload}
+        />
       </PreviewToolbar>
 
       <div className={frameClass}>
@@ -210,36 +257,50 @@ export function IframePreview({
               <AnnotationOverlay
                 annotation={annotation}
                 ui={ui}
-                threads={visibleThreads}
+                threads={ui.areMarksVisible ? threads : []}
                 draftAnchorRef={setReference}
               />
             )}
           </div>
         </div>
 
-        {!isReady && (
-          <div role="status" className={loadingClass}>
-            等待圖表載入…
+        {!isReady && <PreviewStatus key={revision} onReload={onReload} />}
+
+        {isReady && restoreWidth !== null && (
+          <div className={statusClass} data-compact role="status">
+            標註草稿保留在原本的寬度。
+            <ActionButton onPress={() => ui.setViewportWidth(restoreWidth)}>
+              回到 {restoreWidth}px
+            </ActionButton>
+            <ActionButton
+              prominence="low"
+              isDisabled={annotation.isSubmitting}
+              onPress={() => annotation.selectTool(null)}
+            >
+              捨棄草稿
+            </ActionButton>
           </div>
         )}
 
-        {draftBounds && (
-          <div
-            ref={setFloating}
-            className={composerClass}
-            style={floatingStyles}
-          >
-            {annotation.draft.elements[0] && (
+        {(annotation.tool || restoreWidth !== null) && (
+          <Activity mode={draftBounds ? 'visible' : 'hidden'}>
+            <div
+              ref={setFloating}
+              className={composerClass}
+              style={floatingStyles}
+            >
               <Text size="small" color="neutralSecondary" truncate>
-                {annotation.draft.elements[0].label}
+                {elementText(annotation.draft.elements[0]?.label) || '新增留言'}
               </Text>
-            )}
-            <CommentEditor
-              autoFocus
-              label="說明想修改的地方…"
-              onSubmit={annotation.submit}
-            />
-          </div>
+              <CommentEditor
+                autoFocus
+                label="說明想修改的地方…"
+                isPending={annotation.isSubmitting}
+                onCancel={() => annotation.selectTool(null)}
+                onSubmit={annotation.submit}
+              />
+            </div>
+          </Activity>
         )}
       </div>
     </VStack>

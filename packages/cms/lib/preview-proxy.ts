@@ -1,8 +1,10 @@
+import { pipeline } from 'node:stream/promises'
 import { build } from 'esbuild'
 import type express from 'express'
 import {
   PREVIEW_PROXY_PATH,
   parsePreviewSrc,
+  proxyTarget,
   toPreviewSrc,
 } from './contracts/preview-proxy'
 
@@ -27,35 +29,45 @@ export function registerPreviewProxy(app: express.Express) {
       res.status(400).end()
       return
     }
+    res.set({
+      'Access-Control-Allow-Origin': '*',
+      'Cache-Control': 'no-store',
+      'Content-Security-Policy': 'sandbox allow-scripts',
+    })
     const response = await fetch(upstream, {
+      redirect: 'manual',
       signal: AbortSignal.timeout(10_000),
     })
-    if (response.redirected) {
-      res.redirect(toPreviewSrc(new URL(response.url)))
+    const location = response.headers.get('location')
+    if (location && response.status >= 300 && response.status < 400) {
+      await response.body?.cancel()
+      const destination = proxyTarget(URL.parse(location, upstream))
+      if (destination) res.redirect(response.status, toPreviewSrc(destination))
+      else res.status(502).end()
       return
     }
 
-    const type = response.headers.get('content-type') ?? ''
-    res.status(response.status).set({
-      'Access-Control-Allow-Origin': '*',
-      'Cache-Control': 'no-store',
-      // Keeps upstream scripts away from the CMS session.
-      'Content-Security-Policy': 'sandbox allow-scripts',
-      'Content-Type': type,
-    })
-    if (!/^text\/(html|css)/.test(type)) {
-      res.send(Buffer.from(await response.arrayBuffer()))
+    const type =
+      response.headers.get('content-type') ?? 'application/octet-stream'
+    res.status(response.status).set('Content-Type', type)
+    if (!response.body) {
+      res.end()
+      return
+    }
+    const mediaType = type.split(';', 1)[0]?.trim().toLowerCase()
+    if (mediaType !== 'text/html' && mediaType !== 'text/css') {
+      await pipeline(response.body, res)
       return
     }
     const text = (await response.text()).replaceAll(
       /((?:src|href)=["']|url\(\s*["']?)\/(?!\/)/gi,
       `$1${PREVIEW_PROXY_PATH}${upstream.host}/`,
     )
+    if (mediaType === 'text/css') {
+      res.send(text)
+      return
+    }
     const script = `<script>${await guestScript}</script>`
-    res.send(
-      type.startsWith('text/html')
-        ? text.replace(/<head[^>]*>/i, (head) => head + script)
-        : text,
-    )
+    res.send(text.replace(/<head\b[^>]*>/i, (head) => head + script))
   })
 }

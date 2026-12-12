@@ -27,7 +27,7 @@ function SourceCell({
 
   return (
     <textarea
-      aria-label={`第 ${row + 1} 列第 ${column + 1} 欄`}
+      aria-label={`${row === 0 ? '標題列' : `第 ${row} 列`}第 ${column + 1} 欄`}
       className={css({
         background: 'transparent',
         border: 0,

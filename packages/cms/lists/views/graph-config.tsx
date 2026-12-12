@@ -6,7 +6,7 @@ import type { controller } from '@keystone-6/core/fields/types/json/views'
 import type { FieldProps } from '@keystone-6/core/types'
 import Form from '@rjsf/core'
 import validator from '@rjsf/validator-ajv8'
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
 import { extractUiSchema } from '../../lib/graph-config'
 import { decodeJson, jsonObjectSchema } from '../../lib/json'
 import { ColorPicker } from './components/color-picker'
@@ -199,10 +199,7 @@ const formStyles = css({
 export function Field(props: FieldProps<typeof controller>) {
   const { field, itemValue, onChange, value } = props
   useGraphicSync('config', { itemValue, onChange })
-  const isMounted = useRef(false)
-  useEffect(() => {
-    isMounted.current = true
-  }, [])
+  const formRef = useRef<Form>(null)
   const schema = decodeJson(
     String(itemValue.schema ?? ''),
     jsonObjectSchema,
@@ -237,6 +234,7 @@ export function Field(props: FieldProps<typeof controller>) {
         </JsonDisclosure>
         {formData && (
           <Form
+            ref={formRef}
             className={formStyles}
             formData={formData}
             readonly={!onChange}
@@ -257,9 +255,9 @@ export function Field(props: FieldProps<typeof controller>) {
             widgets={{ color: ColorPicker }}
             validator={validator}
             onChange={({ formData: next }) => {
-              // RJSF fills in defaults when it mounts. That is not an edit.
+              // RJSF emits defaults in its constructor, including after a JSON edit remounts it.
               if (
-                isMounted.current &&
+                formRef.current &&
                 JSON.stringify(next) !== JSON.stringify(formData)
               ) {
                 onChange?.(JSON.stringify(next, null, 2))
