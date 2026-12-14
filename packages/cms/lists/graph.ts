@@ -93,6 +93,7 @@ export const Graph: Lists.Graph = list({
   fields: {
     ...group({
       label: '基本資料',
+      ui: { defaultOpen: false },
       fields: {
         name: text({
           validation: { isRequired: true },
@@ -140,6 +141,16 @@ export const Graph: Lists.Graph = list({
         itemView: { fieldMode: 'edit' },
       },
     }),
+    comments: virtual({
+      field: g.field({ type: g.String, resolve: () => null }),
+      ui: {
+        label: '留言',
+        views: './lists/views/graph-annotations',
+        createView: { fieldMode: 'hidden' },
+        itemView: { fieldMode: 'read', fieldPosition: 'sidebar' },
+        listView: { fieldMode: 'hidden' },
+      },
+    }),
     sources: json({
       defaultValue: [],
       hooks: {
@@ -152,6 +163,7 @@ export const Graph: Lists.Graph = list({
               })),
       },
       ui: {
+        label: '資料',
         views: './lists/views/graph-sources',
         itemView: { fieldMode: 'edit', fieldPosition: 'sidebar' },
       },
@@ -159,6 +171,7 @@ export const Graph: Lists.Graph = list({
     config: json({
       defaultValue: {},
       ui: {
+        label: '設定',
         views: './lists/views/graph-config',
         itemView: { fieldMode: 'edit', fieldPosition: 'sidebar' },
       },
@@ -173,6 +186,7 @@ export const Graph: Lists.Graph = list({
     }),
     ...group({
       label: '其他資訊',
+      ui: { defaultOpen: false },
       fieldDefaults: {
         ui: {
           createView: { fieldMode: 'hidden' },

@@ -144,7 +144,12 @@ export const graphConfigTemplates = {
     )
   },
   ButtonTemplates: {
-    AddButton: iconButton(plusIcon, '新增'),
+    AddButton: ({ icon, iconType, registry, uiSchema, ...props }) => (
+      <button {...props} aria-label="新增項目" type="button">
+        <Icon src={plusIcon} />
+        新增
+      </button>
+    ),
     CopyButton: iconButton(copyIcon, '複製'),
     MoveDownButton: iconButton(chevronDownIcon, '下移'),
     MoveUpButton: iconButton(chevronUpIcon, '上移'),

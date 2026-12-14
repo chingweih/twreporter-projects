@@ -15,6 +15,7 @@ import type { NextConfig } from 'next'
 import { session, withAuth } from './auth.ts'
 import { env } from './env.ts'
 import type { TypeInfo } from './generated/keystone/types'
+import { registerPreviewProxy } from './lib/preview-proxy'
 import {
   draftCacheControl,
   storageBucket,
@@ -33,7 +34,7 @@ export default withAuth(
           src: `module.exports = ${JSON.stringify({
             bundlePagesRouterDependencies: true,
             typescript: { ignoreBuildErrors: true },
-            transpilePackages: ['../../admin'],
+            transpilePackages: ['../../admin', '@data-reporter/annotation'],
             reactCompiler: true,
           } satisfies NextConfig)}`,
         },
@@ -71,6 +72,8 @@ export default withAuth(
     lists,
     server: {
       extendExpressApp: (app, context) => {
+        registerPreviewProxy(app)
+
         app.get('/illustration-drafts/:id/:file', async (req, res, next) => {
           const requestContext = await context.withRequest(req, res)
           if (res.destroyed) return
@@ -131,6 +134,9 @@ export default withAuth(
               redirect: false,
               lastModified: false,
               maxAge: storageMaxAgeSeconds * 1000,
+              // Sandboxed previews have an opaque origin.
+              setHeaders: (res) =>
+                res.setHeader('Access-Control-Allow-Origin', '*'),
             }),
           )
         }

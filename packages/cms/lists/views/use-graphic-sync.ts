@@ -8,6 +8,10 @@ import {
   graphPublishedFilesSchema,
   graphSourcesValueSchema,
 } from '../../lib/contracts/graph'
+import {
+  PREVIEW_PROXY_PATH,
+  toPreviewSrc,
+} from '../../lib/contracts/preview-proxy'
 import { decodeJson, jsonObjectSchema } from '../../lib/json'
 
 export const GraphicMessageType = {
@@ -57,7 +61,7 @@ function normalizeGraphicPreviewUrl(
   const publication = graphPublishedFilesSchema.safeParse(
     itemValue.publishedFiles,
   )
-  if (!publication.success) return url.href
+  if (!publication.success) return toPreviewSrc(url)
 
   const defaults = {
     src: publication.data.sources[0]?.url,
@@ -86,7 +90,14 @@ function normalizeGraphicPreviewUrl(
     }
   }
   if (args.length) url.searchParams.set('args', args.join(';'))
-  return url.href
+  return toPreviewSrc(url)
+}
+
+// Proxied previews are sandboxed, so their origin is opaque.
+function previewOrigins(url: string) {
+  if (url.startsWith(PREVIEW_PROXY_PATH)) return { sender: 'null', target: '*' }
+  const { origin } = new URL(url, window.location.href)
+  return { sender: origin, target: origin }
 }
 
 export function useGraphicSync(
@@ -107,6 +118,7 @@ export function useGraphicSync(
     return () =>
       store.set(writerAtom, (current) => (current === writer ? null : current))
   }, [graphId, onChange, store, writerAtom])
+  return graphId
 }
 
 export function useGraphicPreviewSync({
@@ -114,7 +126,7 @@ export function useGraphicPreviewSync({
   value,
   onChange,
 }: FieldProps<typeof textController>) {
-  useGraphicSync('previewUrl', {
+  const graphId = useGraphicSync('previewUrl', {
     itemValue,
     onChange: onChange
       ? (url) =>
@@ -124,9 +136,8 @@ export function useGraphicPreviewSync({
           })
       : undefined,
   })
-  const iframeRef = useRef<HTMLIFrameElement>(null)
+  const [iframe, setIframe] = useState<HTMLIFrameElement | null>(null)
   const lastState = useRef('')
-  const graphId = z.string().catch('').parse(itemValue.id)
   const store = useStore()
   const configValue = String(itemValue.config ?? '')
   const sourcesValue = String(itemValue.sources ?? '')
@@ -146,18 +157,15 @@ export function useGraphicPreviewSync({
         ? value.initial.value
         : value.initial.prev
       : currentUrl
-  const [loaded, setLoaded] = useState({
+  const [loaded, setLoaded] = useState(() => ({
     url: normalizeGraphicPreviewUrl(savedUrl, itemValue),
     revision: 0,
     ready: false,
-  })
+  }))
 
   const receiveMessage = useEffectEvent((event: MessageEvent) => {
-    const origin = new URL(loaded.url, window.location.href).origin
-    if (
-      event.origin !== origin ||
-      event.source !== iframeRef.current?.contentWindow
-    )
+    const { sender, target } = previewOrigins(loaded.url)
+    if (event.origin !== sender || event.source !== iframe?.contentWindow)
       return
     const result = messageSchema.safeParse(event.data)
     if (!result.success) return
@@ -165,9 +173,9 @@ export function useGraphicPreviewSync({
 
     if (message.type === GraphicMessageType.Ready) {
       lastState.current = stateJson
-      iframeRef.current?.contentWindow?.postMessage(
+      iframe?.contentWindow?.postMessage(
         { type: GraphicMessageType.Set, state },
-        origin,
+        target,
       )
       setLoaded((current) => ({ ...current, ready: true }))
       return
@@ -195,14 +203,16 @@ export function useGraphicPreviewSync({
   useEffect(() => {
     if (!loaded.url || !loaded.ready || stateJson === lastState.current) return
     lastState.current = stateJson
-    iframeRef.current?.contentWindow?.postMessage(
+    iframe?.contentWindow?.postMessage(
       { type: GraphicMessageType.Set, state },
-      new URL(loaded.url, window.location.href).origin,
+      previewOrigins(loaded.url).target,
     )
-  }, [loaded.url, loaded.ready, state, stateJson])
+  }, [iframe, loaded.url, loaded.ready, state, stateJson])
 
   return {
-    iframeRef,
+    graphId,
+    iframe,
+    setIframe,
     loaded,
     currentUrl,
     loadPreview: () =>

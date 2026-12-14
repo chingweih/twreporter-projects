@@ -178,7 +178,7 @@ index 4b3d52f45610eee601ad923f9e19cfbd919dcd17..ace5771814050cae8c8810987e9d6489
                key
              }
 diff --git a/dist/common-8644aada.js b/dist/common-8644aada.js
-index 2467dd8792ec11d656f942b518f65f5870d53925..c40eef7b60174dc44d474df97d78baf11d2cfcc3 100644
+index 2467dd8792ec11d656f942b518f65f5870d53925..d28f18d0513f68680857ea66e1b4c0e91873e53f 100644
 --- a/dist/common-8644aada.js
 +++ b/dist/common-8644aada.js
 @@ -17,16 +17,6 @@ import { b as ErrorDetailsDialog } from './Errors-4d6007a2.js';
@@ -211,7 +211,7 @@ index 2467dd8792ec11d656f942b518f65f5870d53925..c40eef7b60174dc44d474df97d78baf1
      children: [list.isSingleton ? /*#__PURE__*/jsx(Heading, {
        elementType: "h1",
        size: "small",
-@@ -239,9 +226,10 @@ function ColumnLayout(props) {
+@@ -239,17 +226,23 @@ function ColumnLayout(props) {
      /*#__PURE__*/
      // this container must be relative to catch absolute children
      // particularly the "expanded" document-field, which needs a height of 100%
@@ -223,6 +223,65 @@ index 2467dd8792ec11d656f942b518f65f5870d53925..c40eef7b60174dc44d474df97d78baf1
        children: /*#__PURE__*/jsx("div", {
          className: css({
            display: 'grid',
+           columnGap: tokenSchema.size.space.xlarge,
+           gridTemplateAreas: '"main" "sidebar" "toolbar"',
+           [breakpointQueries.above.tablet]: {
++            minHeight: '100%',
+             gridTemplateColumns: `2fr minmax(${tokenSchema.size.scale[3600]}, 1fr)`,
+-            gridTemplateAreas: '"main sidebar" "toolbar toolbar"'
++            gridTemplateRows: 'minmax(0, 1fr) auto',
++            gridTemplateAreas: '"main sidebar" "toolbar sidebar"'
++          },
++          '& > div:empty': {
++            display: 'none'
+           }
+         }),
+         ...props
+@@ -261,14 +254,23 @@ function StickySidebar(props) {
+   return /*#__PURE__*/jsx("div", {
+     className: css({
+       gridArea: 'sidebar',
++      minWidth: 0,
+       marginTop: tokenSchema.size.space.xlarge,
+       [breakpointQueries.above.tablet]: {
+         alignSelf: 'start',
+-        marginBottom: tokenSchema.size.element.xlarge,
+-        // sync with toolbar height
+-        paddingBottom: tokenSchema.size.element.xlarge,
++        borderInlineStart: `1px solid ${tokenSchema.color.border.muted}`,
++        boxSizing: 'border-box',
++        height: `calc(100vh - ${tokenSchema.size.element.xlarge})`,
++        marginBottom: 0,
++        marginInlineEnd: `calc(${tokenSchema.size.space.xlarge} * -1)`,
++        marginTop: 0,
++        maxHeight: `calc(100vh - ${tokenSchema.size.element.xlarge})`,
++        overflowY: 'auto',
++        overscrollBehavior: 'contain',
++        paddingBlock: tokenSchema.size.space.xlarge,
++        paddingInline: tokenSchema.size.space.xlarge,
+         position: 'sticky',
+-        top: tokenSchema.size.space.xlarge
++        top: 0
+       }
+     }),
+     ...props
+@@ -285,16 +287,6 @@ function BaseToolbar(props) {
+       tablet: 'sticky'
+     },
+     zIndex: 20,
+-    UNSAFE_className: css({
+-      // fuzzy mask sidebar fields, which slide behind the un-bordered portion
+-      // of the sticky toolbar
+-      [breakpointQueries.above.tablet]: {
+-        '&::after': {
+-          boxShadow: `0 -4px 4px 1px ${tokenSchema.color.background.surface}`,
+-          content: '""'
+-        }
+-      }
+-    }),
+     children: /*#__PURE__*/jsx(HStack, {
+       alignItems: "center",
+       borderTop: "neutral",
 diff --git a/dist/context-890dfe85.js b/dist/context-890dfe85.js
 index 1ee91d1f1f4002813fe69940040bcc37e380120f..98a38fb9ed5b90562dcc075cf3d8037d043f4983 100644
 --- a/dist/context-890dfe85.js
@@ -273,7 +332,7 @@ index 1ee91d1f1f4002813fe69940040bcc37e380120f..98a38fb9ed5b90562dcc075cf3d8037d
 -export { KeystoneProvider as K, PaginationControls as P, useList as a, useListItem as b, useField as c, snapValueToClosest as s, useKeystone as u };
 +export { DesktopSidebarContext, KeystoneProvider as K, PaginationControls as P, useList as a, useListItem as b, useField as c, snapValueToClosest as s, useKeystone as u };
 diff --git a/dist/declarations/src/lib/admin-meta.d.ts b/dist/declarations/src/lib/admin-meta.d.ts
-index 1ea679d0366f6028b908c59d2d11e1b8baa16885..596823f60d382de170fac896702c5350fe41e802 100644
+index 1ea679d0366f6028b908c59d2d11e1b8baa16885..6f48517a2cb3752525a2cff800cffed2ac853491 100644
 --- a/dist/declarations/src/lib/admin-meta.d.ts
 +++ b/dist/declarations/src/lib/admin-meta.d.ts
 @@ -41,6 +41,7 @@ type ListMetaSource_ = {
@@ -285,7 +344,7 @@ index 1ea679d0366f6028b908c59d2d11e1b8baa16885..596823f60d382de170fac896702c5350
      }[];
      actions: ActionMetaSource[];
 diff --git a/dist/declarations/src/schema.d.ts b/dist/declarations/src/schema.d.ts
-index a18f1dc088588b71d7012b8b568c71fc65002821..f5b2c559ceee32653dd40db3212866fd959d88b2 100644
+index a18f1dc088588b71d7012b8b568c71fc65002821..66fa812dce3d0c7cfeb59355d310290032515ce3 100644
 --- a/dist/declarations/src/schema.d.ts
 +++ b/dist/declarations/src/schema.d.ts
 @@ -4,6 +4,10 @@ export type GroupInfo<ListTypeInfo extends BaseListTypeInfo> = {
@@ -375,7 +434,7 @@ index fdb0c176ab496196fefab8cb3890259e373cb62d..8c47db08f90a58579e66fd2dd7f545ea
        gap: "medium",
        alignItems: "center",
 diff --git a/src/___internal-do-not-use-will-break-in-patch/admin-ui/pages/ItemPage/common.tsx b/src/___internal-do-not-use-will-break-in-patch/admin-ui/pages/ItemPage/common.tsx
-index a59b7e7e8280ba86992620fbabb788e3eb5fe53b..305590197a63f1ed20f604f98df39e1494e6e6dc 100644
+index a59b7e7e8280ba86992620fbabb788e3eb5fe53b..daa4d67ae440b7dd82761e741d6852a84d57d261 100644
 --- a/src/___internal-do-not-use-will-break-in-patch/admin-ui/pages/ItemPage/common.tsx
 +++ b/src/___internal-do-not-use-will-break-in-patch/admin-ui/pages/ItemPage/common.tsx
 @@ -13,7 +13,6 @@ import { breakpointQueries, css, tokenSchema } from '@keystar/ui/style'
@@ -405,7 +464,19 @@ index a59b7e7e8280ba86992620fbabb788e3eb5fe53b..305590197a63f1ed20f604f98df39e14
        <div
          className={css({
            display: 'grid',
-@@ -295,7 +292,7 @@ export function ColumnLayout(props: HTMLAttributes<HTMLDivElement>) {
+@@ -289,13 +286,18 @@ export function ColumnLayout(props: HTMLAttributes<HTMLDivElement>) {
+           gridTemplateAreas: '"main" "sidebar" "toolbar"',
+ 
+           [breakpointQueries.above.tablet]: {
++            minHeight: '100%',
+             gridTemplateColumns: `2fr minmax(${tokenSchema.size.scale[3600]}, 1fr)`,
+-            gridTemplateAreas: '"main sidebar" "toolbar toolbar"',
++            gridTemplateRows: 'minmax(0, 1fr) auto',
++            gridTemplateAreas: '"main sidebar" "toolbar sidebar"',
++          },
++          '& > div:empty': {
++            display: 'none',
+           },
          })}
          {...props}
        />
@@ -414,6 +485,52 @@ index a59b7e7e8280ba86992620fbabb788e3eb5fe53b..305590197a63f1ed20f604f98df39e14
    )
  }
  
+@@ -304,15 +306,24 @@ export function StickySidebar(props: HTMLAttributes<HTMLDivElement>) {
+     <div
+       className={css({
+         gridArea: 'sidebar',
++        minWidth: 0,
+         marginTop: tokenSchema.size.space.xlarge,
+ 
+         [breakpointQueries.above.tablet]: {
+           alignSelf: 'start',
+-          marginBottom: tokenSchema.size.element.xlarge,
+-          // sync with toolbar height
+-          paddingBottom: tokenSchema.size.element.xlarge,
++          borderInlineStart: `1px solid ${tokenSchema.color.border.muted}`,
++          boxSizing: 'border-box',
++          height: `calc(100vh - ${tokenSchema.size.element.xlarge})`,
++          marginBottom: 0,
++          marginInlineEnd: `calc(${tokenSchema.size.space.xlarge} * -1)`,
++          marginTop: 0,
++          maxHeight: `calc(100vh - ${tokenSchema.size.element.xlarge})`,
++          overflowY: 'auto',
++          overscrollBehavior: 'contain',
++          paddingBlock: tokenSchema.size.space.xlarge,
++          paddingInline: tokenSchema.size.space.xlarge,
+           position: 'sticky',
+-          top: tokenSchema.size.space.xlarge,
++          top: 0,
+         },
+       })}
+       {...props}
+@@ -330,16 +341,6 @@ export function BaseToolbar(props: { children: ReactNode }) {
+       marginTop="xlarge"
+       position={{ tablet: 'sticky' }}
+       zIndex={20}
+-      UNSAFE_className={css({
+-        // fuzzy mask sidebar fields, which slide behind the un-bordered portion
+-        // of the sticky toolbar
+-        [breakpointQueries.above.tablet]: {
+-          '&::after': {
+-            boxShadow: `0 -4px 4px 1px ${tokenSchema.color.background.surface}`,
+-            content: '""',
+-          },
+-        },
+-      })}
+     >
+       <HStack
+         alignItems="center"
 diff --git a/src/admin-ui/admin-meta-graphql.ts b/src/admin-ui/admin-meta-graphql.ts
 index 371594b45db06371c9ff3377e2bf26d347e8536e..84af66e5bfd4497bce03e4171d09da2411e5ee12 100644
 --- a/src/admin-ui/admin-meta-graphql.ts

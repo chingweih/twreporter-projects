@@ -27,7 +27,7 @@ function SourceCell({
 
   return (
     <textarea
-      aria-label={`Row ${row + 1}, column ${column + 1}`}
+      aria-label={`${row === 0 ? '標題列' : `第 ${row} 列`}第 ${column + 1} 欄`}
       className={css({
         background: 'transparent',
         border: 0,
@@ -123,7 +123,12 @@ export function SourceTable({
   return (
     <div
       ref={scrollRef}
-      className={css({ maxHeight: '55vh', overflow: 'auto' })}
+      className={css({
+        maxHeight: 'clamp(220px, 42vh, 380px)',
+        overflow: 'auto',
+        scrollbarWidth: 'thin',
+        scrollbarColor: `${tokenSchema.color.alias.borderIdle} transparent`,
+      })}
     >
       <table
         aria-rowcount={rows.length}
@@ -147,9 +152,45 @@ export function SourceTable({
             top: 0,
             zIndex: 1,
             backgroundColor: tokenSchema.color.background.surfaceSecondary,
+            fontWeight: tokenSchema.typography.fontWeight.semibold,
+          },
+          '& thead th': {
+            borderTop: `${tokenSchema.size.border.regular} solid ${tokenSchema.color.alias.borderIdle}`,
+            padding: '2px 6px',
           },
         })}
       >
+        {onRemoveColumn && columnCount > 1 && (
+          <thead>
+            <tr>
+              <th aria-label="列" />
+              {Array.from({ length: columnCount }, (_, column) => (
+                <th key={String(column)}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 4,
+                    }}
+                  >
+                    <Text size="small" color="neutralSecondary">
+                      第 {column + 1} 欄
+                    </Text>
+                    <ActionButton
+                      aria-label={`移除第 ${column + 1} 欄`}
+                      prominence="low"
+                      onPress={() => onRemoveColumn(column)}
+                    >
+                      <Icon src={xIcon} />
+                    </ActionButton>
+                  </div>
+                </th>
+              ))}
+              <th aria-label="操作" />
+            </tr>
+          </thead>
+        )}
         <tbody>
           {virtualRows.map((virtualRow, index) => {
             const cells = rows[virtualRow.index]
@@ -175,11 +216,13 @@ export function SourceTable({
                   <th
                     scope="row"
                     className={css({
-                      minWidth: 48,
+                      minWidth: 56,
                       padding: tokenSchema.size.space.regular,
                     })}
                   >
-                    <Text size="small">{virtualRow.index + 1}</Text>
+                    <Text size="small" color="neutralSecondary">
+                      {virtualRow.index === 0 ? '標題列' : virtualRow.index}
+                    </Text>
                   </th>
                   {cells.map((value, column) => (
                     <td key={String(column)} style={{ padding: 0 }}>
@@ -201,9 +244,9 @@ export function SourceTable({
                     </td>
                   ))}
                   <td>
-                    {onRemoveRow && (
+                    {onRemoveRow && virtualRow.index > 0 && (
                       <ActionButton
-                        aria-label={`Remove row ${virtualRow.index + 1}`}
+                        aria-label={`移除第 ${virtualRow.index} 列`}
                         prominence="low"
                         onPress={() => onRemoveRow(virtualRow.index)}
                       >
@@ -225,25 +268,6 @@ export function SourceTable({
             </tr>
           )}
         </tbody>
-        {onRemoveColumn && columnCount > 1 && (
-          <tfoot>
-            <tr>
-              <td />
-              {Array.from({ length: columnCount }, (_, column) => (
-                <td key={String(column)}>
-                  <ActionButton
-                    aria-label={`Remove column ${column + 1}`}
-                    prominence="low"
-                    onPress={() => onRemoveColumn(column)}
-                  >
-                    <Icon src={xIcon} />
-                  </ActionButton>
-                </td>
-              ))}
-              <td />
-            </tr>
-          </tfoot>
-        )}
       </table>
     </div>
   )

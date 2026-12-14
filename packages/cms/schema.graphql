@@ -223,6 +223,7 @@ type Graph {
   preset: String
   previewUrl: String
   schema: JSON
+  comments: String
   sources: JSON
   config: JSON
   publishedHash: String
@@ -300,6 +301,143 @@ input GraphCreateInput {
 input StoryRelateToOneForCreateInput {
   create: StoryCreateInput
   connect: StoryWhereUniqueInput
+}
+
+type GraphAnnotation {
+  id: ID!
+  graph: Graph
+  marks: JSON
+  viewportWidth: Int
+  resolvedAt: DateTime
+  resolvedBy: User
+  comments(where: GraphAnnotationCommentWhereInput! = {}, orderBy: [GraphAnnotationCommentOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: GraphAnnotationCommentWhereUniqueInput): [GraphAnnotationComment!]
+  commentsCount(where: GraphAnnotationCommentWhereInput! = {}): Int
+  createdAt: DateTime
+  updatedAt: DateTime
+}
+
+input GraphAnnotationWhereUniqueInput {
+  id: ID
+}
+
+input GraphAnnotationWhereInput {
+  AND: [GraphAnnotationWhereInput!]
+  OR: [GraphAnnotationWhereInput!]
+  NOT: [GraphAnnotationWhereInput!]
+  id: IDFilter
+  graph: GraphWhereInput
+  viewportWidth: IntFilter
+  resolvedAt: DateTimeNullableFilter
+  resolvedBy: UserWhereInput
+  comments: GraphAnnotationCommentManyRelationFilter
+  createdAt: DateTimeNullableFilter
+  updatedAt: DateTimeNullableFilter
+}
+
+input IntFilter {
+  equals: Int
+  in: [Int!]
+  notIn: [Int!]
+  lt: Int
+  lte: Int
+  gt: Int
+  gte: Int
+  not: IntFilter
+}
+
+input GraphAnnotationCommentManyRelationFilter {
+  every: GraphAnnotationCommentWhereInput
+  some: GraphAnnotationCommentWhereInput
+  none: GraphAnnotationCommentWhereInput
+}
+
+input GraphAnnotationOrderByInput {
+  id: OrderDirection
+  viewportWidth: OrderDirection
+  resolvedAt: OrderDirection
+  createdAt: OrderDirection
+  updatedAt: OrderDirection
+}
+
+input GraphAnnotationUpdateInput {
+  marks: JSON
+  viewportWidth: Int
+  resolvedAt: DateTime
+}
+
+input GraphAnnotationUpdateArgs {
+  where: GraphAnnotationWhereUniqueInput!
+  data: GraphAnnotationUpdateInput!
+}
+
+input GraphAnnotationCreateInput {
+  graph: GraphRelateToOneForCreateInput
+  marks: JSON
+  viewportWidth: Int
+  resolvedAt: DateTime
+  comments: GraphAnnotationCommentRelateToManyForCreateInput
+}
+
+input GraphRelateToOneForCreateInput {
+  create: GraphCreateInput
+  connect: GraphWhereUniqueInput
+}
+
+input GraphAnnotationCommentRelateToManyForCreateInput {
+  create: [GraphAnnotationCommentCreateInput!]
+  connect: [GraphAnnotationCommentWhereUniqueInput!]
+  set: [GraphAnnotationCommentWhereUniqueInput!]
+}
+
+type GraphAnnotationComment {
+  id: ID!
+  annotation: GraphAnnotation
+  author: User
+  body: String
+  createdAt: DateTime
+  updatedAt: DateTime
+}
+
+input GraphAnnotationCommentWhereUniqueInput {
+  id: ID
+}
+
+input GraphAnnotationCommentWhereInput {
+  AND: [GraphAnnotationCommentWhereInput!]
+  OR: [GraphAnnotationCommentWhereInput!]
+  NOT: [GraphAnnotationCommentWhereInput!]
+  id: IDFilter
+  annotation: GraphAnnotationWhereInput
+  author: UserWhereInput
+  body: StringFilter
+  createdAt: DateTimeNullableFilter
+  updatedAt: DateTimeNullableFilter
+}
+
+input GraphAnnotationCommentOrderByInput {
+  id: OrderDirection
+  body: OrderDirection
+  createdAt: OrderDirection
+  updatedAt: OrderDirection
+}
+
+input GraphAnnotationCommentUpdateInput {
+  body: String
+}
+
+input GraphAnnotationCommentUpdateArgs {
+  where: GraphAnnotationCommentWhereUniqueInput!
+  data: GraphAnnotationCommentUpdateInput!
+}
+
+input GraphAnnotationCommentCreateInput {
+  annotation: GraphAnnotationRelateToOneForCreateInput
+  body: String
+}
+
+input GraphAnnotationRelateToOneForCreateInput {
+  create: GraphAnnotationCreateInput
+  connect: GraphAnnotationWhereUniqueInput
 }
 
 type Illustration {
@@ -412,6 +550,18 @@ type Mutation {
   deleteGraphs(where: [GraphWhereUniqueInput!]!): [Graph]
   publishGraph(where: GraphWhereUniqueInput!): Graph
   publishGraphs(data: [PublishGraphArgs!]!): [Graph]
+  createGraphAnnotation(data: GraphAnnotationCreateInput!): GraphAnnotation
+  createGraphAnnotations(data: [GraphAnnotationCreateInput!]!): [GraphAnnotation]
+  updateGraphAnnotation(where: GraphAnnotationWhereUniqueInput!, data: GraphAnnotationUpdateInput!): GraphAnnotation
+  updateGraphAnnotations(data: [GraphAnnotationUpdateArgs!]!): [GraphAnnotation]
+  deleteGraphAnnotation(where: GraphAnnotationWhereUniqueInput!): GraphAnnotation
+  deleteGraphAnnotations(where: [GraphAnnotationWhereUniqueInput!]!): [GraphAnnotation]
+  createGraphAnnotationComment(data: GraphAnnotationCommentCreateInput!): GraphAnnotationComment
+  createGraphAnnotationComments(data: [GraphAnnotationCommentCreateInput!]!): [GraphAnnotationComment]
+  updateGraphAnnotationComment(where: GraphAnnotationCommentWhereUniqueInput!, data: GraphAnnotationCommentUpdateInput!): GraphAnnotationComment
+  updateGraphAnnotationComments(data: [GraphAnnotationCommentUpdateArgs!]!): [GraphAnnotationComment]
+  deleteGraphAnnotationComment(where: GraphAnnotationCommentWhereUniqueInput!): GraphAnnotationComment
+  deleteGraphAnnotationComments(where: [GraphAnnotationCommentWhereUniqueInput!]!): [GraphAnnotationComment]
   createIllustration(data: IllustrationCreateInput!): Illustration
   createIllustrations(data: [IllustrationCreateInput!]!): [Illustration]
   updateIllustration(where: IllustrationWhereUniqueInput!, data: IllustrationUpdateInput!): Illustration
@@ -459,6 +609,12 @@ type Query {
   graph(where: GraphWhereUniqueInput!): Graph
   graphs(where: GraphWhereInput! = {}, orderBy: [GraphOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: GraphWhereUniqueInput): [Graph!]
   graphsCount(where: GraphWhereInput! = {}): Int
+  graphAnnotation(where: GraphAnnotationWhereUniqueInput!): GraphAnnotation
+  graphAnnotations(where: GraphAnnotationWhereInput! = {}, orderBy: [GraphAnnotationOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: GraphAnnotationWhereUniqueInput): [GraphAnnotation!]
+  graphAnnotationsCount(where: GraphAnnotationWhereInput! = {}): Int
+  graphAnnotationComment(where: GraphAnnotationCommentWhereUniqueInput!): GraphAnnotationComment
+  graphAnnotationComments(where: GraphAnnotationCommentWhereInput! = {}, orderBy: [GraphAnnotationCommentOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: GraphAnnotationCommentWhereUniqueInput): [GraphAnnotationComment!]
+  graphAnnotationCommentsCount(where: GraphAnnotationCommentWhereInput! = {}): Int
   illustration(where: IllustrationWhereUniqueInput!): Illustration
   illustrations(where: IllustrationWhereInput! = {}, orderBy: [IllustrationOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: IllustrationWhereUniqueInput): [Illustration!]
   illustrationsCount(where: IllustrationWhereInput! = {}): Int
