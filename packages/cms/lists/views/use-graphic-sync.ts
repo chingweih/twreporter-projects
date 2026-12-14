@@ -8,10 +8,7 @@ import {
   graphPublishedFilesSchema,
   graphSourcesValueSchema,
 } from '../../lib/contracts/graph'
-import {
-  PREVIEW_PROXY_PATH,
-  toPreviewSrc,
-} from '../../lib/contracts/preview-proxy'
+import { toPreviewSrc } from '../../lib/contracts/preview-proxy'
 import { decodeJson, jsonObjectSchema } from '../../lib/json'
 
 export const GraphicMessageType = {
@@ -93,13 +90,6 @@ function normalizeGraphicPreviewUrl(
   return toPreviewSrc(url)
 }
 
-// Proxied previews are sandboxed, so their origin is opaque.
-function previewOrigins(url: string) {
-  if (url.startsWith(PREVIEW_PROXY_PATH)) return { sender: 'null', target: '*' }
-  const { origin } = new URL(url, window.location.href)
-  return { sender: origin, target: origin }
-}
-
 export function useGraphicSync(
   field: keyof typeof writers,
   {
@@ -137,6 +127,7 @@ export function useGraphicPreviewSync({
       : undefined,
   })
   const [iframe, setIframe] = useState<HTMLIFrameElement | null>(null)
+  const origin = iframe && URL.parse(iframe.src)?.origin
   const lastState = useRef('')
   const store = useStore()
   const configValue = String(itemValue.config ?? '')
@@ -164,8 +155,7 @@ export function useGraphicPreviewSync({
   }))
 
   const receiveMessage = useEffectEvent((event: MessageEvent) => {
-    const { sender, target } = previewOrigins(loaded.url)
-    if (event.origin !== sender || event.source !== iframe?.contentWindow)
+    if (event.origin !== origin || event.source !== iframe?.contentWindow)
       return
     const result = messageSchema.safeParse(event.data)
     if (!result.success) return
@@ -175,7 +165,7 @@ export function useGraphicPreviewSync({
       lastState.current = stateJson
       iframe?.contentWindow?.postMessage(
         { type: GraphicMessageType.Set, state },
-        target,
+        origin,
       )
       setLoaded((current) => ({ ...current, ready: true }))
       return
@@ -201,13 +191,13 @@ export function useGraphicPreviewSync({
   }, [loaded.url])
 
   useEffect(() => {
-    if (!loaded.url || !loaded.ready || stateJson === lastState.current) return
+    if (!origin || !loaded.ready || stateJson === lastState.current) return
     lastState.current = stateJson
     iframe?.contentWindow?.postMessage(
       { type: GraphicMessageType.Set, state },
-      previewOrigins(loaded.url).target,
+      origin,
     )
-  }, [iframe, loaded.url, loaded.ready, state, stateJson])
+  }, [iframe, origin, loaded.ready, state, stateJson])
 
   return {
     graphId,

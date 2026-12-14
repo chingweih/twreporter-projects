@@ -134,7 +134,7 @@ export default withAuth(
               redirect: false,
               lastModified: false,
               maxAge: storageMaxAgeSeconds * 1000,
-              // Sandboxed previews have an opaque origin.
+              // External previews can load locally published files.
               setHeaders: (res) =>
                 res.setHeader('Access-Control-Allow-Origin', '*'),
             }),

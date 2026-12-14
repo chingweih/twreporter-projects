@@ -1,15 +1,11 @@
-import { graphComponents } from '../../constants/components'
-
-// The proxy needs no login, so every preset must be on a public https origin.
-const PROXIED_ORIGINS = new Set(
-  graphComponents.map(({ previewUrl }) => new URL(previewUrl).origin),
-)
-
 export const PREVIEW_PROXY_PATH = '/preview-proxy/'
+// Module requests need the CMS origin to send the IAP session cookie.
+export const PREVIEW_SANDBOX = 'allow-scripts allow-same-origin'
 
+// Proxied scripts run with the same privileges as the CMS.
 export const proxyTarget = (url: URL | null) =>
   url?.protocol === 'https:' &&
-  PROXIED_ORIGINS.has(url.origin) &&
+  url.host.endsWith('.twreporter.org') &&
   !url.username &&
   !url.password
     ? url

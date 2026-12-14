@@ -5,16 +5,6 @@ import { connect, WindowMessenger } from 'penpal'
 import type { GuestLayout, GuestMethods, HostMethods } from './iframe-bridge'
 import type { AnnotationRect } from './schema'
 
-// Opaque-origin sandboxes throw on history writes, e.g. Storybook's URL sync.
-for (const method of ['pushState', 'replaceState'] as const) {
-  const original = history[method].bind(history)
-  history[method] = (...args) => {
-    try {
-      original(...args)
-    } catch {}
-  }
-}
-
 let tracked = new Set<string>()
 
 const findElement = (selector: string) => {
@@ -51,10 +41,7 @@ const describe = (element: Element) => {
 }
 
 void connect<HostMethods>({
-  messenger: new WindowMessenger({
-    remoteWindow: window.parent,
-    allowedOrigins: [new URL(location.href).origin],
-  }),
+  messenger: new WindowMessenger({ remoteWindow: window.parent }),
   methods: {
     hitTest: (x, y) => {
       const element = document.elementsFromPoint(x, y).find((candidate) => {
