@@ -6,7 +6,7 @@ import { VStack } from '@keystar/ui/layout'
 import type { controller } from '@keystone-6/core/fields/types/text/views'
 import type { FieldProps } from '@keystone-6/core/types'
 import { useState } from 'react'
-import { PREVIEW_PROXY_PATH } from '../../lib/contracts/preview-proxy'
+import { PREVIEW_SANDBOX } from '../../lib/contracts/preview-proxy'
 import { CustomTextField } from './components/custom-text-field'
 import { IconButton } from './components/icon-button'
 import { IframePreview } from './components/iframe-preview'
@@ -71,11 +71,7 @@ export function Field(props: FieldProps<typeof controller>) {
               onPress={() => setIsEditingUrl(!isEditingUrl)}
             />
           }
-          sandbox={
-            loaded.url.startsWith(PREVIEW_PROXY_PATH)
-              ? 'allow-scripts'
-              : 'allow-scripts allow-same-origin'
-          }
+          sandbox={PREVIEW_SANDBOX}
           allow="clipboard-write; loopback-network"
           src={loaded.url}
           title="圖表預覽"

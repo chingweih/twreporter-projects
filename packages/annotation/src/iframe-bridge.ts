@@ -38,11 +38,7 @@ export function useIframeBridge(
   useEffect(() => {
     if (!iframe?.contentWindow) return
     const connection = connect<GuestMethods>({
-      messenger: new WindowMessenger({
-        remoteWindow: iframe.contentWindow,
-        // Penpal needs '*' for an opaque origin. It still checks the window.
-        allowedOrigins: ['*'],
-      }),
+      messenger: new WindowMessenger({ remoteWindow: iframe.contentWindow }),
       methods: {
         attach: () => {
           setLayout(initialLayout)

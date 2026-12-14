@@ -3,6 +3,7 @@ import { build } from 'esbuild'
 import type express from 'express'
 import {
   PREVIEW_PROXY_PATH,
+  PREVIEW_SANDBOX,
   parsePreviewSrc,
   proxyTarget,
   toPreviewSrc,
@@ -30,9 +31,8 @@ export function registerPreviewProxy(app: express.Express) {
       return
     }
     res.set({
-      'Access-Control-Allow-Origin': '*',
       'Cache-Control': 'no-store',
-      'Content-Security-Policy': 'sandbox allow-scripts',
+      'Content-Security-Policy': `sandbox ${PREVIEW_SANDBOX}`,
     })
     const response = await fetch(upstream, {
       redirect: 'manual',
