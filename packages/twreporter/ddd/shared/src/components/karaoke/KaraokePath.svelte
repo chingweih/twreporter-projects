@@ -143,6 +143,6 @@
   }
 
   .pending {
-    fill-opacity: 0.1;
+    fill-opacity: 0.3;
   }
 </style>
