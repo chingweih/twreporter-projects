@@ -86,33 +86,36 @@
   }
 
   .lens {
-    --ring: calc(var(--size) * 0.07);
+    --ring: calc(var(--size) * 0.022);
 
     position: absolute;
     width: var(--size);
     aspect-ratio: 1;
     translate: -50% -50%;
-    border: 3px solid #ffeabc;
+    border: 1px solid #c6d0d4;
     border-radius: 50%;
     background-color: var(--neutral-white);
     background-repeat: no-repeat;
-    filter: drop-shadow(2px 6px 10px rgb(0 0 0 / 0.45));
+    filter: drop-shadow(0 2px 3px rgb(20 32 42 / 0.25));
     touch-action: none;
 
     &::before {
       content: '';
       position: absolute;
-      inset: calc(-3px - var(--ring));
+      inset: calc(-1px - var(--ring));
       border-radius: 50%;
       background: conic-gradient(
-        from 200deg,
-        #fbe7b0,
-        #b9823b 18%,
-        #6d4515 32%,
-        #d6a75c 50%,
-        #fff1c9 62%,
-        #9c6526 80%,
-        #fbe7b0
+        from 210deg,
+        #d8dfe0,
+        #263743 12%,
+        #eff5f5 22%,
+        #6e7d85 34%,
+        #182833 45%,
+        #e6eded 58%,
+        #85949b 70%,
+        #172733 78%,
+        #f2f5ef 88%,
+        #d8dfe0
       );
       mask: radial-gradient(
         closest-side,
@@ -128,11 +131,20 @@
       border-radius: 50%;
       background:
         radial-gradient(
-          circle at 32% 28%,
-          rgb(255 255 255 / 0.45),
-          transparent 38%
+          ellipse at 30% 24%,
+          rgb(255 255 255 / 0.5),
+          transparent 42%
         ),
-        radial-gradient(closest-side, transparent 72%, rgb(80 50 10 / 0.25));
+        radial-gradient(
+          ellipse at 76% 78%,
+          transparent 45%,
+          rgb(255 255 255 / 0.3) 65%,
+          transparent 75%
+        ),
+        radial-gradient(closest-side, transparent 78%, rgb(68 88 103 / 0.2));
+      box-shadow:
+        inset 3px 4px 6px rgb(42 59 72 / 0.2),
+        inset -2px -3px 5px rgb(255 255 255 / 0.65);
     }
   }
 </style>
