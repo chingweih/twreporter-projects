@@ -136,6 +136,7 @@
   text {
     fill: currentColor;
     white-space: pre;
+    mix-blend-mode: plus-lighter;
   }
 
   tspan {

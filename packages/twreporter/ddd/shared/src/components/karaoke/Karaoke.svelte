@@ -237,6 +237,7 @@
     margin: 0;
     overflow-wrap: anywhere;
     white-space: pre-wrap;
+    mix-blend-mode: plus-lighter;
   }
 
   p span {
