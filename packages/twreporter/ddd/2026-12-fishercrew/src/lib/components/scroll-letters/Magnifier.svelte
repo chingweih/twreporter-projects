@@ -119,8 +119,8 @@
       );
       mask: radial-gradient(
         closest-side,
-        transparent calc(100% - var(--ring)),
-        #000 calc(100% - var(--ring) + 1px)
+        transparent calc(100% - var(--ring) - 1px),
+        #000 calc(100% - var(--ring))
       );
     }
 
