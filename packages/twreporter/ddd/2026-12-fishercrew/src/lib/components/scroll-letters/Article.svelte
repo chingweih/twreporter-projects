@@ -2,7 +2,9 @@
   import ArticleSegments from '@lab-reporter/ddd-shared/components/shared/ArticleSegments.svelte'
   import { breakpoints } from '@lab-reporter/ddd-shared/utils/media-query.ts'
   import { tick, untrack } from 'svelte'
+  import { cubicInOut } from 'svelte/easing'
   import { MediaQuery } from 'svelte/reactivity'
+  import { fly } from 'svelte/transition'
   import Magnifier from './Magnifier.svelte'
   import Stage from './Stage.svelte'
   import type { Letter, ScrollLettersConfig } from './types.ts'
@@ -103,6 +105,7 @@
       [
         {
           translate: `calc(${x}px - 50%) calc(${y}px - 50%)`,
+          transform: 'none',
           rotate: '0deg',
           width: `${rect.width / scale}px`,
           zIndex: 100,
@@ -177,13 +180,21 @@
       {/snippet}
     </ArticleSegments>
   </div>
-  {#if !desktop.current}
+  {#if !desktop.current && step.mobile === 'dock'}
     <div class="dock">
-      <div class="band" class:shown={step.mobile === 'dock'}>
+      <div
+        class="band"
+        transition:fly={{
+          y: '100%',
+          opacity: 1,
+          duration: reducedMotion.current ? 0 : 600,
+          easing: cubicInOut,
+        }}
+      >
         <Stage
           letters={config.letters}
-          steps={config.steps}
-          index={stepIndex}
+          steps={[step]}
+          index={0}
           fit="bottom"
           focused={focus?.letter.id}
           onopen={open}
@@ -274,17 +285,6 @@
     inset-inline: 0;
     bottom: 0;
     aspect-ratio: 960 / 540;
-    translate: 0 100%;
-    visibility: hidden;
-    transition:
-      translate 0.6s ease-in-out,
-      visibility 0s 0.6s;
-
-    &.shown {
-      translate: none;
-      visibility: visible;
-      transition: translate 0.6s ease-in-out;
-    }
   }
 
   dialog {

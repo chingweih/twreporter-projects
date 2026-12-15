@@ -37,6 +37,7 @@ const stepSchema = z
         '文章中 <div class="ddd-anchor" data-step="ID"></div> 之後的段落使用此步驟。第一個錨點之前的段落使用第一個步驟。',
     }),
     hint: z.string().optional().meta({ title: '提示文字' }),
+    wave: z.boolean().optional().meta({ title: '信件波浪動畫' }),
     expand: z.string().optional().meta({
       title: '展開的信件 ID',
       description:
@@ -53,7 +54,7 @@ const stepSchema = z
     }),
   })
   .meta({
-    'ui:order': ['id', 'hint', 'expand', 'mobile', 'letters'],
+    'ui:order': ['id', 'hint', 'wave', 'expand', 'mobile', 'letters'],
   })
 
 export const scrollLettersConfigSchema = z

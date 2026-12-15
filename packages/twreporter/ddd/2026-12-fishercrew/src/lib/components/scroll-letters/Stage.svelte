@@ -1,9 +1,13 @@
 <script lang="ts">
   import type { Attachment } from 'svelte/attachments'
+  import { cubicOut } from 'svelte/easing'
   import { on } from 'svelte/events'
+  import { Tween } from 'svelte/motion'
+  import { MediaQuery } from 'svelte/reactivity'
   import { ARTBOARD, type Letter, type Placement, type Step } from './types.ts'
 
   const EDGE_GAP = 24
+  const DRIFT_SPEED = 42
 
   const {
     letters,
@@ -28,6 +32,47 @@
 
   let width = $state(0)
   let height = $state(0)
+  let hovered = $state<string>()
+  const highlighted = $derived(!focused && !editable ? hovered : undefined)
+  let keyboardFocus = $state(false)
+  const reducedMotion = new MediaQuery('prefers-reduced-motion: reduce')
+  const waving = $derived(
+    steps[index].wave && !editable && !reducedMotion.current,
+  )
+  const speed = Tween.of(
+    () => (!focused && (hovered || keyboardFocus) ? 0 : DRIFT_SPEED),
+    { duration: 450, easing: cubicOut },
+  )
+  let distance = $state(0)
+  const moving = $derived(speed.current > 0)
+  $effect(() => {
+    if (!waving) {
+      distance = 0
+      return
+    }
+    if (!moving) return
+    let last = performance.now()
+    function advance(now: number) {
+      distance += (Math.min(64, now - last) * speed.current) / 1000
+      last = now
+      frame = requestAnimationFrame(advance)
+    }
+    let frame = requestAnimationFrame(advance)
+    return () => cancelAnimationFrame(frame)
+  })
+
+  // A shared loop keeps the overlap constant, including across the seam.
+  const margin = $derived(
+    Math.max(...steps[index].letters.map((p) => p.width)) / 2 + EDGE_GAP,
+  )
+  function drift({ x }: Placement) {
+    const span = ARTBOARD.width + 2 * margin
+    const start = x + margin
+    const dx = ((start + distance) % span) - start
+    const phase = distance / (DRIFT_SPEED * 6) - x / ARTBOARD.width
+    const dy = 18 * Math.sin(phase * 2 * Math.PI)
+    return `translate(${dx}px, ${dy}px)`
+  }
   const scale = $derived(
     fit === 'cover'
       ? Math.max(width / ARTBOARD.width, height / ARTBOARD.height)
@@ -138,12 +183,24 @@
         class="letter"
         class:editable
         class:focused={letter.id === focused}
+        class:dimmed={highlighted && highlighted !== letter.id}
+        class:waving={waving && order >= 0}
+        style:transform={waving && order >= 0 ? drift(placement) : undefined}
         data-letter={letter.id}
         inert={order < 0}
         style:width="{placement.width}px"
         style:translate="calc({placement.x}px - 50%) calc({placement.y}px - 50%)"
         style:rotate="{placement.rotate}deg"
-        style:z-index={order + 1}
+        style:z-index={highlighted === letter.id
+          ? letters.length + 1
+          : order + 1}
+        onpointerenter={(event) => {
+          if (event.pointerType === 'mouse') hovered = letter.id
+        }}
+        onpointerleave={() => (hovered = undefined)}
+        onfocus={(event) =>
+          (keyboardFocus = event.currentTarget.matches(':focus-visible'))}
+        onblur={() => (keyboardFocus = false)}
         onclick={(event) => !editable && onopen?.(letter, event.currentTarget)}
         {@attach editable ? drag(placement) : undefined}
       >
@@ -210,7 +267,12 @@
     transition:
       translate 0.9s ease-in-out,
       rotate 0.9s ease-in-out,
-      width 0.9s ease-in-out;
+      width 0.9s ease-in-out,
+      filter 0.25s ease;
+
+    &.dimmed {
+      filter: brightness(0.5);
+    }
 
     &::after {
       content: '';
@@ -222,6 +284,10 @@
 
     &.focused {
       visibility: hidden;
+    }
+
+    &:not(.waving) {
+      transition-property: translate, rotate, width, filter, transform;
     }
 
     &.editable {

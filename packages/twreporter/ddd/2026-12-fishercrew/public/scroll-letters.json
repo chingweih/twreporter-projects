@@ -10,10 +10,6 @@
       "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/l01-envelope-flag.webp"
     },
     {
-      "id": "l01-envelope-flag-2",
-      "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/l01-envelope-flag.webp"
-    },
-    {
       "id": "l02-letter-p1",
       "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/l02-letter-p1.webp"
     },
@@ -153,84 +149,71 @@
     },
     {
       "id": "s1-2",
+      "wave": true,
       "hint": "可點擊放大閱讀信件",
       "expand": "l02-letter-p1",
       "mobile": "inline",
       "letters": [
         {
           "letter": "l02-letter-p1",
-          "x": 669,
+          "x": 700,
           "y": 633,
           "width": 494,
           "rotate": 0
         },
         {
           "letter": "l07-letter-sakura",
-          "x": 118,
+          "x": 100,
           "y": 1085,
           "width": 381,
           "rotate": 0
         },
         {
           "letter": "l10-letter-lawyer",
-          "x": 402,
+          "x": 400,
           "y": 985,
           "width": 365,
           "rotate": 0
         },
         {
           "letter": "l03-letter-p2-front",
-          "x": 763,
+          "x": 1000,
           "y": 1045,
           "width": 380,
           "rotate": 0
         },
         {
           "letter": "l05-letter-p3-front",
-          "x": 318,
+          "x": 265,
           "y": 1150,
           "width": 399,
           "rotate": 0
         },
         {
           "letter": "l09-letter-kokotu",
-          "x": 549,
+          "x": 640,
           "y": 1194,
           "width": 381,
           "rotate": 0
         },
         {
           "letter": "l06-letter-p3-back",
-          "x": 881,
-          "y": 1259,
+          "x": -200,
+          "y": 1075,
           "width": 408,
           "rotate": 0
         },
         {
           "letter": "l04-letter-p2-back",
-          "x": 677,
+          "x": 910,
           "y": 1410,
           "width": 412,
           "rotate": 0
         },
         {
-          "letter": "l01-envelope-flag",
-          "x": 1049,
-          "y": 1282,
-          "width": 266,
-          "rotate": 0
-        },
-        {
-          "letter": "l01-envelope-flag-2",
-          "x": -31,
-          "y": 1282,
-          "width": 266,
-          "rotate": 0
-        },
-        {
           "letter": "l01-envelope",
-          "x": 186,
-          "y": 1410,
+          "x": -35,
+          "y": 1320,
           "width": 291,
           "rotate": 0
         }
@@ -238,83 +221,70 @@
     },
     {
       "id": "s1-3",
+      "wave": true,
       "hint": "可點擊放大閱讀信件",
       "mobile": "dock",
       "letters": [
         {
           "letter": "l02-letter-p1",
-          "x": 669,
+          "x": 700,
           "y": 748,
           "width": 494,
           "rotate": 0
         },
         {
           "letter": "l07-letter-sakura",
-          "x": 118,
+          "x": 100,
           "y": 829,
           "width": 381,
           "rotate": 0
         },
         {
           "letter": "l10-letter-lawyer",
-          "x": 402,
+          "x": 400,
           "y": 729,
           "width": 365,
           "rotate": 0
         },
         {
           "letter": "l03-letter-p2-front",
-          "x": 763,
+          "x": 1000,
           "y": 789,
           "width": 380,
           "rotate": 0
         },
         {
           "letter": "l05-letter-p3-front",
-          "x": 318,
+          "x": 265,
           "y": 894,
           "width": 399,
           "rotate": 0
         },
         {
           "letter": "l09-letter-kokotu",
-          "x": 549,
+          "x": 640,
           "y": 938,
           "width": 381,
           "rotate": 0
         },
         {
           "letter": "l06-letter-p3-back",
-          "x": 881,
-          "y": 1003,
+          "x": -200,
+          "y": 819,
           "width": 408,
           "rotate": 0
         },
         {
           "letter": "l04-letter-p2-back",
-          "x": 677,
+          "x": 910,
           "y": 1154,
           "width": 412,
           "rotate": 0
         },
         {
-          "letter": "l01-envelope-flag",
-          "x": 1049,
-          "y": 1026,
-          "width": 266,
-          "rotate": 0
-        },
-        {
-          "letter": "l01-envelope-flag-2",
-          "x": -31,
-          "y": 1026,
-          "width": 266,
-          "rotate": 0
-        },
-        {
           "letter": "l01-envelope",
-          "x": 186,
-          "y": 1154,
+          "x": -35,
+          "y": 1064,
           "width": 291,
           "rotate": 0
         }
