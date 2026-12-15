@@ -194,6 +194,9 @@
   <dialog
     bind:this={dialog}
     class:side={desktop.current}
+    onclick={(event) => {
+      if (event.target === event.currentTarget) close()
+    }}
     onclose={() => {
       if (!dialog?.open) focus = undefined
     }}
@@ -310,6 +313,7 @@
       width: 50vw;
       z-index: 2;
       background: rgb(6 18 32 / 0.65);
+      overscroll-behavior: auto;
     }
 
     &::backdrop {
