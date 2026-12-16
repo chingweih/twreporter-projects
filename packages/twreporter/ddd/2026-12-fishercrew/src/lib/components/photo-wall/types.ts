@@ -5,9 +5,9 @@ const position = z
     x: z.number().meta({ title: '左緣（%）', 'ui:layout': 'two-column' }),
     y: z
       .number()
-      .min(0)
-      .max(100)
-      .meta({ title: '上緣（%）', 'ui:layout': 'two-column' }),
+      .int()
+      .nonnegative()
+      .meta({ title: '上緣（px）', 'ui:layout': 'two-column' }),
     width: z.number().positive().meta({ title: '寬度（%）' }),
   })
   .meta({ 'ui:order': ['x', 'y', 'width'] })

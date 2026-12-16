@@ -43,15 +43,12 @@
     return prepareWithSegments(block.content, font, { whiteSpace: 'pre-wrap' })
   })
 
-  const layout = $derived.by(() => {
+  const lines = $derived.by(() => {
     const lines: { x: number; y: number; width: number; text: string }[] = []
     let cursor: LayoutCursor = { segmentIndex: 0, graphemeIndex: 0 }
     let y = 0
     const gap = Math.max(6, stageWidth / 96)
-    while (
-      cursor.segmentIndex < prepared.segments.length &&
-      box.y + y + lineHeight <= stageHeight
-    ) {
+    while (cursor.segmentIndex < prepared.segments.length) {
       const blocked = obstacles.flatMap(({ mask, x, y: top, width }) =>
         imageIntervals(
           mask,
@@ -64,7 +61,7 @@
       for (const [left, right] of subtractIntervals(box.width, blocked)) {
         const width = right - left
         const line = layoutNextLine(prepared, cursor, width)
-        if (!line) return { lines, overflow: false }
+        if (!line) return lines
         if (line.width > width && width < box.width) continue
         lines.push({ x: left, y, width, text: line.text })
         cursor = line.end
@@ -78,17 +75,18 @@
       }
       y += lineHeight
     }
-    return { lines, overflow: cursor.segmentIndex < prepared.segments.length }
+    return lines
   })
+  const textHeight = $derived((lines.at(-1)?.y ?? 0) + lineHeight)
 </script>
 
 <p
   style:font
   style:line-height="{lineHeight}px"
   style:text-align={block.align ?? 'left'}
-  style:height="{(layout.lines.at(-1)?.y ?? 0) + lineHeight}px"
+  style:height="{textHeight}px"
 >
-  {#each layout.lines as line, i (i)}
+  {#each lines as line, i (i)}
     <span
       style:left="{line.x}px"
       style:top="{line.y}px"
@@ -96,7 +94,7 @@
     >
   {/each}
 </p>
-{#if editable && layout.overflow}
+{#if editable && box.y + textHeight > stageHeight}
   <small>文字超出版面</small>
 {/if}
 

@@ -37,7 +37,7 @@
       const position = mobile ? (item.mobile ?? item.desktop) : item.desktop
       const box: Position = {
         x: (position.x * stageWidth) / 100,
-        y: (position.y * stageHeight) / 100,
+        y: position.y,
         width: (position.width * stageWidth) / 100,
       }
       return { item, position, box }
@@ -156,7 +156,6 @@
           <Controls
             {position}
             {stageWidth}
-            {stageHeight}
             label={'src' in item ? item.alt || `圖片 ${i + 1}` : item.content}
             active={selected === i}
             onselect={() => (selected = i)}

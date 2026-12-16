@@ -5,7 +5,6 @@
   const {
     position,
     stageWidth,
-    stageHeight,
     label,
     active,
     onselect,
@@ -13,7 +12,6 @@
   }: {
     position: Position
     stageWidth: number
-    stageHeight: number
     label: string
     active: boolean
     onselect: () => void
@@ -27,7 +25,6 @@
   function adjust(start: Position, dx: number, dy: number, resize: boolean) {
     if (start === position && !dx && (resize || !dy)) return
     const x = start.x + (dx / stageWidth) * 100
-    const y = start.y + (dy / stageHeight) * 100
     const width = start.width + (dx / stageWidth) * 100
     if (resize) {
       onchange({ ...start, width: Math.max(1, Number(width.toFixed(3))) })
@@ -35,7 +32,7 @@
       onchange({
         ...start,
         x: Number(x.toFixed(3)),
-        y: Math.min(100, Math.max(0, Number(y.toFixed(3)))),
+        y: Math.max(0, Math.round(start.y + dy)),
       })
     }
   }
