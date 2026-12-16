@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { ComponentProps } from '@lab-reporter/ddd-shared/components/types.ts'
   import { createGraphic } from '@lab-reporter/ddd-shared/utils/graphic-data.svelte.ts'
+  import Editor from '../lib/components/scroll-full-letter/Editor.svelte'
   import FullLetter from '../lib/components/scroll-full-letter/FullLetter.svelte'
   import { scrollFullLetterConfigSchema } from '../lib/components/scroll-full-letter/types.ts'
 
@@ -13,5 +14,9 @@
 </script>
 
 {#if graphic.config}
-  <FullLetter config={graphic.config} />
+  {#if graphic.editable}
+    <Editor config={graphic.config} />
+  {:else}
+    <FullLetter config={graphic.config} />
+  {/if}
 {/if}

@@ -10,20 +10,24 @@
     args: { config: './scroll-full-letter.json' },
     argTypes: { config: { control: 'text' } },
   })
+
+  const editing = new URLSearchParams(location.search).has('edit')
 </script>
 
 <Story name="Default">
   {#snippet template(args)}
-    <p class="spacer">往下捲動</p>
+    {#if !editing}<p class="spacer">往下捲動</p>{/if}
     <twreporter-2026-12-fishercrew-scroll-full-letter config={args.config}
     ></twreporter-2026-12-fishercrew-scroll-full-letter>
-    <p class="spacer">結束</p>
-    <EmbedCode
-      componentName="scroll-full-letter"
-      version={components['scroll-full-letter'].version}
-      tagName="twreporter-2026-12-fishercrew-scroll-full-letter"
-      {...args}
-    />
+    {#if !editing}
+      <p class="spacer">結束</p>
+      <EmbedCode
+        componentName="scroll-full-letter"
+        version={components['scroll-full-letter'].version}
+        tagName="twreporter-2026-12-fishercrew-scroll-full-letter"
+        {...args}
+      />
+    {/if}
   {/snippet}
 </Story>
 
