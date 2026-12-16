@@ -108,8 +108,7 @@
   class="stage"
   class:editable
   bind:clientWidth={stageWidth}
-  style:--stage-width="{stageWidth}px"
-  style:--stage-height="{stageHeight}px"
+  style:height="{stageHeight}px"
   style:--texture={config.background
     ? `url("${config.background}")`
     : undefined}
@@ -181,10 +180,8 @@
     position: relative;
     width: 100vw;
     margin-inline: calc(50% - 50vw);
-    height: var(--stage-height);
-    isolation: isolate;
     overflow: clip;
-    background: linear-gradient(#08192d, #000812);
+    clip-path: inset(0);
 
     &.editable {
       width: 100%;
@@ -193,14 +190,18 @@
 
     &::before {
       content: '';
-      position: absolute;
-      width: var(--stage-height);
-      height: var(--stage-width);
+      position: fixed;
+      z-index: -1;
+      pointer-events: none;
+      width: 100vh;
+      height: 100vw;
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%) rotate(-90deg);
-      mix-blend-mode: overlay;
-      background: var(--texture) center / cover;
+      background:
+        var(--texture, none) center / cover,
+        linear-gradient(to left, #08192d, #000812);
+      background-blend-mode: overlay;
     }
   }
 
