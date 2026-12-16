@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@lab-reporter/ddd-shared": "workspace:*",
+    "@tanstack/hotkeys": "^0.50.0",
     "zod": "^4.1.12"
   },
   "devDependencies": {

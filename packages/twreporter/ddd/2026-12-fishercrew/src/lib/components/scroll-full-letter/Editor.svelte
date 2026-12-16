@@ -1,5 +1,6 @@
 <script lang="ts">
   import ChipSelector from '@lab-reporter/ddd-shared/components/shared/ChipSelector.svelte'
+  import { createMultiHotkeyChordHandler } from '@tanstack/hotkeys'
   import {
     DEFAULT_HIGHLIGHT_HEIGHT,
     getLetterStack,
@@ -100,17 +101,19 @@
                   ((event.clientY - grabOffset) / pageHeight) * 100,
                 )
               }}
-              onkeydown={(event) => {
-                const increment = event.shiftKey ? 1 : 0.1
-                if (event.key === 'ArrowUp')
-                  adjust(handle, handle.value - increment)
-                else if (event.key === 'ArrowDown')
-                  adjust(handle, handle.value + increment)
-                else if (event.key === 'Home') adjust(handle, handle.min)
-                else if (event.key === 'End') adjust(handle, handle.max)
-                else return
-                event.preventDefault()
-              }}
+              onkeydown={createMultiHotkeyChordHandler(
+                {
+                  ArrowUp: () => adjust(handle, handle.value - 0.1),
+                  ArrowDown: () => adjust(handle, handle.value + 0.1),
+                  'Shift+ArrowUp': () => adjust(handle, handle.value - 1),
+                  'Shift+ArrowDown': () => adjust(handle, handle.value + 1),
+                  Home: () => adjust(handle, handle.min),
+                  End: () => adjust(handle, handle.max),
+                  'Shift+Home': () => adjust(handle, handle.min),
+                  'Shift+End': () => adjust(handle, handle.max),
+                },
+                { stopPropagation: false },
+              )}
             ></div>
           {/each}
         </div>

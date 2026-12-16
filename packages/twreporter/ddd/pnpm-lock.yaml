@@ -280,6 +280,9 @@ importers:
       '@lab-reporter/ddd-shared':
         specifier: workspace:*
         version: link:../shared
+      '@tanstack/hotkeys':
+        specifier: ^0.50.0
+        version: 0.50.0
       zod:
         specifier: ^4.1.12
         version: 4.5.2
@@ -1820,6 +1823,10 @@ packages:
 
   '@swc/helpers@0.5.24':
     resolution: {integrity: sha512-6tcXo4kA8HgGO7AVmawB57RYi/piBPYVHVcO6dXjX+SZw8GoHmi262sp4v2Ha2kNP9Cx84qei27yT+fjS1lxgg==}
+
+  '@tanstack/hotkeys@0.50.0':
+    resolution: {integrity: sha512-2FUWZHFOz9GC3WjM49jajQwbAVHZU+/lJiDxlebw3IOgO0sXu3AJucy6hsLdVHA6yj+m8fJD09E6VTppwc53jg==}
+    engines: {node: '>=20'}
 
   '@tanstack/query-core@5.100.9':
     resolution: {integrity: sha512-SJSFw1S8+kQ0+knv/XGfrbocWoAlT7vDKsSImtLx3ZPQmEcR46hkDjLSvynSy25N8Ms4tIEini1FuBd5k7IscQ==}
@@ -5398,6 +5405,8 @@ snapshots:
       vitefu: 1.1.3(vite@8.0.11(@types/node@26.1.1)(esbuild@0.27.7))
 
   '@swc/helpers@0.5.24': {}
+
+  '@tanstack/hotkeys@0.50.0': {}
 
   '@tanstack/query-core@5.100.9': {}
 
