@@ -117,11 +117,13 @@
     {#each layers as { item, position, box }, i (i)}
       <div
         class="layer"
+        class:photo={'src' in item}
         class:active={editable && i === selected}
         bind:this={elements[i]}
         style:left="{box.x}px"
         style:top="{box.y}px"
         style:width="{box.width}px"
+        style:--wave-x={position.x / 100}
       >
         {#if 'src' in item}
           <img
@@ -210,6 +212,30 @@
 
     &.active {
       z-index: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .stage:not(.editable) .layer {
+      --period: 6s;
+      --amplitude: clamp(1.5px, 0.2vw, 3px);
+      animation: wave var(--period) ease-in-out infinite;
+      animation-delay: calc((var(--wave-x) - 1) * var(--period));
+
+      &.photo {
+        --amplitude: clamp(3px, 0.45vw, 8px);
+      }
+    }
+  }
+
+  @keyframes wave {
+    0%,
+    100% {
+      translate: 0 calc(-1 * var(--amplitude));
+    }
+
+    50% {
+      translate: 0 var(--amplitude);
     }
   }
 
