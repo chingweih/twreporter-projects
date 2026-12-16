@@ -60,3 +60,15 @@ export const scrollFullLetterConfigSchema = z
 export type ScrollFullLetterConfig = z.infer<
   typeof scrollFullLetterConfigSchema
 >
+
+export function getLetterStack(config: ScrollFullLetterConfig) {
+  const pages = config.letters.flatMap((letter) =>
+    letter.pages.map((page) => ({ ...page, letter })),
+  )
+  const steps = pages.flatMap(({ translations, letter }, pageIndex) => {
+    // A page without translations still gets one turn in the stack.
+    const entries = translations.length ? translations : [undefined]
+    return entries.map((translation) => ({ pageIndex, letter, translation }))
+  })
+  return { pages, steps }
+}
