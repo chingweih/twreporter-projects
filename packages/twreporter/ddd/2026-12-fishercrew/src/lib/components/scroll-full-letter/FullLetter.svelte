@@ -58,6 +58,7 @@
             class:gone={depth < 0}
             class:current-letter={page.letter === step.letter}
             class:highlighted={depth === 0 && step.translation}
+            style:--page-image={`url(${JSON.stringify(page.src)})`}
             style:rotate="{depth < 0
               ? GONE_ROTATION
               : STACK_ROTATIONS[Math.min(depth, 2)]}deg"
@@ -119,6 +120,7 @@
       position: absolute;
       inset: 0;
       background: var(--texture) center / cover;
+      scale: 1 -1;
       mix-blend-mode: overlay;
     }
   }
@@ -153,20 +155,34 @@
     &.current-letter::after {
       content: '';
       position: absolute;
-      inset-inline: 0;
-      top: var(--highlight-top);
-      height: min(var(--highlight-height), 100% - var(--highlight-top));
+      inset: 0;
+      clip-path: inset(
+        var(--highlight-top) 0
+          max(0%, 100% - var(--highlight-top) - var(--highlight-height))
+      );
       background: var(--photography-faded);
+      mix-blend-mode: plus-darker;
       opacity: 0;
       pointer-events: none;
       transition:
-        top 0.5s ease-in-out,
-        height 0.5s ease-in-out,
+        clip-path 0.5s ease-in-out,
         opacity 0.3s;
+
+      @supports not (mix-blend-mode: plus-darker) {
+        /* Linear Burn = max(image, inverse fill) - inverse fill. */
+        --inverse: rgb(
+          from var(--photography-faded) calc(255 - r) calc(255 - g)
+            calc(255 - b)
+        );
+        background:
+          linear-gradient(var(--inverse), var(--inverse)),
+          var(--page-image) center / 100% 100% no-repeat var(--inverse);
+        background-blend-mode: difference, lighten;
+      }
     }
 
     &.highlighted::after {
-      opacity: 0.5;
+      opacity: 0.35;
     }
   }
 
