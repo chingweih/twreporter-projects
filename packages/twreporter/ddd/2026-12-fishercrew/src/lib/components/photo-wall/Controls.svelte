@@ -5,6 +5,7 @@
   const {
     position,
     stageWidth,
+    handleInset,
     label,
     active,
     onselect,
@@ -12,28 +13,33 @@
   }: {
     position: Position
     stageWidth: number
+    handleInset: number
     label: string
     active: boolean
     onselect: () => void
     onchange: (position: Position) => void
   } = $props()
 
+  const photo = $derived('height' in position)
   let drag:
     | { x: number; y: number; start: Position; resize: boolean }
     | undefined
 
   function adjust(start: Position, dx: number, dy: number, resize: boolean) {
-    if (start === position && !dx && (resize || !dy)) return
-    const x = start.x + (dx / stageWidth) * 100
-    const width = start.width + (dx / stageWidth) * 100
-    if (resize) {
-      onchange({ ...start, width: Math.max(1, Number(width.toFixed(3))) })
-    } else {
+    if (!resize) {
+      if (start === position && !dx && !dy) return
       onchange({
         ...start,
-        x: Number(x.toFixed(3)),
+        x: Number((start.x + (dx / stageWidth) * 100).toFixed(3)),
         y: Math.max(0, Math.round(start.y + dy)),
       })
+    } else if ('height' in start) {
+      if (start === position && !dy) return
+      onchange({ ...start, height: Math.max(1, Math.round(start.height + dy)) })
+    } else {
+      if (start === position && !dx) return
+      const width = start.width + (dx / stageWidth) * 100
+      onchange({ ...start, width: Math.max(1, Number(width.toFixed(3))) })
     }
   }
 
@@ -48,10 +54,10 @@
       ArrowRight: () => nudge(1, 0),
       ArrowUp: () => nudge(0, -1),
       ArrowDown: () => nudge(0, 1),
-      'Shift+ArrowLeft': () => nudge(-1, 0, true),
-      'Shift+ArrowRight': () => nudge(1, 0, true),
-      'Shift+ArrowUp': () => nudge(0, -1),
-      'Shift+ArrowDown': () => nudge(0, 1),
+      'Shift+ArrowLeft': () => nudge(-1, 0, !photo),
+      'Shift+ArrowRight': () => nudge(1, 0, !photo),
+      'Shift+ArrowUp': () => nudge(0, -1, photo),
+      'Shift+ArrowDown': () => nudge(0, 1, photo),
     },
     { stopPropagation: false },
   )
@@ -86,12 +92,7 @@
   onkeydown={handleKeydown}
 >
   {#if active}
-    <span
-      style:right="{Math.max(
-        0,
-        ((position.x + position.width - 100) * stageWidth) / 100,
-      )}px"
-    ></span>
+    <span class:photo style:right="{handleInset}px"></span>
   {/if}
 </button>
 
@@ -125,5 +126,9 @@
     border: 2px solid white;
     background: var(--brand-main);
     cursor: ew-resize;
+
+    &.photo {
+      cursor: ns-resize;
+    }
   }
 </style>

@@ -7,7 +7,7 @@
   import { SvelteMap } from 'svelte/reactivity'
   import Controls from './Controls.svelte'
   import StageText from './StageText.svelte'
-  import type { PhotoWallConfig, Position } from './types.ts'
+  import type { PhotoWallConfig } from './types.ts'
 
   const {
     config,
@@ -30,25 +30,25 @@
       ? (config.mobileHeight ?? config.desktopHeight)
       : config.desktopHeight,
   )
-  const masks = new SvelteMap<string, ImageMask>()
+  const masks = new SvelteMap<string, ImageMask & { aspectRatio: number }>()
   const items = $derived([...config.images, ...config.texts])
   const layers = $derived(
     items.map((item) => {
       const position = mobile ? (item.mobile ?? item.desktop) : item.desktop
-      const box: Position = {
+      const mask = 'src' in item ? masks.get(item.src) : undefined
+      const box = {
         x: (position.x * stageWidth) / 100,
         y: position.y,
-        width: (position.width * stageWidth) / 100,
+        width:
+          'height' in position
+            ? position.height * (mask?.aspectRatio ?? 0)
+            : (position.width * stageWidth) / 100,
       }
-      return { item, position, box }
+      return { item, position, box, mask }
     }),
   )
   const obstacles = $derived(
-    layers.flatMap(({ item, box }) => {
-      if (!('src' in item)) return []
-      const mask = masks.get(item.src)
-      return mask ? [{ ...box, mask }] : []
-    }),
+    layers.flatMap(({ box, mask }) => (mask ? [{ ...box, mask }] : [])),
   )
 
   const elements: HTMLElement[] = []
@@ -98,7 +98,9 @@
         沿用桌機位置
       </button>
     {/if}
-    <small>拖曳移動，拉動右下角或按住 Shift 拖曳調整寬度。</small>
+    <small
+      >拖曳右下角或按住 Shift 拖曳。上下調整圖片高度，左右調整文字寬度。</small
+    >
   </div>
 {/if}
 
@@ -131,7 +133,10 @@
             onload={(event) => {
               const image = event.currentTarget
               if (image instanceof HTMLImageElement)
-                masks.set(item.src, sampleImage(image))
+                masks.set(item.src, {
+                  ...sampleImage(image),
+                  aspectRatio: image.naturalWidth / image.naturalHeight,
+                })
             }}
             onerror={(event) => {
               const image = event.currentTarget
@@ -156,6 +161,7 @@
           <Controls
             {position}
             {stageWidth}
+            handleInset={Math.max(0, box.x + box.width - stageWidth)}
             label={'src' in item ? item.alt || `圖片 ${i + 1}` : item.content}
             active={selected === i}
             onselect={() => (selected = i)}

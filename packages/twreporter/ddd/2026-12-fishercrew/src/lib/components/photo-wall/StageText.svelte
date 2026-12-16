@@ -11,7 +11,7 @@
     type ImageMask,
   } from '@lab-reporter/ddd-shared/utils/image-wrap.ts'
   import { trackFontLoads } from '@lab-reporter/ddd-shared/utils/text-layout.ts'
-  import type { Position, TextBlock } from './types.ts'
+  import type { Box, TextBlock } from './types.ts'
 
   const {
     block,
@@ -24,8 +24,8 @@
   }: {
     block: TextBlock
     mobile: boolean
-    box: Position
-    obstacles: (Position & { mask: ImageMask })[]
+    box: Box
+    obstacles: (Box & { mask: ImageMask })[]
     stageWidth: number
     stageHeight: number
     editable: boolean

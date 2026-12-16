@@ -1,30 +1,43 @@
 import { z } from 'zod'
 
-const position = z
+const coordinates = {
+  x: z.number().meta({ title: '左緣（%）', 'ui:layout': 'two-column' }),
+  y: z
+    .number()
+    .int()
+    .nonnegative()
+    .meta({ title: '上緣（px）', 'ui:layout': 'two-column' }),
+}
+
+const photoPosition = z
   .object({
-    x: z.number().meta({ title: '左緣（%）', 'ui:layout': 'two-column' }),
-    y: z
-      .number()
-      .int()
-      .nonnegative()
-      .meta({ title: '上緣（px）', 'ui:layout': 'two-column' }),
+    ...coordinates,
+    height: z.number().int().positive().meta({ title: '高度（px）' }),
+  })
+  .meta({ 'ui:order': ['x', 'y', 'height'] })
+
+const textPosition = z
+  .object({
+    ...coordinates,
     width: z.number().positive().meta({ title: '寬度（%）' }),
   })
   .meta({ 'ui:order': ['x', 'y', 'width'] })
 
-const placements = {
-  desktop: position.meta({ title: '桌機位置' }),
-  mobile: position.optional().meta({
-    title: '手機位置',
-    description: '寬度小於 768px 時使用。留空沿用桌機位置。',
-  }),
+function placements<T extends z.ZodObject>(position: T) {
+  return {
+    desktop: position.meta({ title: '桌機位置' }),
+    mobile: position.optional().meta({
+      title: '手機位置',
+      description: '寬度小於 768px 時使用。留空沿用桌機位置。',
+    }),
+  }
 }
 
 const image = z
   .object({
     src: z.url().meta({ title: '圖片 URL' }),
     alt: z.string().optional().meta({ title: '替代文字' }),
-    ...placements,
+    ...placements(photoPosition),
   })
   .meta({ 'ui:order': ['src', 'alt', 'desktop', 'mobile'] })
 
@@ -47,7 +60,7 @@ const text = z
         title: '對齊方式',
         'ui:enumNames': ['靠左', '置中', '靠右'],
       }),
-    ...placements,
+    ...placements(textPosition),
   })
   .meta({
     'ui:order': [
@@ -89,5 +102,6 @@ export const photoWallConfigSchema = z
   })
 
 export type PhotoWallConfig = z.infer<typeof photoWallConfigSchema>
-export type Position = z.infer<typeof position>
+export type Position = PhotoWallConfig['images' | 'texts'][number]['desktop']
+export type Box = z.infer<typeof textPosition>
 export type TextBlock = z.infer<typeof text>
