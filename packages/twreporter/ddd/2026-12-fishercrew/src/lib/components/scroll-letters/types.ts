@@ -5,7 +5,10 @@ export const ARTBOARD = { width: 960, height: 1080 }
 const letterSchema = z
   .object({
     id: z.string().min(1).meta({ title: '信件 ID' }),
-    src: z.url().meta({ title: '圖片 URL' }),
+    src: z
+      .url()
+      .or(z.string().regex(/^\.\/assets\/[\w-]+\.(png|webp)$/))
+      .meta({ title: '圖片 URL' }),
     translation: z.url().optional().meta({
       title: '翻譯圖片 URL',
       description: '放大鏡中顯示的圖片，需與原圖同尺寸。未設定時顯示原圖。',

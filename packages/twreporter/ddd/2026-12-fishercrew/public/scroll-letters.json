@@ -6,10 +6,6 @@
       "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/l01-envelope.webp"
     },
     {
-      "id": "l01-envelope-flag",
-      "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/l01-envelope-flag.webp"
-    },
-    {
       "id": "l02-letter-p1",
       "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/l02-letter-p1.webp"
     },
@@ -34,6 +30,10 @@
       "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/l07-letter-sakura.webp"
     },
     {
+      "id": "l08-envelope-flag",
+      "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/l08-envelope-flag.webp"
+    },
+    {
       "id": "l09-letter-kokotu",
       "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/l09-letter-kokotu.webp"
     },
@@ -48,6 +48,10 @@
     {
       "id": "l22-envelope-hlaing-oo",
       "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/l22-envelope-hlaing-oo.webp"
+    },
+    {
+      "id": "l37-envelope",
+      "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/l37-envelope.webp"
     }
   ],
   "steps": [
@@ -77,7 +81,7 @@
       "letters": [
         {
           "letter": "l01-envelope",
-          "x": 200,
+          "x": 190,
           "y": 771,
           "width": 254,
           "rotate": 10.39
@@ -98,10 +102,10 @@
         },
         {
           "letter": "l10-letter-lawyer",
-          "x": 390,
-          "y": 718,
+          "x": 346,
+          "y": 661,
           "width": 366,
-          "rotate": 8.41
+          "rotate": -17.67
         },
         {
           "letter": "l06-letter-p3-back",
@@ -118,7 +122,7 @@
           "rotate": -9.75
         },
         {
-          "letter": "l01-envelope-flag",
+          "letter": "l08-envelope-flag",
           "x": 742,
           "y": 546,
           "width": 254,
@@ -144,6 +148,13 @@
           "y": 399,
           "width": 381,
           "rotate": -10.23
+        },
+        {
+          "letter": "l37-envelope",
+          "x": 312,
+          "y": 789,
+          "width": 250,
+          "rotate": -49.6
         }
       ]
     },
@@ -216,6 +227,13 @@
           "y": 1320,
           "width": 291,
           "rotate": 0
+        },
+        {
+          "letter": "l37-envelope",
+          "x": 470,
+          "y": 1230,
+          "width": 254,
+          "rotate": 0
         }
       ]
     },
@@ -286,6 +304,13 @@
           "x": -35,
           "y": 1064,
           "width": 291,
+          "rotate": 0
+        },
+        {
+          "letter": "l37-envelope",
+          "x": 470,
+          "y": 974,
+          "width": 254,
           "rotate": 0
         }
       ]
