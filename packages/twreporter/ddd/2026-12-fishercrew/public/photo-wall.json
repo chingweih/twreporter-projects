@@ -1,179 +1,195 @@
 {
-  "desktopHeight": 9210,
-  "mobileHeight": 3684,
+  "desktopHeight": 8150,
+  "mobileHeight": 2300,
   "background": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/photo-wall/texture.webp",
   "images": [
     {
       "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/photo-wall/dsc0993.webp",
       "desktop": {
-        "x": 47.1875,
-        "y": 164,
-        "height": 718
+        "x": 56.031,
+        "y": 171,
+        "height": 466
       },
       "mobile": {
-        "x": 47.1875,
-        "y": 66,
-        "height": 140
+        "x": 49.265,
+        "y": 49,
+        "height": 147
       }
     },
     {
       "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/photo-wall/dsc2565.webp",
       "desktop": {
-        "x": -3.1771,
-        "y": 395,
-        "height": 1335
+        "x": -1.688,
+        "y": 564,
+        "height": 727
       },
       "mobile": {
-        "x": -3.1771,
-        "y": 158,
-        "height": 261
+        "x": -6.708,
+        "y": 102,
+        "height": 279
       }
     },
     {
       "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/photo-wall/dsc2512.webp",
       "desktop": {
-        "x": 24.1667,
-        "y": 1781,
-        "height": 1027
+        "x": 50.809,
+        "y": 1336,
+        "height": 500
       },
       "mobile": {
-        "x": 24.1667,
-        "y": 712,
+        "x": 27.353,
+        "y": 405,
         "height": 201
       }
     },
     {
       "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/photo-wall/dsc8357.webp",
       "desktop": {
-        "x": -0.5208,
-        "y": 2859,
-        "height": 1562
+        "x": -5.122,
+        "y": 1866,
+        "height": 840
       },
       "mobile": {
-        "x": -0.5208,
-        "y": 1144,
+        "x": -11.324,
+        "y": 633,
         "height": 305
       }
     },
     {
       "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/photo-wall/dsc8973.webp",
       "desktop": {
-        "x": 55.9896,
-        "y": 3984,
-        "height": 1501
+        "x": 53.181,
+        "y": 2806,
+        "height": 734
       },
       "mobile": {
-        "x": 55.9896,
-        "y": 1594,
+        "x": 49.188,
+        "y": 890,
         "height": 293
       }
     },
     {
       "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/photo-wall/dsc8872.webp",
       "desktop": {
-        "x": -1.8229,
-        "y": 4916,
-        "height": 1562
+        "x": 4.681,
+        "y": 3612,
+        "height": 871
       },
       "mobile": {
-        "x": -1.8229,
-        "y": 1966,
+        "x": -4.587,
+        "y": 1231,
         "height": 305
       }
     },
     {
       "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/photo-wall/dsc9429.webp",
       "desktop": {
-        "x": 57.5521,
-        "y": 6067,
-        "height": 1523
+        "x": 48.144,
+        "y": 4495,
+        "height": 964
       },
       "mobile": {
-        "x": 57.5521,
-        "y": 2427,
+        "x": 49.642,
+        "y": 1422,
         "height": 298
       }
     }
   ],
   "texts": [
     {
-      "content": "他們說，\n這種案子判十年，\n圈子裡都知道。",
-      "desktopFontSize": 96,
+      "content": "他們說，\n這種案子判十年，圈子裡都知道。",
+      "desktopFontSize": 61,
       "mobileFontSize": 19,
       "align": "left",
       "desktop": {
-        "x": 56.4583,
-        "y": 1111,
-        "width": 31.875
+        "x": 53.293,
+        "y": 834,
+        "width": 42.619
       },
       "mobile": {
-        "x": 56.4583,
-        "y": 444,
-        "width": 31.875
+        "x": 51.825,
+        "y": 252,
+        "width": 44.021
       }
     },
     {
       "content": "我沒有做也錯，\n我做也錯，\n因為那是我的工作。",
-      "desktopFontSize": 96,
+      "desktopFontSize": 61,
       "mobileFontSize": 19,
       "align": "left",
       "desktop": {
-        "x": 57.5521,
-        "y": 3129,
+        "x": 56.125,
+        "y": 2393,
         "width": 37.5521
       },
       "mobile": {
-        "x": 57.5521,
-        "y": 1252,
-        "width": 37.5521
+        "x": 52.28,
+        "y": 778,
+        "width": 43.761
       }
     },
     {
       "content": "最怕只是搬，\n結果所有人都說是他搬的。",
-      "desktopFontSize": 64,
+      "desktopFontSize": 61,
       "mobileFontSize": 18,
       "align": "left",
       "desktop": {
-        "x": 4.9479,
-        "y": 4585,
-        "width": 35.1563
+        "x": 4.107,
+        "y": 3375,
+        "width": 47.747
       },
       "mobile": {
-        "x": 4.9479,
-        "y": 1834,
-        "width": 35.1563
+        "x": 5.075,
+        "y": 1095,
+        "width": 34.838
       }
     },
     {
       "content": "如果知道是禁止的東西，\n我會拒絕，但我只是害怕。",
-      "desktopFontSize": 96,
+      "desktopFontSize": 81,
       "mobileFontSize": 19,
       "align": "right",
       "desktop": {
-        "x": 48.3333,
-        "y": 7795,
-        "width": 47.5
+        "x": 37.779,
+        "y": 6153,
+        "width": 57.972
       },
       "mobile": {
-        "x": 5,
-        "y": 3118,
+        "x": 6.807,
+        "y": 1796,
         "width": 90
       }
     },
     {
       "content": "如果是你會上船嗎？",
-      "desktopFontSize": 96,
+      "desktopFontSize": 94,
       "mobileFontSize": 19,
       "align": "center",
       "desktop": {
-        "x": 31.0417,
-        "y": 8802,
-        "width": 37.9688
+        "x": 21.855,
+        "y": 6969,
+        "width": 53.341
       },
       "mobile": {
-        "x": 5,
-        "y": 3521,
+        "x": 4.059,
+        "y": 2085,
         "width": 90
+      }
+    },
+    {
+      "content": "老闆叫我們做什麼，就做什麼。如果法官問，我也只會這樣說。",
+      "desktopFontSize": 61,
+      "mobileFontSize": 19,
+      "align": "left",
+      "desktop": {
+        "x": 2.684,
+        "y": 5204,
+        "width": 57.521
+      },
+      "mobile": {
+        "x": 3.402,
+        "y": 1638,
+        "width": 43.954
       }
     }
   ]
