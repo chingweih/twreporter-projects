@@ -15,6 +15,7 @@
 
   const {
     block,
+    mobile,
     box,
     obstacles,
     stageWidth,
@@ -22,6 +23,7 @@
     editable,
   }: {
     block: TextBlock
+    mobile: boolean
     box: Position
     obstacles: (Position & { mask: ImageMask })[]
     stageWidth: number
@@ -29,7 +31,11 @@
     editable: boolean
   } = $props()
 
-  const size = $derived(Math.max(18, (stageWidth * block.fontSize) / 100))
+  const size = $derived(
+    mobile
+      ? (block.mobileFontSize ?? block.desktopFontSize)
+      : block.desktopFontSize,
+  )
   const font = $derived(`${size}px ${fontFamily('chenYuluoyanThin')}`)
   const lineHeight = $derived(size * 1.15)
   const prepared = $derived.by(() => {

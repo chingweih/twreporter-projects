@@ -63,7 +63,8 @@
   "texts": [
     {
       "content": "他們說，\n這種案子判十年，\n圈子裡都知道。",
-      "fontSize": 5,
+      "desktopFontSize": 96,
+      "mobileFontSize": 19,
       "align": "left",
       "desktop": {
         "x": 56.4583,
@@ -73,7 +74,8 @@
     },
     {
       "content": "我沒有做也錯，\n我做也錯，\n因為那是我的工作。",
-      "fontSize": 5,
+      "desktopFontSize": 96,
+      "mobileFontSize": 19,
       "align": "left",
       "desktop": {
         "x": 57.5521,
@@ -83,7 +85,8 @@
     },
     {
       "content": "最怕只是搬，\n結果所有人都說是他搬的。",
-      "fontSize": 3.3333,
+      "desktopFontSize": 64,
+      "mobileFontSize": 18,
       "align": "left",
       "desktop": {
         "x": 4.9479,
@@ -93,7 +96,8 @@
     },
     {
       "content": "如果知道是禁止的東西，\n我會拒絕，但我只是害怕。",
-      "fontSize": 5,
+      "desktopFontSize": 96,
+      "mobileFontSize": 19,
       "align": "right",
       "desktop": {
         "x": 48.3333,
@@ -108,7 +112,8 @@
     },
     {
       "content": "如果是你會上船嗎？",
-      "fontSize": 5,
+      "desktopFontSize": 96,
+      "mobileFontSize": 19,
       "align": "center",
       "desktop": {
         "x": 31.0417,

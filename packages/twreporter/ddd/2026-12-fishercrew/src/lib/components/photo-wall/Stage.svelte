@@ -144,6 +144,7 @@
         {:else}
           <StageText
             block={item}
+            {mobile}
             {box}
             {obstacles}
             {stageWidth}

@@ -31,9 +31,14 @@ const image = z
 const text = z
   .object({
     content: z.string().meta({ title: '文字', 'ui:widget': 'textarea' }),
-    fontSize: z.number().positive().meta({
-      title: '字級（版面寬度的百分比）',
-      description: '例如版面寬 1920px，填 5 代表 96px。最小字級為 18px。',
+    desktopFontSize: z.number().positive().meta({
+      title: '桌機字級（px）',
+      'ui:layout': 'two-column',
+    }),
+    mobileFontSize: z.number().positive().optional().meta({
+      title: '手機字級（px）',
+      description: '留空沿用桌機字級。',
+      'ui:layout': 'two-column',
     }),
     align: z
       .enum(['left', 'center', 'right'])
@@ -44,7 +49,16 @@ const text = z
       }),
     ...placements,
   })
-  .meta({ 'ui:order': ['content', 'fontSize', 'align', 'desktop', 'mobile'] })
+  .meta({
+    'ui:order': [
+      'content',
+      'desktopFontSize',
+      'mobileFontSize',
+      'align',
+      'desktop',
+      'mobile',
+    ],
+  })
 
 export const photoWallConfigSchema = z
   .object({
