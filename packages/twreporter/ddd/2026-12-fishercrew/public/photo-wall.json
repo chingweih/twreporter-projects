@@ -1,0 +1,125 @@
+{
+  "desktopHeight": 9210,
+  "mobileHeight": 3684,
+  "background": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/photo-wall/texture.webp",
+  "images": [
+    {
+      "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/photo-wall/dsc0993.webp",
+      "desktop": {
+        "x": 47.1875,
+        "y": 1.7807,
+        "width": 56.0938
+      }
+    },
+    {
+      "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/photo-wall/dsc2565.webp",
+      "desktop": {
+        "x": -3.1771,
+        "y": 4.2888,
+        "width": 46.3542
+      }
+    },
+    {
+      "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/photo-wall/dsc2512.webp",
+      "desktop": {
+        "x": 24.1667,
+        "y": 19.3377,
+        "width": 80.2604
+      }
+    },
+    {
+      "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/photo-wall/dsc8357.webp",
+      "desktop": {
+        "x": -0.5208,
+        "y": 31.0423,
+        "width": 54.2708
+      }
+    },
+    {
+      "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/photo-wall/dsc8973.webp",
+      "desktop": {
+        "x": 55.9896,
+        "y": 43.2573,
+        "width": 52.1354
+      }
+    },
+    {
+      "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/photo-wall/dsc8872.webp",
+      "desktop": {
+        "x": -1.8229,
+        "y": 53.3768,
+        "width": 54.2708
+      }
+    },
+    {
+      "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/photo-wall/dsc9429.webp",
+      "desktop": {
+        "x": 57.5521,
+        "y": 65.874,
+        "width": 52.9167
+      }
+    }
+  ],
+  "texts": [
+    {
+      "content": "他們說，\n這種案子判十年，\n圈子裡都知道。",
+      "fontSize": 5,
+      "align": "left",
+      "desktop": {
+        "x": 56.4583,
+        "y": 12.063,
+        "width": 31.875
+      }
+    },
+    {
+      "content": "我沒有做也錯，\n我做也錯，\n因為那是我的工作。",
+      "fontSize": 5,
+      "align": "left",
+      "desktop": {
+        "x": 57.5521,
+        "y": 33.9739,
+        "width": 37.5521
+      }
+    },
+    {
+      "content": "最怕只是搬，\n結果所有人都說是他搬的。",
+      "fontSize": 3.3333,
+      "align": "left",
+      "desktop": {
+        "x": 4.9479,
+        "y": 49.7828,
+        "width": 35.1563
+      }
+    },
+    {
+      "content": "如果知道是禁止的東西，\n我會拒絕，但我只是害怕。",
+      "fontSize": 5,
+      "align": "right",
+      "desktop": {
+        "x": 48.3333,
+        "y": 84.6363,
+        "width": 47.5
+      },
+      "mobile": {
+        "x": 5,
+        "y": 84.6363,
+        "width": 90
+      }
+    },
+    {
+      "content": "如果是你會上船嗎？",
+      "fontSize": 5,
+      "align": "center",
+      "desktop": {
+        "x": 31.0417,
+        "y": 95.57,
+        "width": 37.9688
+      },
+      "mobile": {
+        "x": 5,
+        "y": 95.57,
+        "width": 90
+      }
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+<script lang="ts">
+  import {
+    layoutNextLine,
+    prepareWithSegments,
+    type LayoutCursor,
+  } from '@chenglou/pretext'
+  import { fontFamily } from '@lab-reporter/ddd-shared/utils/fonts.ts'
+  import {
+    imageIntervals,
+    subtractIntervals,
+    type ImageMask,
+  } from '@lab-reporter/ddd-shared/utils/image-wrap.ts'
+  import { trackFontLoads } from '@lab-reporter/ddd-shared/utils/text-layout.ts'
+  import type { Position, TextBlock } from './types.ts'
+
+  const {
+    block,
+    box,
+    obstacles,
+    stageWidth,
+    stageHeight,
+    editable,
+  }: {
+    block: TextBlock
+    box: Position
+    obstacles: (Position & { mask: ImageMask })[]
+    stageWidth: number
+    stageHeight: number
+    editable: boolean
+  } = $props()
+
+  const size = $derived(Math.max(18, (stageWidth * block.fontSize) / 100))
+  const font = $derived(`${size}px ${fontFamily('chenYuluoyanThin')}`)
+  const lineHeight = $derived(size * 1.15)
+  const prepared = $derived.by(() => {
+    trackFontLoads()
+    return prepareWithSegments(block.content, font, { whiteSpace: 'pre-wrap' })
+  })
+
+  const layout = $derived.by(() => {
+    const lines: { x: number; y: number; width: number; text: string }[] = []
+    let cursor: LayoutCursor = { segmentIndex: 0, graphemeIndex: 0 }
+    let y = 0
+    const gap = Math.max(6, stageWidth / 96)
+    while (
+      cursor.segmentIndex < prepared.segments.length &&
+      box.y + y + lineHeight <= stageHeight
+    ) {
+      const blocked = obstacles.flatMap(({ mask, x, y: top, width }) =>
+        imageIntervals(
+          mask,
+          { x: x - box.x, top, width },
+          box.y + y,
+          gap,
+          lineHeight,
+        ),
+      )
+      for (const [left, right] of subtractIntervals(box.width, blocked)) {
+        const width = right - left
+        const line = layoutNextLine(prepared, cursor, width)
+        if (!line) return { lines, overflow: false }
+        if (line.width > width && width < box.width) continue
+        lines.push({ x: left, y, width, text: line.text })
+        cursor = line.end
+        if (
+          cursor.graphemeIndex === 0 &&
+          prepared.kinds[cursor.segmentIndex - 1] === 'hard-break'
+        ) {
+          y += gap
+          break
+        }
+      }
+      y += lineHeight
+    }
+    return { lines, overflow: cursor.segmentIndex < prepared.segments.length }
+  })
+</script>
+
+<p
+  style:font
+  style:line-height="{lineHeight}px"
+  style:text-align={block.align ?? 'left'}
+  style:height="{(layout.lines.at(-1)?.y ?? 0) + lineHeight}px"
+>
+  {#each layout.lines as line, i (i)}
+    <span
+      style:left="{line.x}px"
+      style:top="{line.y}px"
+      style:width="{line.width}px">{line.text}</span
+    >
+  {/each}
+</p>
+{#if editable && layout.overflow}
+  <small>文字超出版面</small>
+{/if}
+
+<style>
+  p {
+    margin: 0;
+    color: #eee;
+    letter-spacing: normal;
+    white-space: pre;
+  }
+  span {
+    position: absolute;
+  }
+  small {
+    position: absolute;
+    top: 0;
+    background: var(--brand-heavy);
+    color: white;
+  }
+</style>

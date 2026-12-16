@@ -15,6 +15,7 @@
     "deploy:prod": "BUCKET=gs://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew RELEASE=prod pnpm run deploy"
   },
   "dependencies": {
+    "@chenglou/pretext": "^0.0.8",
     "@lab-reporter/ddd-shared": "workspace:*",
     "@tanstack/hotkeys": "^0.50.0",
     "zod": "^4.1.12"
