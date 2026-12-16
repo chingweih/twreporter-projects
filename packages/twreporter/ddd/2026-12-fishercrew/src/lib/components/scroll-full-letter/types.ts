@@ -1,14 +1,20 @@
 import { z } from 'zod'
 
+export const DEFAULT_HIGHLIGHT_HEIGHT = 14.25
+
 const translationSchema = z
   .object({
     y: z.number().min(0).max(100).meta({
-      title: '垂直位置（%）',
-      description: '翻譯框上緣到頁面上緣的距離，以頁面高度的百分比表示。',
+      title: '標記起點（%）',
+      description: '從信紙頂端往下量，填入占信紙高度的百分比。',
+    }),
+    height: z.number().positive().max(100).optional().meta({
+      title: '標記高度（%）',
+      description: '標記範圍占信紙高度的百分比。',
     }),
     content: z.string().meta({ title: '翻譯', 'ui:widget': 'textarea' }),
   })
-  .meta({ 'ui:order': ['y', 'content'] })
+  .meta({ 'ui:order': ['y', 'height', 'content'] })
 
 const pageSchema = z
   .object({
