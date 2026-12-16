@@ -23,12 +23,11 @@ export const karaokeConfig = {
       .array(z.object({ captions: captionsSchema }))
       .optional(),
     alternativeFont: fontSchema.optional(),
-    /** Up to 1200px wide instead of 850px. */
+    centerAlternativeCaptions: z.boolean().optional(),
     wide: z.boolean().optional(),
     theme: shellConfigFields.theme,
   }),
 }
 
-/** Caption times in seconds. Include spaces and line breaks in the text. */
 export type Captions = z.infer<typeof captionsSchema>
 export type KaraokeConfig = z.infer<typeof karaokeConfig.configSchema>

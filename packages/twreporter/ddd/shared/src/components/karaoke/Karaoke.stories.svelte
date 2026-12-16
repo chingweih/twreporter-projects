@@ -44,6 +44,7 @@
     ...paragraph,
     intro: '我們問雅信，你還記得那是怎樣的場景嗎？',
     wide: true,
+    centerAlternativeCaptions: true,
     captions: timed(
       '那天浪很大、風很強、很多烏雲，是我人生中最糟糕的一天，我怎麼可能不記得？',
       0,

@@ -116,7 +116,12 @@
     </div>
 
     {#if config.alternativeCaptions?.length}
-      <div class="alternatives">
+      <div
+        class="alternatives"
+        style:text-align={config.centerAlternativeCaptions
+          ? 'center'
+          : undefined}
+      >
         {#each config.alternativeCaptions as alternative}
           {@render track(alternative.captions)}
         {/each}
