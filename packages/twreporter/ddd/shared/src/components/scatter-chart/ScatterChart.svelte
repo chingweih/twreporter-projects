@@ -1,6 +1,9 @@
 <script lang="ts">
   import { scatterChartDefaults as defaults } from '../chart/defaults.ts'
-  const clipId = $props.id()
+  import {
+    chartLayout,
+    estimateLabelWidth,
+  } from '../../utils/graphic/chart-layout.ts'
   import { linearRegression } from './linear-regression.ts'
   import {
     chartSeries,
@@ -21,6 +24,16 @@
     type TooltipPosition,
   } from '../tooltip/TooltipOverlay.svelte'
   import TooltipRows from '../chart/TooltipRows.svelte'
+
+  const clipId = $props.id()
+  const layout = {
+    outerPadding: 8,
+    rightPadding: 22,
+    minYAxisWidth: 12,
+    tickBaselineInset: 5,
+    hoverLabelGap: 6,
+    hoverLabelHeight: 18,
+  } as const
 
   type Point = {
     series: string
@@ -116,16 +129,26 @@
       yDomain,
     ),
   )
+  const bottom = $derived(
+    Math.max(
+      layout.outerPadding,
+      height - (showXAxis ? chartLayout.xAxisHeight : layout.outerPadding),
+    ),
+  )
   const yScale = $derived(
-    scaleLinear(yExtent, [Math.max(8, height - (showXAxis ? 26 : 8)), 10]),
+    scaleLinear(yExtent, [bottom, chartLayout.plotTopPadding]),
   )
   const yTicks = $derived(yScale.ticks(yTickCount))
   const left = $derived(
-    showYAxis ? Math.max(12, tickLabelWidth(yTicks, formatY) + 8) : 8,
+    showYAxis
+      ? Math.max(
+          layout.minYAxisWidth,
+          tickLabelWidth(yTicks, formatY) + chartLayout.tickLabelGap,
+        )
+      : layout.outerPadding,
   )
-  const xScale = $derived(
-    scaleLinear(xExtent, [left, Math.max(left, width - 22)]),
-  )
+  const right = $derived(Math.max(left, width - layout.rightPadding))
+  const xScale = $derived(scaleLinear(xExtent, [left, right]))
   const xTicks = $derived(xScale.ticks(xTickCount))
   const focusedX = $derived(hovered && nearestTick(xTicks, hovered.x))
   const focusedY = $derived(hovered && nearestTick(yTicks, hovered.y))
@@ -154,9 +177,9 @@
       <svg role="img" aria-label={label}>
         <PlotGrid
           {left}
-          right={xScale.range()[1]}
-          top={10}
-          bottom={yScale.range()[0]}
+          {right}
+          top={chartLayout.plotTopPadding}
+          {bottom}
           {showXAxis}
           {showYAxis}
           x={showXGrid ? xTicks.map((tick) => xScale(tick)) : []}
@@ -166,25 +189,29 @@
           {#if showXAxis}<text
               visibility={hovered &&
               Math.abs(xScale(tick) - xScale(hovered.x)) <
-                (formatX(hovered.x).length + formatX(tick).length) * 4 + 6
+                (estimateLabelWidth(formatX(hovered.x)) +
+                  estimateLabelWidth(formatX(tick))) /
+                  2 +
+                  layout.hoverLabelGap
                 ? 'hidden'
                 : undefined}
               class:dimmed={hoverFocusXAxis && !!hovered && tick !== focusedX}
               class:focused={hoverFocusXAxis && !!hovered && tick === focusedX}
               x={xScale(tick)}
-              y={height - 5}
+              y={height - layout.tickBaselineInset}
               text-anchor="middle">{formatX(tick)}</text
             >{/if}
         {/each}
         {#each yTicks as tick}
           {#if showYAxis}<text
               visibility={hovered &&
-              Math.abs(yScale(tick) - yScale(hovered.y)) < 18
+              Math.abs(yScale(tick) - yScale(hovered.y)) <
+                layout.hoverLabelHeight
                 ? 'hidden'
                 : undefined}
               class:dimmed={hoverFocusYAxis && !!hovered && tick !== focusedY}
               class:focused={hoverFocusYAxis && !!hovered && tick === focusedY}
-              x={left - 8}
+              x={left - chartLayout.tickLabelGap}
               y={yScale(tick)}
               text-anchor="end"
               dominant-baseline="middle">{formatY(tick)}</text
@@ -195,7 +222,7 @@
             <line
               class="baseline"
               x1={left}
-              x2={xScale.range()[1]}
+              x2={right}
               y1={yScale(0)}
               y2={yScale(0)}
             />
@@ -205,17 +232,17 @@
               class="baseline"
               x1={xScale(0)}
               x2={xScale(0)}
-              y1={10}
-              y2={yScale.range()[0]}
+              y1={chartLayout.plotTopPadding}
+              y2={bottom}
             />
           {/if}
           <defs
             ><clipPath id={clipId}
               ><rect
                 x={left}
-                y={10}
-                width={Math.max(0, xScale.range()[1] - left)}
-                height={Math.max(0, yScale.range()[0] - 10)}
+                y={chartLayout.plotTopPadding}
+                width={Math.max(0, right - left)}
+                height={Math.max(0, bottom - chartLayout.plotTopPadding)}
               /></clipPath
             ></defs
           >
@@ -232,7 +259,7 @@
         {#if hovered}
           <path
             class="indicator"
-            d={`M ${left} ${yScale(hovered.y)} H ${xScale(hovered.x)} V ${yScale.range()[0]}`}
+            d={`M ${left} ${yScale(hovered.y)} H ${xScale(hovered.x)} V ${bottom}`}
           />
         {/if}
         {#each annotations as annotation}
@@ -241,7 +268,7 @@
               trend
               label={annotation.label}
               x1={left}
-              x2={xScale.range()[1]}
+              x2={right}
               y1={yScale(annotation.value)}
             />
           {/if}
@@ -270,14 +297,14 @@
             <text
               class="hover-axis-value"
               x={xScale(hovered.x)}
-              y={height - 5}
+              y={height - layout.tickBaselineInset}
               text-anchor="middle">{formatX(hovered.x)}</text
             >
           {/if}
           {#if showYAxis}
             <text
               class="hover-axis-value"
-              x={left - 8}
+              x={left - chartLayout.tickLabelGap}
               y={yScale(hovered.y)}
               text-anchor="end"
               dominant-baseline="middle">{formatY(hovered.y)}</text

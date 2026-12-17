@@ -39,13 +39,14 @@
     touchedItem = undefined
     onhover?.(undefined)
   }
+  const columnGap = 20
   let itemWidth = $state(0)
   const columns = $derived(
     Math.max(
       1,
       Math.min(
         visibleItems.length,
-        Math.floor((legendWidth + 20) / (itemWidth + 20)),
+        Math.floor((legendWidth + columnGap) / (itemWidth + columnGap)),
       ),
     ),
   )
@@ -98,6 +99,7 @@
   bind:clientWidth={legendWidth}
   use:measureItems
   style:--legend-columns={balancedColumns * 2}
+  style:--legend-column-gap={`${columnGap}px`}
   aria-label="圖例"
   style:justify-content={align === undefined
     ? undefined
@@ -154,7 +156,7 @@
     display: flex;
     flex-wrap: balance;
     justify-content: var(--legend-align, center);
-    gap: 6px 20px;
+    gap: 6px var(--legend-column-gap);
     padding: 0;
     list-style: none;
   }

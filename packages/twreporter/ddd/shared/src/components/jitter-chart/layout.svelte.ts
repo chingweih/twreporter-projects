@@ -2,7 +2,9 @@ import { extent, group, max, median } from 'd3-array'
 import { scaleBand, scaleLinear, scaleLog } from 'd3-scale'
 import { jitterChartDefaults as defaults } from '../chart/defaults.ts'
 import { breakpoints } from '../../utils/browser/media-query.ts'
+import { chartLayout } from '../../utils/graphic/chart-layout.ts'
 import { linearDomain, tickLabelWidth } from '../../utils/graphic/scales.ts'
+import { goldenRatio } from '../../utils/math/constants.ts'
 import { createNumberFormatter, formatNumber } from '../../utils/text/format.ts'
 import { textReplace } from '../../utils/text/text-replace.ts'
 import type { JitterLayoutOptions, JitterPoint } from './types.ts'
@@ -10,9 +12,9 @@ import type { JitterLayoutOptions, JitterPoint } from './types.ts'
 // Distances are in pixels. Band fractions apply to both rows and columns.
 const layout = {
   topPadding: 20,
-  footer: { hiddenAxis: 8, singleLine: 26, extraLine: 24 },
+  footer: { hiddenAxis: 8, extraLine: 24 },
   labels: {
-    categoryCharWidth: 14,
+    categoryCharWidth: chartLayout.baseFontSize,
     groupCharWidth: 16,
     padding: 12,
     categoryGutter: 28,
@@ -25,7 +27,6 @@ const layout = {
     compactThreshold: 10_000,
     compactUnitWidth: 12,
     minLogLabels: 2,
-    axisGap: 8,
     edgePadding: 2,
     horizontalGap: 8,
     verticalSpacing: 22,
@@ -37,7 +38,7 @@ const layout = {
     gap: 2,
     bandFraction: 0.84,
     // A golden-ratio step keeps neighboring clusters from lining up.
-    goldenRatioStep: 0.61803398875,
+    goldenRatioStep: 1 / goldenRatio,
   },
   annotations: { lineOverhang: 8, medianBandFraction: 0.72 },
 } as const
@@ -130,7 +131,7 @@ export class JitterLayout {
   )
   private footer = $derived(
     this.showXAxis
-      ? layout.footer.singleLine +
+      ? chartLayout.xAxisHeight +
           (this.secondLine ? layout.footer.extraLine : 0)
       : layout.footer.hiddenAxis,
   )
@@ -194,7 +195,7 @@ export class JitterLayout {
   axisWidth = $derived(
     this.vertical
       ? this.groupGutter + this.categoryGutter
-      : this.tickWidth + layout.ticks.axisGap,
+      : this.tickWidth + chartLayout.tickLabelGap,
   )
   private groupScale = $derived(
     scaleBand(

@@ -1,5 +1,6 @@
 import { extent, least, max } from 'd3-array'
 import { scaleOrdinal } from 'd3-scale'
+import { chartLayout, estimateLabelWidth } from './chart-layout.ts'
 import { chartPalette } from './colors.ts'
 
 export type AxisDomain = [number | undefined, number | undefined]
@@ -33,7 +34,7 @@ export function chartSeries({
 }
 
 export function tickLabelWidth(ticks: number[], format: (n: number) => string) {
-  return (max(ticks, (tick) => format(tick).length) ?? 0) * 8
+  return max(ticks, (tick) => estimateLabelWidth(format(tick))) ?? 0
 }
 
 export function nearestTick(ticks: number[], value: number) {
@@ -41,5 +42,5 @@ export function nearestTick(ticks: number[], value: number) {
 }
 
 export function useMobileTicks(width: number) {
-  return width > 0 && width <= 580
+  return width > 0 && width <= chartLayout.mobileTicksMaxWidth
 }

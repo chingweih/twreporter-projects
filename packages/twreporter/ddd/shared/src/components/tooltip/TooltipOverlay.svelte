@@ -105,23 +105,25 @@
     element.showPopover()
   }
 
+  const edgePadding = 8
+  const targetGap = 12
   const position = $derived.by(() => {
     if (anchor && boundary) {
       if (!measured) return
       const { target, chart, clip } = measured
       if (clip.right <= clip.left || clip.bottom <= clip.top) return
       const left = Math.max(
-        chart.left + 8,
+        chart.left + edgePadding,
         Math.min(
           target.left + (target.width - width) / 2,
-          chart.right - width - 8,
+          chart.right - width - edgePadding,
         ),
       )
-      const below = target.bottom + 12
+      const below = target.bottom + targetGap
       const top =
         below + height > chart.bottom &&
         target.top - chart.top > chart.bottom - below
-          ? target.top - height - 12
+          ? target.top - height - targetGap
           : below
       const insets = [
         clip.top - top,
@@ -132,18 +134,20 @@
       return {
         left,
         top,
-        maxWidth: Math.max(0, chart.width - 16),
+        maxWidth: Math.max(0, chart.width - 2 * edgePadding),
         clip: `inset(${insets.map((inset) => `${inset}px`).join(' ')})`,
       }
     }
-    const left = Math.max(0, bounds?.left ?? 0) + 8
-    const right = Math.min(window.innerWidth, bounds?.right ?? Infinity) - 8
-    const top = Math.max(0, bounds?.top ?? 0) + 8
-    const bottom = Math.min(window.innerHeight, bounds?.bottom ?? Infinity) - 8
+    const left = Math.max(0, bounds?.left ?? 0) + edgePadding
+    const right =
+      Math.min(window.innerWidth, bounds?.right ?? Infinity) - edgePadding
+    const top = Math.max(0, bounds?.top ?? 0) + edgePadding
+    const bottom =
+      Math.min(window.innerHeight, bounds?.bottom ?? Infinity) - edgePadding
     if (bounds && (right <= left || bottom <= top)) return
     return {
-      left: Math.max(left, Math.min(x + 12, right - width)),
-      top: Math.max(top, Math.min(y + 12, bottom - height)),
+      left: Math.max(left, Math.min(x + targetGap, right - width)),
+      top: Math.max(top, Math.min(y + targetGap, bottom - height)),
       maxWidth: bounds ? right - left : undefined,
     }
   })
@@ -159,9 +163,9 @@
     bind:clientHeight={height}
     style:left={`${position.left}px`}
     style:top={`${position.top}px`}
-    style:max-width={position.maxWidth === undefined
+    style:--tooltip-available-width={position.maxWidth === undefined
       ? undefined
-      : `min(320px, ${position.maxWidth}px)`}
+      : `${position.maxWidth}px`}
     style:clip-path={position.clip}
   >
     <TooltipContent {variant} {title}>{@render children()}</TooltipContent>
@@ -173,7 +177,7 @@
     position: fixed;
     z-index: 100;
     width: max-content;
-    max-width: min(320px, calc(100vw - 32px));
+    max-width: min(320px, var(--tooltip-available-width, calc(100vw - 32px)));
     pointer-events: none;
   }
 

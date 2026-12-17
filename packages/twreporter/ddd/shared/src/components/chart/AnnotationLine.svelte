@@ -1,4 +1,6 @@
 <script lang="ts">
+  const labelOffset = { horizontal: 8, vertical: 6, endInset: 2 } as const
+
   const {
     label,
     x1,
@@ -26,15 +28,15 @@
     {#if x1 === x2}
       <circle cx={x1} cy={y1} r="2" />
       <text
-        x={x1 + (alignEnd ? -8 : 8)}
+        x={x1 + (alignEnd ? -labelOffset.horizontal : labelOffset.horizontal)}
         y={y1}
         text-anchor={alignEnd ? 'end' : 'start'}
         dominant-baseline="middle">{label}</text
       >
     {:else}
       <text
-        x={centered ? (x1 + x2) / 2 : x2 - 2}
-        y={y1 - 6}
+        x={centered ? (x1 + x2) / 2 : x2 - labelOffset.endInset}
+        y={y1 - labelOffset.vertical}
         text-anchor={centered ? 'middle' : 'end'}>{label}</text
       >
     {/if}

@@ -1,6 +1,9 @@
 <script lang="ts">
   import { lineChartDefaults as defaults } from '../chart/defaults.ts'
-  const gradientId = $props.id()
+  import {
+    chartLayout,
+    estimateLabelWidth,
+  } from '../../utils/graphic/chart-layout.ts'
   import { textReplace } from '../../utils/text/text-replace.ts'
   import {
     chartSeries,
@@ -11,6 +14,7 @@
     type AxisDomain,
   } from '../../utils/graphic/scales.ts'
   import { verticalLabelParts } from '../../utils/text/vertical-label.ts'
+  import { max } from 'd3-array'
   import { scaleLinear } from 'd3-scale'
   import AnnotationLine from '../chart/AnnotationLine.svelte'
   import type { AnnotationLineConfig } from '../chart/config.ts'
@@ -19,6 +23,23 @@
     type TooltipPosition,
   } from '../tooltip/TooltipOverlay.svelte'
   import TooltipRows from '../chart/TooltipRows.svelte'
+
+  const gradientId = $props.id()
+  const layout = {
+    edgePadding: 4,
+    minRightPadding: 8,
+    minTickSpacing: 70,
+    labelHeadroom: 26,
+    labelLineHeight: 20,
+    labelAbove: 13,
+    labelBelow: 24,
+    labelBaseline: 4,
+    labelGap: 6,
+    minHitRadius: 10,
+    hoverGrowth: 0.5,
+    ringGap: 3,
+    hitPadding: 2,
+  } as const
 
   type LinePoint = {
     series: string
@@ -115,6 +136,12 @@
     tooltipLabelTemplate?: string
   } = $props()
 
+  const hoverRadius = $derived(linePointRadius + layout.hoverGrowth)
+  const ringRadius = $derived(hoverRadius + layout.ringGap)
+  const hitRadius = $derived(
+    Math.max(layout.minHitRadius, ringRadius + layout.hitPadding),
+  )
+
   let width = $state(0)
   let height = $state(0)
   let chart = $state<HTMLDivElement>()
@@ -186,12 +213,20 @@
       yDomain,
     ),
   )
-  const yScale = $derived(
-    scaleLinear(yExtent, [
-      Math.max(0, height - (showXAxis ? 26 : 4)),
-      valueTitle ? 46 : showValue ? 26 : 10,
-    ]),
+  const bottom = $derived(
+    Math.max(
+      0,
+      height - (showXAxis ? chartLayout.xAxisHeight : layout.edgePadding),
+    ),
   )
+  const top = $derived(
+    valueTitle
+      ? layout.labelHeadroom + layout.labelLineHeight
+      : showValue
+        ? layout.labelHeadroom
+        : chartLayout.plotTopPadding,
+  )
+  const yScale = $derived(scaleLinear(yExtent, [bottom, top]))
   const mobile = $derived(useMobileTicks(width))
   const yTicks = $derived(
     yScale.ticks(mobile ? (mobileYTickCount ?? yTickCount) : yTickCount),
@@ -205,40 +240,54 @@
       let previous = -Infinity
       for (const point of points) {
         const pointY = yScale(point.value)
-        const above = pointY - 13
+        const above = pointY - layout.labelAbove
         const y =
-          above - previous < 20 ? Math.max(pointY + 24, previous + 20) : above
+          above - previous < layout.labelLineHeight
+            ? Math.max(
+                pointY + layout.labelBelow,
+                previous + layout.labelLineHeight,
+              )
+            : above
         positions.set(point, y)
         previous = y
       }
     }
     return positions
   })
+  const labelPadding = $derived(
+    showValue
+      ? (max(validData, (point) => estimateLabelWidth(labelFor(point))) ?? 0) /
+          2
+      : 0,
+  )
   const left = $derived(
     Math.max(
-      4,
-      ...(showValue
-        ? validData.map((point) => labelFor(point).length * 4)
-        : []),
-      showXAxis ? formatX(xExtent[0]).length * 4 : 0,
-      showYAxis && yTicks.length ? tickLabelWidth(yTicks, formatValue) + 8 : 0,
+      layout.edgePadding,
+      labelPadding,
+      showXAxis ? estimateLabelWidth(formatX(xExtent[0])) / 2 : 0,
+      showYAxis && yTicks.length
+        ? tickLabelWidth(yTicks, formatValue) + chartLayout.tickLabelGap
+        : 0,
     ),
   )
-  const right = $derived(
-    Math.max(
-      showXAxis ? Math.max(8, formatX(xExtent[1] ?? 0).length * 4) : 4,
-      ...validData
-        .filter(
-          (point) =>
-            showXAxis &&
-            (valueLabelPositions.get(point) ?? 0) + 4 >= yScale.range()[0],
-        )
-        .map((point) => labelFor(point).length * 8 + linePointRadius + 12),
-      ...(showValue
-        ? validData.map((point) => labelFor(point).length * 4)
-        : []),
-    ),
-  )
+  const right = $derived.by(() => {
+    if (!showXAxis) return Math.max(labelPadding, layout.edgePadding)
+    const sideLabelWidth = max(validData, (point) => {
+      const labelY = valueLabelPositions.get(point) ?? 0
+      if (labelY + layout.labelBaseline < bottom) return 0
+      return (
+        estimateLabelWidth(labelFor(point)) +
+        linePointRadius +
+        2 * layout.labelGap
+      )
+    })
+    return Math.max(
+      layout.minRightPadding,
+      labelPadding,
+      estimateLabelWidth(formatX(xExtent[1])) / 2,
+      sideLabelWidth ?? 0,
+    )
+  })
   const xScale = $derived(
     scaleLinear()
       .domain(
@@ -256,33 +305,27 @@
       ),
     )
   })
-  const xTicks = $derived(
-    mobileTickIndices
-      ? xValues.filter((_, index) => mobileTickIndices.has(index))
-      : showAllXTicks
-        ? xValues
-        : xValues.filter(
-            (_, index, ticks) =>
-              index %
-                Math.max(
-                  1,
-                  Math.ceil(
-                    ticks.length /
-                      Math.max(
-                        1,
-                        Math.min(
-                          xTickCount,
-                          Math.floor((width - left - right) / 70),
-                        ),
-                      ),
-                  ),
-                ) ===
-                0 || index === ticks.length - 1,
-          ),
-  )
+  const xTicks = $derived.by(() => {
+    if (mobileTickIndices)
+      return xValues.filter((_, index) => mobileTickIndices.has(index))
+    if (showAllXTicks) return xValues
+    const capacity = Math.floor((width - left - right) / layout.minTickSpacing)
+    const count = Math.max(1, Math.min(xTickCount, capacity))
+    const step = Math.max(1, Math.ceil(xValues.length / count))
+    return xValues.filter(
+      (_, index) => index % step === 0 || index === xValues.length - 1,
+    )
+  })
   const focused = $derived(
     active ?? (hovered?.rows ? undefined : (hovered?.series ?? hoveredLine)),
   )
+  function isDimmed(series: string) {
+    if (focused !== undefined) return focused !== series
+    return (
+      hovered?.rows !== undefined &&
+      !hovered.rows.some((row) => row.series === series)
+    )
+  }
   const focusedYTicks = $derived(
     (hovered?.rows ?? (hovered ? [hovered] : [])).map((point) =>
       nearestTick(yTicks, point.value),
@@ -342,7 +385,7 @@
     {/if}
     <div class="plot" bind:clientWidth={width} bind:clientHeight={height}>
       <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label}>
-        {#if validData.length && width > left && height > 36}
+        {#if validData.length && width > left && height > chartLayout.plotTopPadding + chartLayout.xAxisHeight}
           {#if showXGrid}
             {#each xTicks as tick}
               <g
@@ -356,15 +399,15 @@
                   class="grid x-grid"
                   x1={xScale(tick)}
                   x2={xScale(tick)}
-                  y1={10}
-                  y2={yScale.range()[0]}
+                  y1={chartLayout.plotTopPadding}
+                  y2={bottom}
                 />
                 {#if gridHover}<line
                     class="x-grid-hit"
                     x1={xScale(tick)}
                     x2={xScale(tick)}
-                    y1={10}
-                    y2={yScale.range()[0]}
+                    y1={chartLayout.plotTopPadding}
+                    y2={bottom}
                   />{/if}
               </g>
             {/each}
@@ -385,15 +428,15 @@
               class="baseline y-axis"
               x1={left}
               x2={left}
-              y1={10}
-              y2={yScale.range()[0]}
+              y1={chartLayout.plotTopPadding}
+              y2={bottom}
             />
             {#each yTicks as tick}
               <text
                 class:axis-focused={focusedYTicks.includes(tick)}
                 class:axis-focus-disabled={!hoverFocusYAxis}
                 class="axis-tick"
-                x={left - 8}
+                x={left - chartLayout.tickLabelGap}
                 y={yScale(tick)}
                 text-anchor="end"
                 dominant-baseline="middle">{formatValue(tick)}</text
@@ -405,8 +448,8 @@
               class="baseline x-axis"
               x1={left}
               x2={width - right}
-              y1={yScale.range()[0]}
-              y2={yScale.range()[0]}
+              y1={bottom}
+              y2={bottom}
             />
             {#each xTicks as tick}
               <g
@@ -430,7 +473,7 @@
                   class:axis-focus-disabled={!hoverFocusXAxis}
                   class="axis-tick"
                   x={xScale(tick)}
-                  y={height - 4}
+                  y={height - layout.edgePadding}
                   text-anchor="middle">{formatX(tick)}</text
                 >
               </g>
@@ -441,8 +484,8 @@
               class="hover-indicator"
               x1={xScale(hovered.x)}
               x2={xScale(hovered.x)}
-              y1={yScale.range()[1]}
-              y2={yScale.range()[0]}
+              y1={top}
+              y2={bottom}
             />
           {/if}
           {#each annotations as annotation}
@@ -456,14 +499,7 @@
             {/if}
           {/each}
           {#each groups as group, index}
-            <g
-              opacity={(focused !== undefined && focused !== group.label) ||
-              (focused === undefined &&
-                hovered?.rows !== undefined &&
-                !hovered.rows.some((row) => row.series === group.label))
-                ? 0.25
-                : 1}
-            >
+            <g class:dimmed={isDimmed(group.label)}>
               {#each connectGaps ? group.segments.slice(1) : [] as segment, segmentIndex}
                 {@const previous = group.segments[segmentIndex]}
                 <path
@@ -536,7 +572,7 @@
               {/each}
               {#each group.points as point}
                 <g
-                  style:--point-hover-radius={`${linePointRadius + 0.5}px`}
+                  style:--point-hover-radius={`${hoverRadius}px`}
                   role="button"
                   tabindex="0"
                   aria-label={point.tooltip ??
@@ -564,14 +600,14 @@
                   <circle
                     cx={xScale(point.x)}
                     cy={yScale(point.value)}
-                    r={Math.max(10, linePointRadius + 5.5)}
+                    r={hitRadius}
                     fill="transparent"
                   />
                   <circle
                     class="point-ring"
                     cx={xScale(point.x)}
                     cy={yScale(point.value)}
-                    r={linePointRadius + 3.5}
+                    r={ringRadius}
                     stroke={pointColor?.(group.label, point.x) ?? group.color}
                   />
                   <circle
@@ -585,25 +621,22 @@
             </g>
           {/each}
           {#each groups as group}
-            <g
-              opacity={(focused !== undefined && focused !== group.label) ||
-              (focused === undefined &&
-                hovered?.rows !== undefined &&
-                !hovered.rows.some((row) => row.series === group.label))
-                ? 0.25
-                : 1}
-            >
+            <g class:dimmed={isDimmed(group.label)}>
               {#each group.points as point, pointIndex}
                 {#if (typeof showValue === 'function' ? showValue(group.label, point.x) : showValue) || hoveredLine === group.label || (hovered?.x === point.x && (hovered.rows !== undefined || hovered.series === group.label))}
                   {@const labelY =
-                    valueLabelPositions.get(point) ?? yScale(point.value) - 13}
-                  {@const beside = showXAxis && labelY + 4 >= yScale.range()[0]}
+                    valueLabelPositions.get(point) ??
+                    yScale(point.value) - layout.labelAbove}
+                  {@const beside =
+                    showXAxis && labelY + layout.labelBaseline >= bottom}
                   {@const onRight =
                     pointIndex === group.points.length - 1 ||
                     xScale(point.x) <= width / 2}
                   {@const labelX =
                     xScale(point.x) +
-                    (beside ? (onRight ? 1 : -1) * (linePointRadius + 6) : 0)}
+                    (beside
+                      ? (onRight ? 1 : -1) * (linePointRadius + layout.labelGap)
+                      : 0)}
                   <text
                     class="value"
                     style:fill={valueColor?.(group.label, point.x)}
@@ -620,7 +653,10 @@
                         hovered.series === group.label)}
                     x={labelX}
                     y={beside
-                      ? Math.min(yScale(point.value) + 4, yScale.range()[0] - 6)
+                      ? Math.min(
+                          yScale(point.value) + layout.labelBaseline,
+                          bottom - layout.labelGap,
+                        )
                       : labelY}
                     text-anchor={beside
                       ? onRight
@@ -637,7 +673,7 @@
                       {#each [valueTitle(group.label, point.x), labelFor(point)] as line, lineIndex}
                         <tspan
                           x={labelX}
-                          dy={lineIndex === 0 ? '-1.2em' : '1.2em'}
+                          dy={`${lineIndex === 0 ? -chartLayout.labelLineHeightEm : chartLayout.labelLineHeightEm}em`}
                           >{line}</tspan
                         >
                       {/each}
@@ -780,7 +816,7 @@
   .value.highlighted {
     font-weight: 500;
   }
-  .value.dimmed {
+  .dimmed {
     opacity: 0.25;
   }
   .grid {

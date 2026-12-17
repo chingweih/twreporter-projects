@@ -1,12 +1,14 @@
 <script lang="ts">
   import { barChartDefaults as defaults } from '../chart/defaults.ts'
+  import { chartLayout } from '../../utils/graphic/chart-layout.ts'
   import { scaleBand, scaleLinear } from 'd3-scale'
   import { lab } from 'd3-color'
   import { onMount } from 'svelte'
   import {
     chartSeries,
-    useMobileTicks,
     linearDomain,
+    nearestTick,
+    useMobileTicks,
   } from '../../utils/graphic/scales.ts'
   import { formatNumber } from '../../utils/text/format.ts'
   import TooltipOverlay from '../tooltip/TooltipOverlay.svelte'
@@ -16,6 +18,30 @@
   import type { BarChartBar, BarChartProps } from './types.ts'
 
   const descriptionId = $props.id()
+  const { tickLabelGap, baseFontSize } = chartLayout
+  const layout = {
+    annotationStep: 32,
+    categoryBaselineEm: 0.32,
+    categoryPadding: 4,
+    groupLabelGap: 6,
+    negativeLabelMinOffset: 38,
+    topPadding: 24,
+    categoryAxisPadding: 24,
+    estimatedCharWidth: 8.5,
+    glyphPadding: 4,
+    horizontalLabelInset: 8,
+    verticalLabelInset: 4,
+    minValueHeight: 16,
+    outsideValueGap: 6,
+    negativeValueOffset: 16,
+    cornerRadius: 2,
+    stackGap: 1,
+    tickCount: 6,
+    compactTickCount: 3,
+    compactMaxWidth: 260,
+  } as const
+  const darkLabThreshold = 55
+
   function contrastText(node: SVGTextElement, color: string | undefined) {
     let frame = 0
     function update(color: string | undefined) {
@@ -24,7 +50,7 @@
       if (color === undefined) return
       frame = requestAnimationFrame(() => {
         node.style.fill =
-          lab(getComputedStyle(node).stroke).l < 55
+          lab(getComputedStyle(node).stroke).l < darkLabThreshold
             ? 'var(--neutral-white, #fff)'
             : 'var(--text-color, #333)'
       })
@@ -32,12 +58,6 @@
     update(color)
     return { update, destroy: () => cancelAnimationFrame(frame) }
   }
-  const annotationStep = 32
-  const axisLabelOffset = 8
-  const categoryBaselineOffset = 0.32
-  const estimatedCharacterWidth = 8.5
-  const estimatedWideCharacterWidth = 14
-
   const {
     label,
     groups: inputGroups,
@@ -80,7 +100,7 @@
   let chartElement = $state<HTMLDivElement>()
   let measureContext = $state.raw<CanvasRenderingContext2D | null>(null)
   let fontFamily = $state('sans-serif')
-  let themeFontSize = $state(14)
+  let themeFontSize = $state<number>(baseFontSize)
   onMount(() => {
     const context = document.createElement('canvas').getContext('2d')
     const updateFont = () => {
@@ -191,7 +211,7 @@
         ? [minValue < 0 ? -100 : 0, maxValue > 0 ? 100 : 0]
         : [minValue, maxValue],
       [0, 1],
-    ).nice(6),
+    ).nice(layout.tickCount),
   )
   const negativeValueGutter = $derived(
     horizontal &&
@@ -204,12 +224,12 @@
           values
             .filter((value) => value < 0)
             .map((value) => formatValue(value)),
-        ) + axisLabelOffset
+        ) + tickLabelGap
       : 0,
   )
   const barLabelGutter = $derived(
     horizontal && hasBarLabels
-      ? estimatedLabelWidth(barLabels, yAxisFontSize) + axisLabelOffset
+      ? estimatedLabelWidth(barLabels, yAxisFontSize) + tickLabelGap
       : 0,
   )
   const groupLabelGutter = $derived(
@@ -217,7 +237,7 @@
       ? estimatedLabelWidth(
           nonemptyGroups.flatMap((group) => (group.label ?? '').split('\n')),
           yAxisFontSize,
-        ) + axisLabelOffset
+        ) + tickLabelGap
       : 0,
   )
   const leftGutter = $derived(
@@ -225,9 +245,11 @@
       ? groupLabelGutter + barLabelGutter + negativeValueGutter
       : estimatedLabelWidth(
           valueTicks?.map((tick) => tick.label) ??
-            valueDomainScale.ticks(6).map((tick) => formatValue(tick)),
+            valueDomainScale
+              .ticks(layout.tickCount)
+              .map((tick) => formatValue(tick)),
           yAxisFontSize,
-        ) + axisLabelOffset,
+        ) + tickLabelGap,
   )
   const rightGutter = $derived(
     horizontal &&
@@ -245,47 +267,50 @@
               .filter((label) => label.position === 'outside')
               .map((label) => label.text),
           ),
-        ]) + axisLabelOffset
+        ]) + tickLabelGap
       : 0,
   )
   const categoryEdgeGutter = $derived(
     horizontal && (hasGroupLabels || hasBarLabels || showValues)
-      ? Math.ceil(Math.max(yAxisFontSize ?? themeFontSize, themeFontSize) * 0.5)
+      ? Math.ceil(Math.max(yAxisFontSize ?? themeFontSize, themeFontSize) / 2)
       : 0,
+  )
+  const categoryFontSize = $derived(
+    Math.max(baseFontSize, xAxisFontSize ?? baseFontSize),
+  )
+  const valueAxisHeight = $derived(
+    Math.max(baseFontSize, xAxisFontSize ?? themeFontSize) + tickLabelGap,
   )
   const topGutter = $derived(
     horizontal
       ? categoryEdgeGutter +
           annotations.filter((annotation) => annotation.label).length *
-            annotationStep +
-          (showXAxis && xAxisPosition === 'top'
-            ? Math.max(22, (xAxisFontSize ?? themeFontSize) + 8)
-            : 0)
-      : 24,
+            layout.annotationStep +
+          (showXAxis && xAxisPosition === 'top' ? valueAxisHeight : 0)
+      : layout.topPadding,
   )
+  const bottomGutter = $derived.by(() => {
+    if (!showXAxis) return 0
+    if (!horizontal) return 2 * categoryFontSize + layout.categoryAxisPadding
+    return xAxisPosition === 'top' ? 0 : valueAxisHeight
+  })
   const plotWidth = $derived(Math.max(0, width - leftGutter - rightGutter))
   const plotHeight = $derived(
-    Math.max(
-      0,
-      height -
-        topGutter -
-        categoryEdgeGutter -
-        (showXAxis
-          ? horizontal
-            ? xAxisPosition === 'top'
-              ? 0
-              : Math.max(22, (xAxisFontSize ?? themeFontSize) + 8)
-            : Math.max(52, (xAxisFontSize ?? 14) * 2 + 24)
-          : 0),
-    ),
+    Math.max(0, height - topGutter - categoryEdgeGutter - bottomGutter),
   )
   const categoryLabelY = $derived(
-    plotHeight + Math.max(minValue < 0 ? 38 : 18, (xAxisFontSize ?? 14) + 4),
+    plotHeight +
+      Math.max(
+        minValue < 0 ? layout.negativeLabelMinOffset : 0,
+        categoryFontSize + layout.categoryPadding,
+      ),
   )
   const mobile = $derived(useMobileTicks(width))
   const tickCount = $derived(
     (mobile ? (horizontal ? mobileXTickCount : mobileYTickCount) : undefined) ??
-      (horizontal && plotWidth < 260 ? 3 : 6),
+      (horizontal && plotWidth < layout.compactMaxWidth
+        ? layout.compactTickCount
+        : layout.tickCount),
   )
   function categoryTickVisible(index: number, total: number) {
     const count = mobile
@@ -336,18 +361,38 @@
     return nonemptyGroups.map((group, groupIndex) => {
       let positive = 0
       let negative = 0
-      const plottedBars = group.bars.map((bar) => {
+      let lastPositive = -1
+      let lastNegative = -1
+      if (stacked) {
+        group.bars.forEach(({ value }, i) => {
+          if (value > 0) lastPositive = i
+          if (value < 0) lastNegative = i
+        })
+      }
+      const plottedBars = group.bars.map((bar, barIndex) => {
         const offset = stacked
           ? (categoryScale(groupIndex) ?? 0) + extraGap
           : (categoryScale(index++) ?? 0) + groupIndex * groupGap + extraGap
-        const start = stacked ? (bar.value < 0 ? negative : positive) : 0
+        const base = stacked ? (bar.value < 0 ? negative : positive) : 0
         if (bar.value < 0) negative += bar.value
         else positive += bar.value
+
+        const start = valueScale(base)
+        const end = valueScale(base + bar.value)
+        // Neighboring segments of the same sign each give up half the gap.
+        const before = base !== 0 && bar.value !== 0 ? layout.stackGap / 2 : 0
+        const last = bar.value < 0 ? lastNegative : lastPositive
+        const after =
+          barIndex < last && bar.value !== 0 ? layout.stackGap / 2 : 0
+        const inset = start < end ? before : after
         return {
           ...bar,
           offset,
-          start: valueScale(start),
-          end: valueScale(start + bar.value),
+          center: offset + band / 2,
+          start,
+          end,
+          visibleStart: Math.min(start, end) + inset,
+          visibleLength: Math.max(0, Math.abs(end - start) - before - after),
         }
       })
       const center =
@@ -396,15 +441,18 @@
         if (measureContext) {
           measureContext.font = `700 ${fontSize}px ${fontFamily}`
           // Leave room for glyph edges beyond the measured advance width.
-          return Math.ceil(measureContext.measureText(label).width) + 4
+          return (
+            Math.ceil(measureContext.measureText(label).width) +
+            layout.glyphPadding
+          )
         }
         const wideCharacters = label.match(/[^\x00-\x7f]/g)?.length ?? 0
         const narrowCharacters = label.length - wideCharacters
         return Math.ceil(
-          ((narrowCharacters * estimatedCharacterWidth +
-            wideCharacters * estimatedWideCharacterWidth) *
+          ((narrowCharacters * layout.estimatedCharWidth +
+            wideCharacters * baseFontSize) *
             fontSize) /
-            14,
+            baseFontSize,
         )
       }),
     )
@@ -432,22 +480,12 @@
   function hideTooltip() {
     hovered = undefined
   }
-  function focusedTick(tick: number) {
-    if (!hovered) return false
-    if (valueTicks) {
-      return hovered.bar.axisValue === tick
-    }
-    return (
-      ticks.reduce(
-        (closest, candidate) =>
-          Math.abs(candidate - hovered!.bar.value) <
-          Math.abs(closest - hovered!.bar.value)
-            ? candidate
-            : closest,
-        ticks[0],
-      ) === tick
-    )
-  }
+  const focusedTick = $derived(
+    hovered &&
+      (valueTicks
+        ? hovered.bar.axisValue
+        : nearestTick(ticks, hovered.bar.value)),
+  )
 
   function isDimmed(bar: BarChartBar) {
     return hoveredSeries !== undefined
@@ -502,7 +540,7 @@
                 class:axis-focus-disabled={!(horizontal
                   ? hoverFocusXAxis
                   : hoverFocusYAxis)}
-                class:axis-focused={focusedTick(tick)}
+                class:axis-focused={tick === focusedTick}
                 style:font-size={horizontal
                   ? xAxisFontSize
                     ? `${xAxisFontSize}px`
@@ -510,11 +548,15 @@
                   : yAxisFontSize
                     ? `${yAxisFontSize}px`
                     : undefined}
-                x={horizontal ? position : -axisLabelOffset}
+                x={horizontal ? position : -tickLabelGap}
                 y={horizontal
                   ? xAxisPosition === 'top'
-                    ? -8
-                    : plotHeight + Math.max(18, xAxisFontSize ?? 14)
+                    ? -tickLabelGap
+                    : plotHeight +
+                      Math.max(
+                        baseFontSize + layout.categoryPadding,
+                        xAxisFontSize ?? baseFontSize,
+                      )
                   : position}
                 text-anchor={horizontal ? 'middle' : 'end'}
                 dominant-baseline={horizontal ? undefined : 'middle'}
@@ -555,31 +597,13 @@
                         ? band
                         : valueScale(group.negative) -
                           valueScale(group.positive)}
-                      rx="2"
+                      rx={layout.cornerRadius}
                     />
                   </clipPath>
                 </defs>
               {/if}
               {#each group.bars as bar, barIndex}
-                {@const start = Math.min(bar.start, bar.end)}
-                {@const length = Math.abs(bar.end - bar.start)}
-                {@const before =
-                  stacked &&
-                  group.bars
-                    .slice(0, barIndex)
-                    .some((other) => other.value * bar.value > 0)
-                    ? 0.5
-                    : 0}
-                {@const after =
-                  stacked &&
-                  group.bars
-                    .slice(barIndex + 1)
-                    .some((other) => other.value * bar.value > 0)
-                    ? 0.5
-                    : 0}
-                {@const inset = horizontal === bar.value >= 0 ? before : after}
-                {@const visibleLength = Math.max(0, length - before - after)}
-                {@const center = bar.offset + band / 2}
+                {@const { center, visibleStart, visibleLength } = bar}
                 <g
                   role="button"
                   tabindex="0"
@@ -614,8 +638,8 @@
                   onpointercancel={hideTooltip}
                 >
                   <rect
-                    x={horizontal ? start + inset : bar.offset}
-                    y={horizontal ? bar.offset : start + inset}
+                    x={horizontal ? visibleStart : bar.offset}
+                    y={horizontal ? bar.offset : visibleStart}
                     width={horizontal ? visibleLength : band}
                     height={horizontal ? band : visibleLength}
                     fill={seriesColor(bar.series)}
@@ -623,7 +647,7 @@
                     clip-path={stacked
                       ? `url(#${descriptionId}-stack-${groupIndex})`
                       : undefined}
-                    rx={stacked ? undefined : 2}
+                    rx={stacked ? undefined : layout.cornerRadius}
                   />
                   {#if !stacked && horizontal}
                     {#if bar.label && categoryTickVisible(groupIndex, plottedGroups.length) && categoryTickVisible(barIndex, group.bars.length)}
@@ -636,9 +660,9 @@
                         style:font-size={yAxisFontSize
                           ? `${yAxisFontSize}px`
                           : undefined}
-                        x={-axisLabelOffset - negativeValueGutter}
+                        x={-tickLabelGap - negativeValueGutter}
                         y={center}
-                        dy={`${categoryBaselineOffset}em`}
+                        dy={`${layout.categoryBaselineEm}em`}
                         text-anchor="end">{bar.label}</text
                       >
                     {/if}
@@ -662,8 +686,12 @@
               {#if stacked && showTotals && group.negative === 0}
                 <text
                   class="value"
-                  x={horizontal ? valueScale(group.positive) + 6 : group.center}
-                  y={horizontal ? group.center : valueScale(group.positive) - 6}
+                  x={horizontal
+                    ? valueScale(group.positive) + layout.outsideValueGap
+                    : group.center}
+                  y={horizontal
+                    ? group.center
+                    : valueScale(group.positive) - layout.outsideValueGap}
                   text-anchor={horizontal ? 'start' : 'middle'}
                   dominant-baseline={horizontal ? 'middle' : undefined}
                   >{formatValue(group.positive)}</text
@@ -671,6 +699,10 @@
               {/if}
               {#if group.label && (horizontal || showXAxis) && categoryTickVisible(groupIndex, plottedGroups.length)}
                 {#if horizontal}
+                  {@const lines = group.label.split('\n')}
+                  {@const firstBaseline =
+                    layout.categoryBaselineEm -
+                    ((lines.length - 1) * chartLayout.labelLineHeightEm) / 2}
                   <text
                     class="category"
                     class:emphasized={group.emphasized}
@@ -681,18 +713,15 @@
                     style:font-size={yAxisFontSize
                       ? `${yAxisFontSize}px`
                       : undefined}
-                    x={-axisLabelOffset - barLabelGutter - negativeValueGutter}
+                    x={-tickLabelGap - barLabelGutter - negativeValueGutter}
                     y={group.center}
                     text-anchor="end"
                   >
-                    {#each group.label.split('\n') as line, index}
+                    {#each lines as line, index}
                       <tspan
-                        x={-axisLabelOffset -
-                          barLabelGutter -
-                          negativeValueGutter}
-                        dy={index === 0
-                          ? `${categoryBaselineOffset - ((group.label.split('\n').length - 1) * 1.2) / 2}em`
-                          : '1.2em'}>{line}</tspan
+                        x={-tickLabelGap - barLabelGutter - negativeValueGutter}
+                        dy={`${index === 0 ? firstBaseline : chartLayout.labelLineHeightEm}em`}
+                        >{line}</tspan
                       >
                     {/each}
                   </text>
@@ -709,7 +738,7 @@
                     x={group.center}
                     y={categoryLabelY +
                       (hasBarLabels
-                        ? Math.max(20, (xAxisFontSize ?? 14) + 6)
+                        ? categoryFontSize + layout.groupLabelGap
                         : 0)}
                     text-anchor="middle">{group.label}</text
                   >
@@ -726,7 +755,7 @@
                 {@const lane = annotation.label
                   ? annotations.slice(0, index).filter((item) => item.label)
                       .length *
-                      annotationStep +
+                      layout.annotationStep +
                     themeFontSize -
                     topGutter
                   : 0}
@@ -755,7 +784,7 @@
                     : [...group.bars]
                         .sort((a, b) => b.value - a.value)
                         .slice(0, valueTopN)}
-                {#each group.bars as bar, barIndex}
+                {#each group.bars as bar}
                   {@const showValue =
                     showValues &&
                     bar.value !== 0 &&
@@ -764,26 +793,7 @@
                       topBars?.includes(bar) ||
                       hovered?.bar === bar ||
                       hoveredSeries === bar.series)}
-                  {@const start = Math.min(bar.start, bar.end)}
-                  {@const length = Math.abs(bar.end - bar.start)}
-                  {@const before =
-                    stacked &&
-                    group.bars
-                      .slice(0, barIndex)
-                      .some((other) => other.value * bar.value > 0)
-                      ? 0.5
-                      : 0}
-                  {@const after =
-                    stacked &&
-                    group.bars
-                      .slice(barIndex + 1)
-                      .some((other) => other.value * bar.value > 0)
-                      ? 0.5
-                      : 0}
-                  {@const inset =
-                    horizontal === bar.value >= 0 ? before : after}
-                  {@const visibleLength = Math.max(0, length - before - after)}
-                  {@const center = bar.offset + band / 2}
+                  {@const { center, visibleStart, visibleLength } = bar}
                   {#each labelsFor(bar) as valueLabel}
                     {@const position =
                       valueLabel.position === 'stretch'
@@ -801,8 +811,10 @@
                     {@const fits =
                       position === 'outside' ||
                       ((horizontal ? visibleLength : band) >
-                        estimatedLabelWidth([valueLabel.text]) + 8 &&
-                        (horizontal ? band : visibleLength) > 16)}
+                        estimatedLabelWidth([valueLabel.text]) +
+                          layout.horizontalLabelInset &&
+                        (horizontal ? band : visibleLength) >
+                          layout.minValueHeight)}
                     {#if showValue && valueLabel.text && fits}
                       <text
                         class="value"
@@ -816,21 +828,27 @@
                         opacity={isDimmed(bar) ? 0.15 : 1}
                         x={horizontal
                           ? position === 'outside'
-                            ? bar.end + (bar.value < 0 ? -6 : 6)
+                            ? bar.end +
+                              Math.sign(bar.value) * layout.outsideValueGap
                             : position === 'left'
-                              ? start + inset + 8
+                              ? visibleStart + layout.horizontalLabelInset
                               : position === 'right'
-                                ? start + inset + visibleLength - 8
+                                ? visibleStart +
+                                  visibleLength -
+                                  layout.horizontalLabelInset
                                 : (bar.start + bar.end) / 2
                           : position === 'left'
-                            ? bar.offset + 4
+                            ? bar.offset + layout.verticalLabelInset
                             : position === 'right'
-                              ? bar.offset + band - 4
+                              ? bar.offset + band - layout.verticalLabelInset
                               : center}
                         y={horizontal
                           ? center
                           : position === 'outside'
-                            ? bar.end + (bar.value < 0 ? 16 : -6)
+                            ? bar.end +
+                              (bar.value < 0
+                                ? layout.negativeValueOffset
+                                : -layout.outsideValueGap)
                             : (bar.start + bar.end) / 2}
                         text-anchor={position === 'left'
                           ? 'start'

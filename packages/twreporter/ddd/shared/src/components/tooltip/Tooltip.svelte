@@ -19,6 +19,7 @@
   let anchor = $state<HTMLDivElement>()
   let x = $state(0)
   let y = $state(0)
+  const touchMoveThreshold = 8
   let touchStart: { x: number; y: number } | undefined
   let touchMoved = false
   let touchInteraction = false
@@ -73,7 +74,7 @@
       if (
         touchStart &&
         Math.hypot(event.clientX - touchStart.x, event.clientY - touchStart.y) >
-          8
+          touchMoveThreshold
       ) {
         touchMoved = true
         visible = false

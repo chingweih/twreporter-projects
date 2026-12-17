@@ -26,6 +26,9 @@
     onhover: (position?: TooltipPosition) => void
   } = $props()
 
+  const minHitRadius = 8
+  const hoverGrowth = 1
+  const hollowStroke = 1.5
   const hollow = $derived(symbol === 'hollow-circle')
 
   function track(e: PointerEvent) {
@@ -54,15 +57,15 @@
     }
   }}
 >
-  <circle cx={x} cy={y} r={Math.max(8, radius)} fill="transparent" />
+  <circle cx={x} cy={y} r={Math.max(minHitRadius, radius)} fill="transparent" />
   <circle
     cx={x}
     cy={y}
-    r={hovered ? radius + 1 : radius}
+    r={hovered ? radius + hoverGrowth : radius}
     fill={hollow ? 'none' : color}
     opacity={hovered ? 1 : opacity}
     stroke={hollow ? color : hovered ? 'var(--neutral-gray-100)' : 'none'}
-    stroke-width={hovered ? 2 : hollow ? 1.5 : 0}
+    stroke-width={hovered ? 2 : hollow ? hollowStroke : 0}
     paint-order="stroke fill"
   />
 </g>
