@@ -2,6 +2,11 @@
   import { scaleBand, scaleLinear } from 'd3-scale'
   import { lab } from 'd3-color'
   import { onMount } from 'svelte'
+  import {
+    chartSeries,
+    useMobileTicks,
+    linearDomain,
+  } from '../../utils/graphic/scales.ts'
   import { formatNumber } from '../../utils/text/format.ts'
   import TooltipOverlay from '../tooltip/TooltipOverlay.svelte'
   import TooltipRows from '../chart/TooltipRows.svelte'
@@ -70,6 +75,7 @@
   }: BarChartProps = $props()
 
   let width = $state(0)
+  let height = $state(0)
   let chartElement = $state<HTMLDivElement>()
   let measureContext = $state.raw<CanvasRenderingContext2D | null>(null)
   let fontFamily = $state('sans-serif')
@@ -92,7 +98,6 @@
     if (chartElement) observer.observe(chartElement)
     return () => observer.disconnect()
   })
-  let containerHeight = $state(0)
   let hoveredSeries = $state<string>()
   const sourceGroups = $derived.by(() => {
     if (sortOrder === 'original') return inputGroups
@@ -153,7 +158,13 @@
   const horizontal = $derived(orientation === 'horizontal')
   const nonemptyGroups = $derived(groups.filter((group) => group.bars.length))
   const bars = $derived(nonemptyGroups.flatMap((group) => group.bars))
-  const series = $derived([...new Set(bars.map((bar) => bar.series))])
+  const { items, color: seriesColor } = $derived(
+    chartSeries({
+      names: bars.map((bar) => bar.series),
+      colors,
+      palette: ['var(--bar-chart-color, currentColor)'],
+    }),
+  )
   const hasGroupLabels = $derived(nonemptyGroups.some((group) => group.label))
   const barLabels = $derived(bars.map((bar) => bar.label ?? ''))
   const hasBarLabels = $derived(!stacked && barLabels.some(Boolean))
@@ -172,13 +183,12 @@
       : bars.map((bar) => bar.value)),
     ...annotations.map((annotation) => annotation.value),
   ])
-  const minValue = $derived(Math.min(0, ...values))
-  const maxValue = $derived(Math.max(0, ...values))
+  const [minValue, maxValue] = $derived(linearDomain(values))
   const valueDomainScale = $derived(
     scaleLinear(
       mode === 'stacked-percent'
-        ? [minValue < 0 ? -100 : 0, maxValue > 0 || minValue === 0 ? 100 : 0]
-        : [minValue, minValue === maxValue ? 1 : maxValue],
+        ? [minValue < 0 ? -100 : 0, maxValue > 0 ? 100 : 0]
+        : [minValue, maxValue],
       [0, 1],
     ).nice(6),
   )
@@ -256,7 +266,7 @@
   const plotHeight = $derived(
     Math.max(
       0,
-      containerHeight -
+      height -
         topGutter -
         categoryEdgeGutter -
         (showXAxis
@@ -271,8 +281,7 @@
   const categoryLabelY = $derived(
     plotHeight + Math.max(minValue < 0 ? 38 : 18, (xAxisFontSize ?? 14) + 4),
   )
-  const height = $derived(containerHeight)
-  const mobile = $derived(width > 0 && width <= 580)
+  const mobile = $derived(useMobileTicks(width))
   const tickCount = $derived(
     (mobile ? (horizontal ? mobileXTickCount : mobileYTickCount) : undefined) ??
       (horizontal && plotWidth < 260 ? 3 : 6),
@@ -376,12 +385,6 @@
     ].join('。'),
   )
 
-  function seriesColor(name: string) {
-    return Object.hasOwn(colors, name)
-      ? colors[name]
-      : 'var(--bar-chart-color, currentColor)'
-  }
-
   function estimatedLabelWidth(
     labels: readonly string[],
     fontSize = themeFontSize,
@@ -467,10 +470,7 @@
   >
     {#if showLegend}
       <Legend
-        items={series.map((name) => ({
-          label: name,
-          color: seriesColor(name),
-        }))}
+        {items}
         active={hoveredSeries ?? hovered?.bar.series}
         onhover={(name) => {
           hoveredSeries = name
@@ -480,11 +480,7 @@
     {#if axisLabel && !horizontal}
       <p class="axis-label">{axisLabel}</p>
     {/if}
-    <div
-      class="plot"
-      bind:clientWidth={width}
-      bind:clientHeight={containerHeight}
-    >
+    <div class="plot" bind:clientWidth={width} bind:clientHeight={height}>
       {#if width}
         <svg
           viewBox="0 0 {width} {height}"

@@ -1,7 +1,13 @@
 <script lang="ts">
   const clipId = $props.id()
   import { linearRegression } from './linear-regression.ts'
-  import { chartPalette } from '../../utils/graphic/colors.ts'
+  import {
+    chartSeries,
+    linearDomain,
+    nearestTick,
+    tickLabelWidth,
+    type AxisDomain,
+  } from '../../utils/graphic/scales.ts'
   import { verticalLabelParts } from '../../utils/text/vertical-label.ts'
   import { scaleLinear } from 'd3-scale'
   import AnnotationLine from '../chart/AnnotationLine.svelte'
@@ -78,8 +84,8 @@
     tooltipYLabel?: string
     tooltipSwatch?: boolean
     yLabelHorizontalTexts?: readonly string[]
-    xDomain?: [number | undefined, number | undefined]
-    yDomain?: [number | undefined, number | undefined]
+    xDomain?: AxisDomain
+    yDomain?: AxisDomain
     xTickCount?: number
     yTickCount?: number
     formatX?: (value: number) => string
@@ -94,56 +100,35 @@
   const points = $derived(
     data.filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y)),
   )
-  const items = $derived(
-    [...new Set(points.map((p) => p.series))].map((series, i) => ({
-      label: series,
-      color: colors[series] ?? chartPalette[i % chartPalette.length],
-    })),
+  const { items, color } = $derived(
+    chartSeries({ names: points.map((point) => point.series), colors }),
   )
-  const color = (series: string) =>
-    items.find((item) => item.label === series)?.color
-  function domain(
-    values: number[],
-    explicit?: [number | undefined, number | undefined],
-  ): [number, number] {
-    const lo = explicit?.[0] ?? Math.min(0, ...values)
-    const hi = explicit?.[1] ?? Math.max(0, ...values)
-    return lo === hi ? [lo, lo + 1] : [lo, hi]
-  }
+  const xExtent = $derived(
+    linearDomain(
+      points.map((p) => p.x),
+      xDomain,
+    ),
+  )
+  const yExtent = $derived(
+    linearDomain(
+      [...points.map((p) => p.y), ...annotations.map((a) => a.value)],
+      yDomain,
+    ),
+  )
   const yScale = $derived(
-    scaleLinear()
-      .domain(
-        domain(
-          [...points.map((p) => p.y), ...annotations.map((a) => a.value)],
-          yDomain,
-        ),
-      )
-      .range([Math.max(8, height - (showXAxis ? 26 : 8)), 10]),
+    scaleLinear(yExtent, [Math.max(8, height - (showXAxis ? 26 : 8)), 10]),
   )
   const yTicks = $derived(yScale.ticks(yTickCount))
   const left = $derived(
-    showYAxis
-      ? Math.max(12, ...yTicks.map((t) => formatY(t).length * 8 + 8))
-      : 8,
+    showYAxis ? Math.max(12, tickLabelWidth(yTicks, formatY) + 8) : 8,
   )
   const xScale = $derived(
-    scaleLinear()
-      .domain(
-        domain(
-          points.map((p) => p.x),
-          xDomain,
-        ),
-      )
-      .range([left, Math.max(left, width - 22)]),
+    scaleLinear(xExtent, [left, Math.max(left, width - 22)]),
   )
   const xTicks = $derived(xScale.ticks(xTickCount))
+  const focusedX = $derived(hovered && nearestTick(xTicks, hovered.x))
+  const focusedY = $derived(hovered && nearestTick(yTicks, hovered.y))
   const trend = $derived(linearRegression(points))
-  function nearest(ticks: number[], value: number) {
-    return ticks.reduce(
-      (a, b) => (Math.abs(b - value) < Math.abs(a - value) ? b : a),
-      ticks[0],
-    )
-  }
 </script>
 
 <div class="chart" class:plain={!chartBackdrop} bind:this={chart}>
@@ -183,12 +168,8 @@
                 (formatX(hovered.x).length + formatX(tick).length) * 4 + 6
                 ? 'hidden'
                 : undefined}
-              class:dimmed={hoverFocusXAxis &&
-                !!hovered &&
-                tick !== nearest(xTicks, hovered.x)}
-              class:focused={hoverFocusXAxis &&
-                !!hovered &&
-                tick === nearest(xTicks, hovered.x)}
+              class:dimmed={hoverFocusXAxis && !!hovered && tick !== focusedX}
+              class:focused={hoverFocusXAxis && !!hovered && tick === focusedX}
               x={xScale(tick)}
               y={height - 5}
               text-anchor="middle">{formatX(tick)}</text
@@ -200,12 +181,8 @@
               Math.abs(yScale(tick) - yScale(hovered.y)) < 18
                 ? 'hidden'
                 : undefined}
-              class:dimmed={hoverFocusYAxis &&
-                !!hovered &&
-                tick !== nearest(yTicks, hovered.y)}
-              class:focused={hoverFocusYAxis &&
-                !!hovered &&
-                tick === nearest(yTicks, hovered.y)}
+              class:dimmed={hoverFocusYAxis && !!hovered && tick !== focusedY}
+              class:focused={hoverFocusYAxis && !!hovered && tick === focusedY}
               x={left - 8}
               y={yScale(tick)}
               text-anchor="end"

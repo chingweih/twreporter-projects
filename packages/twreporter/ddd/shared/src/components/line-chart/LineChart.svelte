@@ -1,7 +1,14 @@
 <script lang="ts">
   const gradientId = $props.id()
   import { textReplace } from '../../utils/text/text-replace.ts'
-  import { chartPalette } from '../../utils/graphic/colors.ts'
+  import {
+    chartSeries,
+    useMobileTicks,
+    linearDomain,
+    nearestTick,
+    tickLabelWidth,
+    type AxisDomain,
+  } from '../../utils/graphic/scales.ts'
   import { verticalLabelParts } from '../../utils/text/vertical-label.ts'
   import { scaleLinear } from 'd3-scale'
   import AnnotationLine from '../chart/AnnotationLine.svelte'
@@ -89,7 +96,7 @@
     yLabel?: string
     yLabelHorizontalTexts?: readonly string[]
     xDomain?: [number, number]
-    yDomain?: [number | undefined, number | undefined]
+    yDomain?: AxisDomain
     xTickCount?: number
     mobileXTickCount?: number
     mobileYTickCount?: number
@@ -129,12 +136,8 @@
   function labelFor(point: Pick<PlottedPoint, 'value' | 'valueLabel'>) {
     return point.valueLabel ?? formatValue(point.value)
   }
-  const series = $derived([...new Set(validData.map((point) => point.series))])
-  const items = $derived(
-    series.map((name, index) => ({
-      label: name,
-      color: colors[name] ?? chartPalette[index % chartPalette.length],
-    })),
+  const { items, color: seriesColor } = $derived(
+    chartSeries({ names: validData.map((point) => point.series), colors }),
   )
   const groups = $derived(
     items.map((item) => ({
@@ -173,34 +176,24 @@
     xDomain ??
       (xValues.length ? [xValues[0], xValues[xValues.length - 1]] : [0, 1]),
   )
-  const yExtent = $derived([
-    yDomain?.[0] ??
-      Math.min(
-        0,
+  const yExtent = $derived(
+    linearDomain(
+      [
         ...validData.map((point) => point.value),
         ...annotations.map((a) => a.value),
-      ),
-    yDomain?.[1] ??
-      Math.max(
-        0,
-        ...validData.map((point) => point.value),
-        ...annotations.map((a) => a.value),
-      ),
-  ])
-  const yScale = $derived(
-    scaleLinear()
-      .domain(
-        yExtent[0] === yExtent[1] ? [yExtent[0], yExtent[0] + 1] : yExtent,
-      )
-      .range([
-        Math.max(0, height - (showXAxis ? 26 : 4)),
-        valueTitle ? 46 : showValue ? 26 : 10,
-      ]),
-  )
-  const yTicks = $derived(
-    yScale.ticks(
-      width > 0 && width <= 580 ? (mobileYTickCount ?? yTickCount) : yTickCount,
+      ],
+      yDomain,
     ),
+  )
+  const yScale = $derived(
+    scaleLinear(yExtent, [
+      Math.max(0, height - (showXAxis ? 26 : 4)),
+      valueTitle ? 46 : showValue ? 26 : 10,
+    ]),
+  )
+  const mobile = $derived(useMobileTicks(width))
+  const yTicks = $derived(
+    yScale.ticks(mobile ? (mobileYTickCount ?? yTickCount) : yTickCount),
   )
   const valueLabelPositions = $derived.by(() => {
     const positions = new Map<(typeof validData)[number], number>()
@@ -227,9 +220,7 @@
         ? validData.map((point) => labelFor(point).length * 4)
         : []),
       showXAxis ? formatX(xExtent[0]).length * 4 : 0,
-      ...(showYAxis
-        ? yTicks.map((tick) => formatValue(tick).length * 8 + 8)
-        : []),
+      showYAxis && yTicks.length ? tickLabelWidth(yTicks, formatValue) + 8 : 0,
     ),
   )
   const right = $derived(
@@ -254,9 +245,7 @@
       )
       .range([left, Math.max(left, width - right)]),
   )
-  const mobileTickCount = $derived(
-    width > 0 && width <= 580 ? mobileXTickCount : undefined,
-  )
+  const mobileTickCount = $derived(mobile ? mobileXTickCount : undefined)
   const mobileTickIndices = $derived.by(() => {
     if (mobileTickCount === undefined) return undefined
     const count = Math.min(xValues.length, Math.max(2, mobileTickCount))
@@ -293,18 +282,11 @@
   const focused = $derived(
     active ?? (hovered?.rows ? undefined : (hovered?.series ?? hoveredLine)),
   )
-  function focusedYTick(tick: number) {
-    return (hovered?.rows ?? (hovered ? [hovered] : [])).some(
-      (point) =>
-        yTicks.reduce(
-          (closest, candidate) =>
-            Math.abs(candidate - point.value) < Math.abs(closest - point.value)
-              ? candidate
-              : closest,
-          yTicks[0],
-        ) === tick,
-    )
-  }
+  const focusedYTicks = $derived(
+    (hovered?.rows ?? (hovered ? [hovered] : [])).map((point) =>
+      nearestTick(yTicks, point.value),
+    ),
+  )
   function hoverTick(tick: number, position: TooltipPosition) {
     const rows = validData.filter((point) => point.x === tick)
     if (!rows.length) {
@@ -407,7 +389,7 @@
             />
             {#each yTicks as tick}
               <text
-                class:axis-focused={focusedYTick(tick)}
+                class:axis-focused={focusedYTicks.includes(tick)}
                 class:axis-focus-disabled={!hoverFocusYAxis}
                 class="axis-tick"
                 x={left - 8}
@@ -677,7 +659,7 @@
   <TooltipOverlay {...hovered.position} boundary={chart} title={formatX(pointX)}
     ><TooltipRows
       rows={(hovered.rows ?? [hovered]).map((row) => {
-        const color = items.find((item) => item.label === row.series)?.color
+        const color = seriesColor(row.series)
         if (row.tooltip) return { label: row.tooltip, color }
         const name = tooltipLabel
           ? tooltipLabel(row.series, pointX)
