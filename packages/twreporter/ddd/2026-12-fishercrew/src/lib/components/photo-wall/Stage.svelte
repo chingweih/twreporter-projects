@@ -2,8 +2,8 @@
   import {
     sampleImage,
     type ImageMask,
-  } from '@lab-reporter/ddd-shared/utils/image-wrap.ts'
-  import { breakpoints } from '@lab-reporter/ddd-shared/utils/media-query.ts'
+  } from '@lab-reporter/ddd-shared/utils/text/image-wrap.ts'
+  import { breakpoints } from '@lab-reporter/ddd-shared/utils/browser/media-query.ts'
   import { SvelteMap } from 'svelte/reactivity'
   import Controls from './Controls.svelte'
   import StageText from './StageText.svelte'

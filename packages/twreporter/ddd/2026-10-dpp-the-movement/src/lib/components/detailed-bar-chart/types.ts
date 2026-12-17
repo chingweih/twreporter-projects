@@ -2,7 +2,7 @@ import { z } from 'zod'
 import {
   colorSchema,
   createShellConfigSchema,
-} from '@lab-reporter/ddd-shared/components/shared/types.ts'
+} from '@lab-reporter/ddd-shared/components/layout/config.ts'
 import defaultConfig from '../../../../public/detailed-bar-chart.json' with { type: 'json' }
 
 export const detailedBarChartConfigSchema = createShellConfigSchema(

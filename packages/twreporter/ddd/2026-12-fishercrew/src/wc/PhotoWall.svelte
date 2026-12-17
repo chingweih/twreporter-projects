@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { ComponentProps } from '@lab-reporter/ddd-shared/components/types.ts'
-  import { createGraphic } from '@lab-reporter/ddd-shared/utils/graphic-data.svelte.ts'
+  import { createGraphic } from '@lab-reporter/ddd-shared/utils/graphic/graphic-data.svelte.ts'
   import Stage from '../lib/components/photo-wall/Stage.svelte'
   import { photoWallConfigSchema } from '../lib/components/photo-wall/types.ts'
 

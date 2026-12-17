@@ -4,11 +4,11 @@ import {
   imageIntervals,
   sampleImage,
   type ImageMask,
-} from '@lab-reporter/ddd-shared/utils/image-wrap.ts'
+} from '@lab-reporter/ddd-shared/utils/text/image-wrap.ts'
 import {
   getBreakpoint,
   resolveResponsiveValue,
-} from '@lab-reporter/ddd-shared/utils/media-query.ts'
+} from '@lab-reporter/ddd-shared/utils/browser/media-query.ts'
 
 const IMAGE_PADDING = 20
 const EDITOR_Z_INDEX = '2147483647'

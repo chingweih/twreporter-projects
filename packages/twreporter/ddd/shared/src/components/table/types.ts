@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { shellConfigFields } from '../shared/types.ts'
+import { shellConfigFields } from '../layout/config.ts'
 
 export const columnAlignmentSchema = z.enum(['left', 'right', 'center'])
 

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { themeToStyle } from '../../../config/theme.ts'
-  import { fontFamily } from '../../utils/fonts.ts'
+  import { fontFamily } from '../../utils/text/fonts.ts'
   import KaraokePath from './KaraokePath.svelte'
   import { cueProgress } from './timing.ts'
   import type { Captions, KaraokeConfig } from './types.ts'

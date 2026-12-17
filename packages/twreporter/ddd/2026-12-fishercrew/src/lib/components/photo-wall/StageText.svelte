@@ -4,13 +4,13 @@
     prepareWithSegments,
     type LayoutCursor,
   } from '@chenglou/pretext'
-  import { fontFamily } from '@lab-reporter/ddd-shared/utils/fonts.ts'
+  import { fontFamily } from '@lab-reporter/ddd-shared/utils/text/fonts.ts'
   import {
     imageIntervals,
     subtractIntervals,
     type ImageMask,
-  } from '@lab-reporter/ddd-shared/utils/image-wrap.ts'
-  import { trackFontLoads } from '@lab-reporter/ddd-shared/utils/text-layout.ts'
+  } from '@lab-reporter/ddd-shared/utils/text/image-wrap.ts'
+  import { trackFontLoads } from '@lab-reporter/ddd-shared/utils/text/text-layout.ts'
   import type { Box, TextBlock } from './types.ts'
 
   const {

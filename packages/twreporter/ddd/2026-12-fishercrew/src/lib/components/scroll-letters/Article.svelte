@@ -1,6 +1,6 @@
 <script lang="ts">
-  import ArticleSegments from '@lab-reporter/ddd-shared/components/shared/ArticleSegments.svelte'
-  import { breakpoints } from '@lab-reporter/ddd-shared/utils/media-query.ts'
+  import ArticleSegments from '@lab-reporter/ddd-shared/components/article/ArticleSegments.svelte'
+  import { breakpoints } from '@lab-reporter/ddd-shared/utils/browser/media-query.ts'
   import { tick, untrack } from 'svelte'
   import { cubicInOut } from 'svelte/easing'
   import { MediaQuery } from 'svelte/reactivity'

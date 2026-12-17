@@ -1,7 +1,7 @@
 import { existsSync, globSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
-import { fontUrl } from '../src/utils/fonts.ts'
+import { fontUrl } from '../src/utils/text/fonts.ts'
 import type { StorybookConfig } from '@storybook/svelte-vite'
 
 const require = createRequire(import.meta.url)

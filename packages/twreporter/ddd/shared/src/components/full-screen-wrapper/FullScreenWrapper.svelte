@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { ComponentPropsWithChildren } from '../types'
-  import { fullScreenWrapperConfigSchema } from './types'
+  import type { ComponentPropsWithChildren } from '../types.ts'
+  import { fullScreenWrapperConfigSchema } from './types.ts'
   import {
     createWrapperController,
     type WrapperController,

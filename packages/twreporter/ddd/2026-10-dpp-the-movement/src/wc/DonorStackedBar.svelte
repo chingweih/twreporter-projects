@@ -1,12 +1,12 @@
 <script lang="ts">
-  import { resolveShellRatio } from '@lab-reporter/ddd-shared/utils/shell-ratio.ts'
+  import { resolveShellRatio } from '@lab-reporter/ddd-shared/utils/graphic/shell-ratio.ts'
   import { flip } from 'svelte/animate'
   import { MediaQuery } from 'svelte/reactivity'
   import type { ComponentProps } from '@lab-reporter/ddd-shared/components/types.ts'
-  import Shell from '@lab-reporter/ddd-shared/components/shared/Shell.svelte'
-  import Tooltip from '@lab-reporter/ddd-shared/components/shared/Tooltip.svelte'
-  import { createNumberFormatter } from '@lab-reporter/ddd-shared/utils/format.ts'
-  import { createGraphic } from '@lab-reporter/ddd-shared/utils/graphic-data.svelte.ts'
+  import Shell from '@lab-reporter/ddd-shared/components/layout/Shell.svelte'
+  import Tooltip from '@lab-reporter/ddd-shared/components/tooltip/Tooltip.svelte'
+  import { createNumberFormatter } from '@lab-reporter/ddd-shared/utils/text/format.ts'
+  import { createGraphic } from '@lab-reporter/ddd-shared/utils/graphic/graphic-data.svelte.ts'
   import { buildDonorStackedBar } from '../lib/components/donor-stacked-bar/data.ts'
   import { donorStackedBarConfigSchema } from '../lib/components/donor-stacked-bar/types.ts'
 

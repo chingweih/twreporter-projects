@@ -1,5 +1,5 @@
 <script lang="ts">
-  import ChipSelector from '@lab-reporter/ddd-shared/components/shared/ChipSelector.svelte'
+  import ChipSelector from '@lab-reporter/ddd-shared/components/controls/ChipSelector.svelte'
   import { createMultiHotkeyChordHandler } from '@tanstack/hotkeys'
   import {
     DEFAULT_HIGHLIGHT_HEIGHT,

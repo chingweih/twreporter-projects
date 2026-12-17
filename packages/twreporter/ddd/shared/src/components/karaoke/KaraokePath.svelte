@@ -16,7 +16,7 @@
     pathToString,
     transformPath,
   } from 'svg-path-commander/util'
-  import { trackFontLoads } from '../../utils/text-layout.ts'
+  import { trackFontLoads } from '../../utils/text/text-layout.ts'
   import { cueProgress } from './timing.ts'
   import type { Captions } from './types.ts'
 

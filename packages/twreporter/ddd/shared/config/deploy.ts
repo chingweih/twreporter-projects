@@ -1,7 +1,7 @@
 import { existsSync, readdirSync } from 'node:fs'
 import { basename, join, posix, relative, sep } from 'node:path'
 import { Storage } from '@google-cloud/storage'
-import { withComponentVersion } from '../src/utils/component-name.ts'
+import { withComponentVersion } from '../src/utils/graphic/component-name.ts'
 import type { ComponentConfig } from './vite.ts'
 
 const immutable = 'public, max-age=31536000, immutable'

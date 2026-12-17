@@ -1,19 +1,19 @@
 <script lang="ts">
-  import { resolveShellRatio } from '@lab-reporter/ddd-shared/utils/shell-ratio.ts'
+  import { resolveShellRatio } from '@lab-reporter/ddd-shared/utils/graphic/shell-ratio.ts'
   import { getContext } from 'svelte'
   import { innerHeight } from 'svelte/reactivity/window'
   import { citySelection } from '../../city-selection.svelte.ts'
-  import Shell from '@lab-reporter/ddd-shared/components/shared/Shell.svelte'
-  import { createGraphic } from '@lab-reporter/ddd-shared/utils/graphic-data.svelte.ts'
-  import { followTwreporterHeader } from '@lab-reporter/ddd-shared/utils/site-header.ts'
+  import Shell from '@lab-reporter/ddd-shared/components/layout/Shell.svelte'
+  import { createGraphic } from '@lab-reporter/ddd-shared/utils/graphic/graphic-data.svelte.ts'
+  import { followTwreporterHeader } from '@lab-reporter/ddd-shared/utils/browser/site-header.ts'
   import { mobile } from './media-query.ts'
   import type { ExplorerProps } from './types.ts'
   import { readPolicies } from './data.ts'
-  import FilterTabs from '@lab-reporter/ddd-shared/components/shared/FilterTabs.svelte'
+  import FilterTabs from '@lab-reporter/ddd-shared/components/controls/FilterTabs.svelte'
   import CandidateCards from './CandidateCards.svelte'
   import CityComparison from './CityComparison.svelte'
   import StickySummary from './StickySummary.svelte'
-  import EditableText from '@lab-reporter/ddd-shared/components/shared/EditableText.svelte'
+  import EditableText from '@lab-reporter/ddd-shared/components/editor/EditableText.svelte'
   import {
     cardExplorerGraphic,
     type CardExplorerGraphic,

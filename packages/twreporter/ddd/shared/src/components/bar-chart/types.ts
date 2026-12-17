@@ -1,20 +1,107 @@
 import { z } from 'zod'
 import defaults from '../../../public/bar-chart/defaults.json' with { type: 'json' }
-import {
-  barChartAnnotationSchema,
-  barChartBackdropSchema,
-  barChartGapSchema,
-  barChartGroupGapSchema,
-  barChartXAxisSchema,
-  barChartShowValuesSchema,
-  barChartShowTotalsSchema,
-  barChartValuePositionSchema,
-  barChartAxisFontSizeSchema,
-  barChartModeSchema,
-  barChartOrientationSchema,
-  colorSchema,
-  createShellConfigSchema,
-} from '../shared/types.ts'
+import { colorSchema, createShellConfigSchema } from '../layout/config.ts'
+import { chartBackdropSchema, showXAxisSchema } from '../chart/config.ts'
+
+export const barChartModeSchema = z.enum([
+  'grouped',
+  'stacked',
+  'stacked-percent',
+])
+export type BarChartMode = z.infer<typeof barChartModeSchema>
+export const barChartGroupGapSchema = z.number().nonnegative().meta({
+  title: '組間距（px）',
+  description: '一般／分組圖各組之間的額外間距；堆疊圖不使用此設定。',
+})
+export const barChartValuePositionSchema = z
+  .enum(['left', 'center', 'outside', 'stretch'])
+  .optional()
+  .meta({
+    title: '數值位置',
+    'ui:enumNames': ['靠左', '置中', '外側', '兩端對齊（中間置中）'],
+    description: '留空時，堆疊圖置中，一般／分組圖放在外側。',
+  })
+export const barChartShowValuesSchema = z
+  .boolean()
+  .meta({ title: '顯示長條數值' })
+export const barChartShowTotalsSchema = z
+  .boolean()
+  .meta({ title: '顯示堆疊總值' })
+export const barChartAxisFontSizeSchema = z.number().min(8).max(48).optional()
+
+export const barChartGapSchema = z.number().nonnegative().meta({
+  title: '長條間距（px）',
+  description: '長條之間的像素間距；堆疊圖調整各組間距。空間不足時會縮小間距。',
+})
+
+export const barChartOrientationSchema = z.enum(['vertical', 'horizontal'])
+
+export const barChartAnnotationSchema = z
+  .object({
+    value: z.number().meta({ title: '數值' }),
+    label: z.string().trim().min(1).meta({ title: '標籤' }),
+  })
+  .meta({ 'ui:order': ['value', 'label'] })
+
+export type BarChartOrientation = z.infer<typeof barChartOrientationSchema>
+
+export type BarChartAnnotation = z.infer<typeof barChartAnnotationSchema>
+
+export type BarChartBar = {
+  axisValue?: number
+  series: string
+  value: number
+  valueLabel?: string
+  valuePosition?: 'left' | 'right' | 'center' | 'outside'
+  outsideValueLabel?: string
+  valueLabels?: readonly {
+    text: string
+    position: 'left' | 'right' | 'center' | 'outside'
+  }[]
+  label?: string
+}
+
+export type BarChartGroup = {
+  label?: string
+  emphasized?: boolean
+  gapAfter?: number
+  separatorAfter?: boolean
+  bars: readonly BarChartBar[]
+}
+
+export type BarChartProps = {
+  sortOrder?: 'original' | 'ascending' | 'descending'
+  sortBy?: string
+  hoverFocusXAxis?: boolean
+  hoverFocusYAxis?: boolean
+  showXGrid?: boolean
+  showTooltip?: boolean
+  xAxisPosition?: 'top' | 'bottom'
+  valueTicks?: readonly { value: number; label: string }[]
+  label: string
+  groups: readonly BarChartGroup[]
+  orientation?: BarChartOrientation
+  mode?: BarChartMode
+  chartBackdrop?: boolean
+  barGap?: number
+  groupGap?: number
+  showXAxis?: boolean
+  showValues?: boolean
+  valueSeries?: readonly string[]
+  valueTopN?: number
+  showTotals?: boolean
+  valuePosition?: 'left' | 'center' | 'outside' | 'stretch'
+  xAxisFontSize?: number
+  yAxisFontSize?: number
+  mobileXTickCount?: number
+  mobileYTickCount?: number
+  showLegend?: boolean
+  axisLabel?: string
+  colors?: Readonly<Record<string, string>>
+  annotations?: readonly BarChartAnnotation[]
+  valueSuffix?: string
+  formatValue?: (value: number) => string
+}
 
 const seriesColorSchema = z
   .object({
@@ -49,10 +136,10 @@ export const barChartConfigSchema = createShellConfigSchema(defaults)
     showLegend: z.boolean().default(defaults.showLegend).meta({
       title: '顯示圖例',
     }),
-    chartBackdrop: barChartBackdropSchema.default(defaults.chartBackdrop),
+    chartBackdrop: chartBackdropSchema.default(defaults.chartBackdrop),
     barGap: barChartGapSchema.default(defaults.barGap),
     groupGap: barChartGroupGapSchema.default(defaults.groupGap),
-    showXAxis: barChartXAxisSchema.default(defaults.showXAxis),
+    showXAxis: showXAxisSchema.default(defaults.showXAxis),
     hoverFocusXAxis: z
       .boolean()
       .default(true)
@@ -149,11 +236,3 @@ export const barChartConfigSchema = createShellConfigSchema(defaults)
   })
 
 export type BarChartConfig = z.infer<typeof barChartConfigSchema>
-
-export type {
-  BarChartAnnotation,
-  BarChartBar,
-  BarChartGroup,
-  BarChartOrientation,
-  BarChartProps,
-} from '../shared/types.ts'

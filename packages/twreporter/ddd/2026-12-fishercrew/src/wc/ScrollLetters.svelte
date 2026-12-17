@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { ComponentProps } from '@lab-reporter/ddd-shared/components/types.ts'
-  import { createGraphic } from '@lab-reporter/ddd-shared/utils/graphic-data.svelte.ts'
+  import { createGraphic } from '@lab-reporter/ddd-shared/utils/graphic/graphic-data.svelte.ts'
   import Article from '../lib/components/scroll-letters/Article.svelte'
   import Editor from '../lib/components/scroll-letters/Editor.svelte'
   import { scrollLettersConfigSchema } from '../lib/components/scroll-letters/types.ts'

@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { fontUrl, type FontKey } from '../../utils/fonts.ts'
-import { shellConfigFields } from '../shared/types.ts'
+import { fontUrl, type FontKey } from '../../utils/text/fonts.ts'
+import { shellConfigFields } from '../layout/config.ts'
 
 const captionsSchema = z.array(
   z.object({ start: z.number(), end: z.number(), text: z.string() }),

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { breakpoints } from '@lab-reporter/ddd-shared/utils/media-query.ts'
+  import { breakpoints } from '@lab-reporter/ddd-shared/utils/browser/media-query.ts'
   import { MediaQuery } from 'svelte/reactivity'
   import { scrollY } from 'svelte/reactivity/window'
   import {

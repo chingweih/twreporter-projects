@@ -2,7 +2,7 @@ import { resolve } from 'node:path'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import type { UserConfig } from 'vite'
 import { z } from 'zod'
-import { withComponentVersion } from '../src/utils/component-name.ts'
+import { withComponentVersion } from '../src/utils/graphic/component-name.ts'
 
 export type ComponentConfig = {
   entry: string
