@@ -1,5 +1,6 @@
 <script lang="ts">
   import { generateAssetUrls } from './asset-urls.ts'
+  import { publicUrl } from './public-url.ts'
   import type {
     ComponentAttributes,
     ComponentExtraProps,
@@ -35,10 +36,7 @@
     if (sources) {
       props.sources = JSON.stringify(
         Object.fromEntries(
-          Object.entries(sources).map(([id, url]) => [
-            id,
-            new URL(url, document.baseURI).href,
-          ]),
+          Object.entries(sources).map(([id, url]) => [id, publicUrl(url)]),
         ),
       )
     } else if (src !== undefined) {
