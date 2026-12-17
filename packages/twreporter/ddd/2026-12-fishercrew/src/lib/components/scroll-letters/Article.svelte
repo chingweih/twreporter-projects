@@ -232,10 +232,6 @@
     &.desktop {
       display: grid;
       grid-template-columns: 1fr 1fr;
-
-      .text {
-        padding-bottom: 50svh;
-      }
     }
   }
 
