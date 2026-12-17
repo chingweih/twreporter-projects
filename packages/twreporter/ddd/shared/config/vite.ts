@@ -1,7 +1,8 @@
 import { resolve } from 'node:path'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import type { UserConfig } from 'vite'
-import { z } from 'zod'
+import type { z } from 'zod'
+import { configJsonSchema } from '../src/utils/graphic/config-schema.ts'
 import { withComponentVersion } from '../src/utils/graphic/component-name.ts'
 
 export type ComponentConfig = {
@@ -57,7 +58,7 @@ export function createComponentConfig(
             type: 'asset',
             name: `${name}.schema.json`,
             source: JSON.stringify(
-              z.toJSONSchema(component.configSchema, { target: 'draft-07' }),
+              configJsonSchema(component.configSchema),
               null,
               2,
             ),

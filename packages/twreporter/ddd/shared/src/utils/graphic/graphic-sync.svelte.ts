@@ -1,5 +1,6 @@
 import { onMount } from 'svelte'
 import { z, type ZodType } from 'zod'
+import { configJsonSchema } from './config-schema.ts'
 import { listenForMessages } from '../browser/post-message.ts'
 
 export const GraphicSyncMessage = {
@@ -63,7 +64,13 @@ export function syncGraphic<Config>(
       },
     })
 
-    window.parent.postMessage({ type: GraphicSyncMessage.Ready }, '*')
+    window.parent.postMessage(
+      {
+        type: GraphicSyncMessage.Ready,
+        schema: configJsonSchema(configSchema),
+      },
+      '*',
+    )
     return unsubscribe
   })
 
