@@ -43,8 +43,12 @@ export function createStorybookConfig(
       <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
       <link rel="stylesheet" href="${fontUrl.default}" crossorigin="anonymous">
       <style>body { font-family: 'Roboto Slab', 'Noto Sans TC', sans-serif; }</style>`,
-    viteFinal(config) {
+    viteFinal(config, { configType }) {
       config.publicDir = false
+      // Vite skips its output directory when watching for rebuilt embeds in dist.
+      if (configType === 'DEVELOPMENT') {
+        config.build = { ...config.build, outDir: 'storybook-static' }
+      }
       const timestamp = globSync('components/**/*.js', {
         cwd: resolve(root, 'dist'),
       })
