@@ -2,6 +2,7 @@
   import { themeToStyle } from '../../../config/theme.ts'
   import { fontFamily } from '../../utils/fonts.ts'
   import KaraokePath from './KaraokePath.svelte'
+  import { cueProgress } from './timing.ts'
   import type { Captions, KaraokeConfig } from './types.ts'
 
   const { config }: { config: KaraokeConfig } = $props()
@@ -65,8 +66,12 @@
 
 {#snippet track(cues: Captions)}
   <p>
-    {#each cues as { start, text }}<span class:pending={currentTime <= start}
-        >{text}</span
+    {#each cues as cue}
+      {@const progress = cueProgress(cue, currentTime)}
+      <span
+        class:pending={progress === 0}
+        class:sweeping={progress > 0 && progress < 1}
+        style:--progress="{progress * 100}%">{cue.text}</span
       >{/each}
   </p>
 {/snippet}
@@ -245,12 +250,16 @@
     mix-blend-mode: plus-lighter;
   }
 
-  p span {
-    transition: opacity 0.2s;
-  }
-
   .pending {
     opacity: 0.3;
+  }
+
+  .sweeping {
+    mask-image: linear-gradient(
+      to right,
+      black var(--progress),
+      rgb(0 0 0 / 30%) 0
+    );
   }
 
   button {

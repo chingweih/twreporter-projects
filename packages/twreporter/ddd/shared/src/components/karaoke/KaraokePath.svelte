@@ -17,6 +17,7 @@
     transformPath,
   } from 'svg-path-commander/util'
   import { trackFontLoads } from '../../utils/text-layout.ts'
+  import { cueProgress } from './timing.ts'
   import type { Captions } from './types.ts'
 
   const {
@@ -33,15 +34,18 @@
 
   const id = $props.id()
   let width = $state(0)
+  const spans: SVGTSpanElement[] = $state([])
 
   const text = $derived(cues.map((cue) => cue.text).join(''))
   const cueRanges = $derived.by(() => {
     let to = 0
-    return cues.map(({ start, text }) => {
-      const from = to
-      to += text.length
-      return { start, from, to }
-    })
+    return cues
+      .filter((cue) => cue.text.length > 0)
+      .map(({ start, end, text }) => {
+        const from = to
+        to += text.length
+        return { start, end, from, to }
+      })
   })
   const prepared = $derived.by(() => {
     trackFontLoads()
@@ -86,12 +90,19 @@
         y: top - box.y * scale,
         pieces: cueRanges
           .filter((cue) => cue.from < to && cue.to > from)
-          .map((cue) => ({
-            start: cue.start,
-            text: text
-              .slice(Math.max(cue.from, from), Math.min(cue.to, to))
-              .replaceAll('\n', ''),
-          })),
+          .map((cue) => {
+            const left = Math.max(cue.from, from)
+            const right = Math.min(cue.to, to)
+            // A wrapped cue continues on the next path at the same pace.
+            const timePerUnit = (cue.end - cue.start) / (cue.to - cue.from)
+            return {
+              from: left,
+              gradientId: `${id}-cue-${left}`,
+              start: cue.start + (left - cue.from) * timePerUnit,
+              end: cue.end - (cue.to - right) * timePerUnit,
+              text: text.slice(left, right).replaceAll('\n', ''),
+            }
+          }),
       })
       bottom = top + box.height * scale
       top = bottom + fontSize * lineHeight
@@ -113,11 +124,36 @@
         <path id={line.id} d={line.d} />
         <text
           ><textPath href="#{line.id}"
-            >{#each line.pieces as piece, index (index)}<tspan
+            >{#each line.pieces as piece (piece.from)}<tspan
+                bind:this={spans[piece.from]}
+                fill={currentTime > piece.start && currentTime < piece.end
+                  ? `url(#${piece.gradientId}) currentColor`
+                  : 'currentColor'}
                 class:pending={currentTime <= piece.start}>{piece.text}</tspan
               >{/each}</textPath
           ></text
         >
+        {#each line.pieces as piece}
+          {#if currentTime > piece.start && currentTime < piece.end}
+            {@const box = spans[piece.from]?.getBBox()}
+            {@const progress = cueProgress(piece, currentTime)}
+            {#if box}
+              <linearGradient
+                id={piece.gradientId}
+                gradientUnits="userSpaceOnUse"
+                x1={box.x}
+                x2={box.x + box.width}
+              >
+                <stop offset={progress} stop-color="currentColor" />
+                <stop
+                  offset={progress}
+                  stop-color="currentColor"
+                  stop-opacity="0.3"
+                />
+              </linearGradient>
+            {/if}
+          {/if}
+        {/each}
       </g>
     {/each}
   </svg>
@@ -137,10 +173,6 @@
     fill: currentColor;
     white-space: pre;
     mix-blend-mode: plus-lighter;
-  }
-
-  tspan {
-    transition: fill-opacity 0.2s;
   }
 
   .pending {

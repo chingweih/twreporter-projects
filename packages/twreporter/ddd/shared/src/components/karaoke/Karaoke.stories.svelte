@@ -5,15 +5,14 @@
   import KaraokeElement from './Karaoke.wc.svelte'
   import { karaokeConfig, type Captions, type KaraokeConfig } from './types.ts'
 
-  const graphemes = new Intl.Segmenter('zh-TW', { granularity: 'grapheme' })
+  const sentences = new Intl.Segmenter('zh-TW', { granularity: 'sentence' })
 
   function timed(text: string, from: number, to: number): Captions {
-    const parts = Array.from(graphemes.segment(text), ({ segment }) => segment)
-    const step = (to - from) / parts.length
-    return parts.map((part, index) => ({
-      start: from + index * step,
-      end: from + (index + 1) * step,
-      text: part,
+    const timePerUnit = (to - from) / text.length
+    return Array.from(sentences.segment(text), ({ segment, index }) => ({
+      start: from + index * timePerUnit,
+      end: from + (index + segment.length) * timePerUnit,
+      text: segment,
     }))
   }
 
