@@ -118,7 +118,7 @@ export const Graph: Lists.Graph = list({
           ui: {
             label: '預設元件',
             views: './lists/views/graph-presets',
-            createView: { fieldMode: 'hidden' },
+            createView: { fieldMode: 'edit' },
             itemView: { fieldMode: 'read' },
             listView: { fieldMode: 'hidden' },
           },

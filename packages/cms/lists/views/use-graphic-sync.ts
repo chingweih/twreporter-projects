@@ -1,6 +1,7 @@
 import type { controller as jsonController } from '@keystone-6/core/fields/types/json/views'
 import type { controller as textController } from '@keystone-6/core/fields/types/text/views'
 import type { FieldProps } from '@keystone-6/core/types'
+import { deepEquals } from '@rjsf/utils'
 import { atom, useStore } from 'jotai'
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { z } from 'zod'
@@ -22,7 +23,7 @@ const configWriterAtom = atom<{
   onChange: NonNullable<FieldProps<typeof jsonController>['onChange']>
 } | null>(null)
 const sourcesWriterAtom = atom<typeof configWriterAtom.init>(null)
-export const schemaWriterAtom = atom<typeof configWriterAtom.init>(null)
+const schemaWriterAtom = atom<typeof configWriterAtom.init>(null)
 export const previewUrlWriterAtom = atom<typeof configWriterAtom.init>(null)
 const writers = {
   config: configWriterAtom,
@@ -32,7 +33,10 @@ const writers = {
 }
 
 const messageSchema = z.union([
-  z.object({ type: z.literal(GraphicMessageType.Ready) }),
+  z.object({
+    type: z.literal(GraphicMessageType.Ready),
+    schema: jsonObjectSchema.optional(),
+  }),
   z.object({
     type: z.literal(GraphicMessageType.Update),
     field: z.literal('config'),
@@ -119,11 +123,13 @@ export function useGraphicPreviewSync({
   const graphId = useGraphicSync('previewUrl', {
     itemValue,
     onChange: onChange
-      ? (url) =>
+      ? (url) => {
           onChange({
             ...value,
             inner: { kind: 'value', value: url },
           })
+          loadPreview(url)
+        }
       : undefined,
   })
   const [iframe, setIframe] = useState<HTMLIFrameElement | null>(null)
@@ -149,10 +155,42 @@ export function useGraphicPreviewSync({
         : value.initial.prev
       : currentUrl
   const [loaded, setLoaded] = useState(() => ({
-    url: normalizeGraphicPreviewUrl(savedUrl, itemValue),
+    url: savedUrl,
     revision: 0,
     ready: false,
   }))
+
+  function loadPreview(url: string) {
+    setLoaded((current) => ({
+      url,
+      revision: current.revision + 1,
+      ready: false,
+    }))
+  }
+
+  // Keystone resets field values without remounting the preview.
+  if (currentUrl === savedUrl && loaded.url !== savedUrl) loadPreview(savedUrl)
+
+  const sendState = useEffectEvent((origin: string) => {
+    lastState.current = stateJson
+    iframe?.contentWindow?.postMessage(
+      { type: GraphicMessageType.Set, state },
+      origin,
+    )
+  })
+
+  function updateSchema(schema?: z.infer<typeof jsonObjectSchema>) {
+    if (!schema) return
+    const writer = store.get(schemaWriterAtom)
+    if (writer?.graphId !== graphId) return
+    const saved = decodeJson(
+      String(itemValue.schema ?? ''),
+      jsonObjectSchema,
+      null,
+    )
+    if (!deepEquals(schema, saved))
+      writer.onChange(JSON.stringify(schema, null, 2))
+  }
 
   const receiveMessage = useEffectEvent((event: MessageEvent) => {
     if (event.origin !== origin || event.source !== iframe?.contentWindow)
@@ -162,11 +200,8 @@ export function useGraphicPreviewSync({
     const message = result.data
 
     if (message.type === GraphicMessageType.Ready) {
-      lastState.current = stateJson
-      iframe?.contentWindow?.postMessage(
-        { type: GraphicMessageType.Set, state },
-        origin,
-      )
+      updateSchema(message.schema)
+      sendState(origin)
       setLoaded((current) => ({ ...current, ready: true }))
       return
     }
@@ -192,24 +227,18 @@ export function useGraphicPreviewSync({
 
   useEffect(() => {
     if (!origin || !loaded.ready || stateJson === lastState.current) return
-    lastState.current = stateJson
-    iframe?.contentWindow?.postMessage(
-      { type: GraphicMessageType.Set, state },
-      origin,
-    )
-  }, [iframe, origin, loaded.ready, state, stateJson])
+    sendState(origin)
+  }, [origin, loaded.ready, stateJson])
 
   return {
     graphId,
     iframe,
     setIframe,
-    loaded,
+    loaded: {
+      ...loaded,
+      url: normalizeGraphicPreviewUrl(loaded.url, itemValue),
+    },
     currentUrl,
-    loadPreview: () =>
-      setLoaded((current) => ({
-        url: normalizeGraphicPreviewUrl(currentUrl, itemValue),
-        revision: current.revision + 1,
-        ready: false,
-      })),
+    loadPreview: () => loadPreview(currentUrl),
   }
 }

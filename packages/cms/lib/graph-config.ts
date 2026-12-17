@@ -29,6 +29,8 @@ export function extractUiSchema(
     const property = jsonObjectSchema.safeParse(value)
     if (property.success) uiSchema[name] = extractUiSchema(property.data)
   }
+  const variants = z.array(jsonObjectSchema).safeParse(schema.oneOf)
+  if (variants.success) uiSchema.oneOf = variants.data.map(extractUiSchema)
   const items = jsonObjectSchema.safeParse(schema.items)
   if (items.success) {
     const itemUiSchema = extractUiSchema(items.data)
