@@ -1,6 +1,8 @@
 export type Interval = [number, number]
 
 const ALPHA_THRESHOLD = 32
+const rgbaChannels = 4
+const alphaIndex = rgbaChannels - 1
 
 export function sampleImage(image: HTMLImageElement) {
   const canvas = document.createElement('canvas')
@@ -18,7 +20,7 @@ export function sampleImage(image: HTMLImageElement) {
       context.drawImage(image, 0, 0, sampleWidth, sampleHeight)
       const { data } = context.getImageData(0, 0, sampleWidth, sampleHeight)
       // Opaque photos only need their dimensions.
-      for (let i = 3; i < data.length; i += 4) {
+      for (let i = alphaIndex; i < data.length; i += rgbaChannels) {
         if (data[i] <= ALPHA_THRESHOLD) {
           pixels = data
           break
@@ -54,7 +56,8 @@ export function imageIntervals(
   for (let column = 0; column < sampleWidth; column++) {
     let opaque = false
     for (let row = first; row <= last; row++) {
-      if (pixels[(row * sampleWidth + column) * 4 + 3] > ALPHA_THRESHOLD) {
+      const pixelStart = (row * sampleWidth + column) * rgbaChannels
+      if (pixels[pixelStart + alphaIndex] > ALPHA_THRESHOLD) {
         opaque = true
         break
       }

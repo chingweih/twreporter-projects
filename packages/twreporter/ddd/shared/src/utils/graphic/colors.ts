@@ -1,12 +1,14 @@
+import { rgb } from 'd3-color'
 import type { Color } from '../../components/layout/config.ts'
 
+const lumaWeights = { red: 0.2126, green: 0.7152, blue: 0.0722 } as const
+const darkLumaThreshold = 140
+
 export function isDarkColor(color: Color) {
-  return (
-    0.2126 * parseInt(color.slice(1, 3), 16) +
-      0.7152 * parseInt(color.slice(3, 5), 16) +
-      0.0722 * parseInt(color.slice(5, 7), 16) <
-    140
-  )
+  const { r, g, b } = rgb(color)
+  const luma =
+    r * lumaWeights.red + g * lumaWeights.green + b * lumaWeights.blue
+  return luma < darkLumaThreshold
 }
 
 export const chartPalette = [
