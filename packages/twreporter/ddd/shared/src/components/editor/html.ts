@@ -1,12 +1,17 @@
+import { isInlineCsv, isInlineJson } from '../../utils/graphic/inputs.ts'
 import type { ComponentAttributes } from '../types.ts'
 
 export function serializeHTMLAttr(attributes: ComponentAttributes) {
   return Object.entries(attributes)
     .map(([name, value]) => {
-      const text =
-        (name === 'src' || name === 'config') && value
-          ? new URL(String(value), document.baseURI).href
-          : String(value)
+      let text = String(value)
+      if (
+        text &&
+        ((name === 'src' && !isInlineCsv(text)) ||
+          (name === 'config' && !isInlineJson(text)))
+      ) {
+        text = new URL(text, document.baseURI).href
+      }
       const escaped = text
         .replace(/&/g, '&amp;')
         .replace(/"/g, '&quot;')

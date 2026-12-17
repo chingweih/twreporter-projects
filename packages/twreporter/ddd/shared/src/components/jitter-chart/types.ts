@@ -81,6 +81,7 @@ export const jitterChartConfigSchema = createChartConfigSchema(
   },
   '數值軸',
 )
+export type JitterChartConfigInput = z.input<typeof jitterChartConfigSchema>
 export type JitterChartConfig = z.infer<typeof jitterChartConfigSchema>
 
 export type JitterPoint = {

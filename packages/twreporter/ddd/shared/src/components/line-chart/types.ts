@@ -79,4 +79,5 @@ export const lineChartConfigSchema = createChartConfigSchema('折線圖設定', 
     .optional()
     .meta({ title: '手機 Y 軸刻度數量', viewport: 'mobile' }),
 })
+export type LineChartConfigInput = z.input<typeof lineChartConfigSchema>
 export type LineChartConfig = z.infer<typeof lineChartConfigSchema>

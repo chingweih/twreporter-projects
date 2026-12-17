@@ -15,9 +15,11 @@
   import {
     scatterChartConfigSchema,
     type ScatterChartConfig,
+    type ScatterChartConfigInput,
   } from '../../components/scatter-chart/types.ts'
 
-  const { src, config, ratio }: ComponentProps = $props()
+  const { src, config, ratio }: ComponentProps<ScatterChartConfigInput> =
+    $props()
 
   function parse(
     csv: CSVData,

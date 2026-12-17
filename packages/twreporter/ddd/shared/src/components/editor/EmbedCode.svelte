@@ -17,7 +17,7 @@
     ratio,
     sources,
     extraProps = {},
-  }: Pick<ComponentProps, 'config' | 'ratio'> &
+  }: Pick<ComponentProps<object>, 'config' | 'ratio'> &
     Partial<Pick<ComponentProps, 'src'>> & {
       componentName: string
       version?: number
@@ -27,7 +27,10 @@
       extraProps?: ComponentExtraProps
     } = $props()
   const attributes = $derived.by(() => {
-    const props: ComponentAttributes = { ...extraProps, config }
+    const props: ComponentAttributes = {
+      ...extraProps,
+      config: typeof config === 'string' ? config : JSON.stringify(config),
+    }
     if (ratio !== undefined) props.ratio = ratio
     if (sources) {
       props.sources = JSON.stringify(

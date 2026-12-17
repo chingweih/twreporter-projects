@@ -25,9 +25,7 @@
   <EmbedCode
     componentName="bar-chart"
     tagName="twreporter-bar-chart"
-    src={args.src && new URL(args.src, document.baseURI).href}
-    config={args.config && new URL(args.config, document.baseURI).href}
-    ratio={args.ratio}
+    {...args}
   />
 {/snippet}
 

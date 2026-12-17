@@ -6,9 +6,12 @@
   import BarChart from '../../components/bar-chart/BarChart.svelte'
   import ChartGraphic from '../../components/chart/ChartGraphic.svelte'
   import { parseBarChartCsv } from './data.ts'
-  import { barChartConfigSchema } from '../../components/bar-chart/types.ts'
+  import {
+    barChartConfigSchema,
+    type BarChartConfigInput,
+  } from '../../components/bar-chart/types.ts'
 
-  const { src, config, ratio }: ComponentProps = $props()
+  const { src, config, ratio }: ComponentProps<BarChartConfigInput> = $props()
 </script>
 
 <Layout>

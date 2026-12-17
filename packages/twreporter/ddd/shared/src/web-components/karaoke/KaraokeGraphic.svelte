@@ -3,9 +3,12 @@
   import Shell from '../../components/layout/Shell.svelte'
   import type { ComponentProps } from '../../components/types.ts'
   import Karaoke from '../../components/karaoke/Karaoke.svelte'
-  import { karaokeConfig } from '../../components/karaoke/types.ts'
+  import {
+    karaokeConfig,
+    type KaraokeConfig,
+  } from '../../components/karaoke/types.ts'
 
-  const { config }: Pick<ComponentProps, 'config'> = $props()
+  const { config }: Pick<ComponentProps<KaraokeConfig>, 'config'> = $props()
   const graphic = createGraphic(
     'twreporter-karaoke',
     karaokeConfig.configSchema,

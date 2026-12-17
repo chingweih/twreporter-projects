@@ -1,4 +1,4 @@
-<script lang="ts" generics="Config">
+<script lang="ts" generics="Config, Input">
   import { setContext, untrack, type Snippet } from 'svelte'
   import type { ZodType } from 'zod'
   import {
@@ -16,9 +16,9 @@
     sources,
     queryOptions,
     children,
-  }: GraphicDataProps & {
+  }: GraphicDataProps<Input> & {
     name: string
-    schema: ZodType<Config>
+    schema: ZodType<Config, Input>
     context: symbol
     queryOptions?: GraphicQueryOptions
     children: Snippet<[ReturnType<typeof createGraphic<Config>>]>

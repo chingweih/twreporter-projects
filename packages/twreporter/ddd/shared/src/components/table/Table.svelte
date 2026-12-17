@@ -5,10 +5,10 @@
   import Shell from '../layout/Shell.svelte'
   import ScrollFade from '../controls/ScrollFade.svelte'
   import EditableText from '../editor/EditableText.svelte'
-  import { tableConfigSchema } from './types.ts'
+  import { tableConfigSchema, type TableConfig } from './types.ts'
   import { requireCsvColumns } from '../../utils/graphic/fetchers.ts'
 
-  const props: ComponentProps = $props()
+  const props: ComponentProps<TableConfig> = $props()
   const graphic = createGraphic(
     'twreporter-table',
     tableConfigSchema,

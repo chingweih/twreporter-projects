@@ -26,9 +26,7 @@
     version={1}
     componentName="jitter-chart"
     tagName="twreporter-jitter-chart"
-    src={args.src && new URL(args.src, document.baseURI).href}
-    config={args.config && new URL(args.config, document.baseURI).href}
-    ratio={args.ratio}
+    {...args}
   />
 {/snippet}
 

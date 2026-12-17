@@ -15,9 +15,11 @@
   import {
     jitterChartConfigSchema,
     type JitterChartConfig,
+    type JitterChartConfigInput,
   } from '../../components/jitter-chart/types.ts'
 
-  const { src, config, ratio }: ComponentProps = $props()
+  const { src, config, ratio }: ComponentProps<JitterChartConfigInput> =
+    $props()
 
   function parse(
     csv: CSVData,

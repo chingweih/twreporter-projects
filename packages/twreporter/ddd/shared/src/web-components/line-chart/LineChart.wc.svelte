@@ -15,9 +15,10 @@
   import {
     lineChartConfigSchema,
     type LineChartConfig,
+    type LineChartConfigInput,
   } from '../../components/line-chart/types.ts'
 
-  const { src, config, ratio }: ComponentProps = $props()
+  const { src, config, ratio }: ComponentProps<LineChartConfigInput> = $props()
 
   function parse(
     csv: CSVData,

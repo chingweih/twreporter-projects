@@ -229,4 +229,5 @@ export const barChartConfigSchema = createShellConfigSchema(defaults)
     ],
   })
 
+export type BarChartConfigInput = z.input<typeof barChartConfigSchema>
 export type BarChartConfig = z.infer<typeof barChartConfigSchema>

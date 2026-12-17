@@ -28,4 +28,5 @@ export const scatterChartConfigSchema = createChartConfigSchema('散布圖設定
     .default(defaults.tooltipSwatch)
     .meta({ title: '顯示 Tooltip 色塊' }),
 })
+export type ScatterChartConfigInput = z.input<typeof scatterChartConfigSchema>
 export type ScatterChartConfig = z.infer<typeof scatterChartConfigSchema>

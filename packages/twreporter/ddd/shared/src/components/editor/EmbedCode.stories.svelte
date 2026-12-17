@@ -19,11 +19,7 @@
 
 {#snippet template(args: ComponentProps<typeof EmbedCode>)}
   <Layout>
-    <EmbedCode
-      {...args}
-      src={args.src && new URL(args.src, document.baseURI).href}
-      config={args.config && new URL(args.config, document.baseURI).href}
-    />
+    <EmbedCode {...args} />
   </Layout>
 {/snippet}
 

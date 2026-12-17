@@ -3,9 +3,10 @@ import Papa from 'papaparse'
 import type { ZodType } from 'zod'
 import type { ComponentProps } from '../../components/types.ts'
 import { fetchJson, fetchText, parseCsv, type CSVData } from './fetchers.ts'
+import { isInlineCsv, isInlineJson } from './inputs.ts'
 import { syncGraphic, type GraphicSources } from './graphic-sync.svelte.ts'
 
-export type GraphicDataProps = Pick<ComponentProps, 'config'> & {
+export type GraphicDataProps<Input> = Pick<ComponentProps<Input>, 'config'> & {
   src?: ComponentProps['src']
   sources?: Record<string, string>
 }
@@ -17,10 +18,10 @@ export type GraphicQueryOptions = {
 }
 type GraphicSource = CSVData & Pick<GraphicSources[number], 'id'>
 
-export function createGraphic<Config>(
+export function createGraphic<Config, Input = Config>(
   name: string,
-  configSchema: ZodType<Config>,
-  props: () => GraphicDataProps,
+  configSchema: ZodType<Config, Input>,
+  props: () => GraphicDataProps<Input>,
   queryOptions?: GraphicQueryOptions,
 ) {
   const editorMode =
@@ -28,7 +29,7 @@ export function createGraphic<Config>(
     new URLSearchParams(window.location.search).has('edit')
   let config: Config | undefined = $state()
   let sources: GraphicSource[] | undefined = $state()
-  let sourceError: string | undefined = $state()
+  let inputError: string | undefined = $state()
 
   const sync = syncGraphic(configSchema, {
     config: {
@@ -46,52 +47,74 @@ export function createGraphic<Config>(
       set: (value) => {
         try {
           sources = value.map(({ id, data }) => ({ id, ...parseCsv(data) }))
-          sourceError = undefined
+          inputError = undefined
         } catch (error) {
           sources = undefined
-          sourceError =
+          inputError =
             error instanceof Error ? error.message : 'Unable to read CSV data'
         }
       },
     },
   })
 
-  const query = createQuery(() => {
-    const { config, src, sources } = props()
-    const urls = { config, src, sources }
-    return {
-      ...queryOptions,
-      queryKey: [name, urls] as const,
-      enabled: !editorMode && !sync.connected && Boolean(config),
-      queryFn: async ({ signal }) => {
-        const sourceUrls =
-          urls.sources ?? (urls.src ? { source: urls.src } : {})
-        const [sources, config] = await Promise.all([
-          Promise.all(
-            Object.entries(sourceUrls).map(async ([id, url]) => ({
-              id,
-              ...parseCsv(
-                await fetchText(new URL(url, document.baseURI).href, signal),
-              ),
-            })),
-          ),
-          fetchJson(
-            new URL(urls.config, document.baseURI).href,
-            configSchema,
-            signal,
-          ),
-        ])
-        return { sources, config }
-      },
-    }
-  })
+  const input = $derived(props())
+  const configUrl = $derived(
+    typeof input.config === 'string' && !isInlineJson(input.config)
+      ? input.config
+      : undefined,
+  )
+  const csv = $derived(
+    !input.sources && input.src && isInlineCsv(input.src)
+      ? input.src
+      : undefined,
+  )
+  const sourceUrls = $derived(
+    input.sources ?? (input.src && !csv ? { source: input.src } : {}),
+  )
+
+  const query = createQuery(() => ({
+    ...queryOptions,
+    queryKey: [name, configUrl, sourceUrls] as const,
+    enabled:
+      !editorMode &&
+      !sync.connected &&
+      Boolean(input.config && (configUrl || Object.keys(sourceUrls).length)),
+    queryFn: async ({ signal, queryKey: [, url, urls] }) => {
+      const [sources, config] = await Promise.all([
+        Promise.all(
+          Object.entries(urls).map(async ([id, url]) => ({
+            id,
+            ...parseCsv(
+              await fetchText(new URL(url, document.baseURI).href, signal),
+            ),
+          })),
+        ),
+        url
+          ? fetchJson(new URL(url, document.baseURI).href, configSchema, signal)
+          : undefined,
+      ])
+      return { sources, config }
+    },
+  }))
 
   $effect(() => {
-    if (sync.connected) return
+    if (editorMode || sync.connected) return
     const data = query.data
-    config = data ? structuredClone(data.config) : undefined
-    sources = data ? structuredClone(data.sources) : undefined
-    sourceError = undefined
+    const raw = input.config
+    try {
+      config =
+        !raw || configUrl
+          ? structuredClone(data?.config)
+          : configSchema.parse(typeof raw === 'string' ? JSON.parse(raw) : raw)
+      sources = csv
+        ? [{ id: 'source', ...parseCsv(csv) }]
+        : structuredClone(data?.sources)
+      inputError = undefined
+    } catch (error) {
+      config = undefined
+      sources = undefined
+      inputError = error instanceof Error ? error.message : String(error)
+    }
   })
 
   return {
@@ -112,7 +135,7 @@ export function createGraphic<Config>(
     },
     get error() {
       return (
-        sourceError ?? (query.isLoadingError ? query.error.message : undefined)
+        inputError ?? (query.isLoadingError ? query.error.message : undefined)
       )
     },
   }
