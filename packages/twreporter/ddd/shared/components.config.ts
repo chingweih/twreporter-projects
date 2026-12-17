@@ -2,12 +2,19 @@ import type { ComponentConfig } from './config/vite.ts'
 import { barChartConfigSchema } from './src/components/bar-chart/types.ts'
 import { downloadAllGraphicsConfig } from './src/web-components/download-all-graphics/types.ts'
 import { fullScreenWrapperConfigSchema } from './src/components/full-screen-wrapper/types.ts'
+import { jitterChartConfigSchema } from './src/components/jitter-chart/types.ts'
 import { karaokeConfig } from './src/components/karaoke/types.ts'
 import { lineChartConfigSchema } from './src/components/line-chart/types.ts'
 import { scatterChartConfigSchema } from './src/components/scatter-chart/types.ts'
 import { tableConfigSchema } from './src/components/table/types.ts'
 
 export const components = {
+  'jitter-chart': {
+    entry: 'src/web-components/jitter-chart/index.ts',
+    outputDirectory: 'components/jitter-chart',
+    version: 1,
+    configSchema: jitterChartConfigSchema,
+  },
   'scatter-chart': {
     entry: 'src/web-components/scatter-chart/index.ts',
     outputDirectory: 'components/scatter-chart',

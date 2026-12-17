@@ -1,0 +1,314 @@
+import { extent, group, max, median } from 'd3-array'
+import { scaleBand, scaleLinear, scaleLog } from 'd3-scale'
+import defaults from '../../../public/chart-defaults.json' with { type: 'json' }
+import { breakpoints } from '../../utils/browser/media-query.ts'
+import { linearDomain, tickLabelWidth } from '../../utils/graphic/scales.ts'
+import { createNumberFormatter, formatNumber } from '../../utils/text/format.ts'
+import { textReplace } from '../../utils/text/text-replace.ts'
+import type { JitterLayoutOptions, JitterPoint } from './types.ts'
+
+// Distances are in pixels. Band fractions apply to both rows and columns.
+const layout = {
+  topPadding: 20,
+  footer: { hiddenAxis: 8, singleLine: 26, extraLine: 24 },
+  labels: {
+    categoryCharWidth: 14,
+    groupCharWidth: 16,
+    padding: 12,
+    categoryGutter: 28,
+    groupGutter: 32,
+    firstLineOffset: 21,
+    bottomPadding: 6,
+  },
+  ticks: {
+    minLabelWidth: 4,
+    compactThreshold: 10_000,
+    compactUnitWidth: 12,
+    minLogLabels: 2,
+    axisGap: 8,
+    edgePadding: 2,
+    horizontalGap: 8,
+    verticalSpacing: 22,
+    hoverDistance: 14,
+  },
+  minCategorySize: 80,
+  groupPaddingFraction: 0.08,
+  points: {
+    gap: 2,
+    bandFraction: 0.84,
+    // A golden-ratio step keeps neighboring clusters from lining up.
+    goldenRatioStep: 0.61803398875,
+  },
+  annotations: { lineOverhang: 8, medianBandFraction: 0.72 },
+} as const
+
+const compact = createNumberFormatter({
+  notation: 'compact',
+  useGrouping: false,
+  maximumSignificantDigits: 4,
+}).format
+
+function groupPoints(data: readonly JitterPoint[]) {
+  const categories = [...new Set(data.map((point) => point.category))]
+  const groups = group(
+    data,
+    (p) => p.group ?? '',
+    (p) => p.category,
+  )
+  const names = [...groups.keys()]
+  const samples = names.flatMap((name) =>
+    categories.map((category) => {
+      const rows = groups.get(name)?.get(category) ?? []
+      return { name, category, rows, median: median(rows, (p) => p.value) }
+    }),
+  )
+  const { categoryCharWidth, groupCharWidth, padding } = layout.labels
+  const categorySize = Math.max(
+    layout.minCategorySize,
+    (max(categories, (c) => c.length) ?? 0) * categoryCharWidth + padding,
+  )
+  const groupSize =
+    (max(names, (name) => name.length) ?? 0) * groupCharWidth + padding
+  const size =
+    Math.max(categorySize * categories.length, groupSize) * names.length
+  return { names, categories, samples, size }
+}
+
+function valueAxis({
+  data,
+  annotations = [],
+  valueScale,
+  yMin,
+  yMax,
+  yTickCount = defaults.yTickCount,
+}: JitterLayoutOptions) {
+  const lines = annotations.filter((a) => a.type !== 'median')
+  const values = [...data.map((p) => p.value), ...lines.map((a) => a.value)]
+  if (valueScale !== 'log') {
+    const scale = scaleLinear().domain(linearDomain(values, [yMin, yMax]))
+    return { scale, ticks: scale.ticks(yTickCount), lines }
+  }
+
+  const scale = scaleLog()
+  const [min = 1, max = scale.base()] = extent(values)
+  const lo = yMin ?? min
+  const hi = yMax ?? max
+  scale.domain([lo, lo === hi ? lo * scale.base() : hi]).nice()
+  const [start, end] = scale.domain()
+  scale.domain([yMin ?? start, yMax ?? end])
+  const ticks = scale.ticks(yTickCount)
+  const format = scale.tickFormat(yTickCount)
+  const major = ticks.filter((tick) => format(tick))
+  return {
+    scale,
+    ticks: major.length >= layout.ticks.minLogLabels ? major : ticks,
+    lines,
+  }
+}
+
+export class JitterLayout {
+  private readonly getOptions: () => JitterLayoutOptions
+
+  constructor(getOptions: () => JitterLayoutOptions) {
+    this.getOptions = getOptions
+  }
+
+  private options = $derived.by(() => this.getOptions())
+
+  chartWidth = $state(0)
+  width = $state(0)
+  height = $state(0)
+  vertical = $derived(this.options.stackVertically ?? defaults.stackVertically)
+  showXAxis = $derived(this.options.showXAxis ?? defaults.showXAxis)
+  radius = $derived(this.options.pointRadius ?? defaults.pointRadius)
+
+  private grouped = $derived(groupPoints(this.options.data))
+  private axis = $derived(valueAxis(this.options))
+  private hasGroups = $derived(this.grouped.names.some(Boolean))
+  private secondLine = $derived(
+    this.vertical ? !!this.options.yLabel : this.hasGroups,
+  )
+  private footer = $derived(
+    this.showXAxis
+      ? layout.footer.singleLine +
+          (this.secondLine ? layout.footer.extraLine : 0)
+      : layout.footer.hiddenAxis,
+  )
+  readonly top = layout.topPadding
+  bottom = $derived(this.height - this.footer)
+  firstLabelY = $derived(this.bottom + layout.labels.firstLineOffset)
+  secondLabelY = $derived(this.height - layout.labels.bottomPadding)
+  rowsHeight = $derived(
+    this.vertical
+      ? `${this.top + this.grouped.size + this.footer}px`
+      : undefined,
+  )
+  minWidth = $derived(this.vertical ? undefined : `${this.grouped.size}px`)
+
+  private bounds = $derived(this.axis.scale.domain())
+  private format = $derived(
+    this.chartWidth < breakpoints.largeMobile &&
+      this.bounds.some((n) => Math.abs(n) >= layout.ticks.compactThreshold)
+      ? compact
+      : formatNumber,
+  )
+  readonly tickHoverDistance = layout.ticks.hoverDistance
+  tickWidth = $derived(
+    Math.max(
+      layout.ticks.minLabelWidth,
+      tickLabelWidth(this.axis.ticks, this.format),
+    ) + (this.format === compact ? layout.ticks.compactUnitWidth : 0),
+  )
+  inset = $derived(
+    this.vertical
+      ? Math.max(this.radius, this.tickWidth / 2) + layout.ticks.edgePadding
+      : 0,
+  )
+  scale = $derived(
+    this.axis.scale
+      .copy()
+      .range(
+        this.vertical
+          ? [this.inset, this.width - this.inset]
+          : [this.bottom, this.top],
+      ),
+  )
+  ticks = $derived.by(() => {
+    const spacing = this.vertical
+      ? this.tickWidth + layout.ticks.horizontalGap
+      : layout.ticks.verticalSpacing
+    const ticks = []
+    let previous = -Infinity
+    for (const value of this.axis.ticks) {
+      const position = this.scale(value)
+      if (Math.abs(position - previous) < spacing) continue
+      ticks.push({ position, label: this.format(value) })
+      previous = position
+    }
+    return ticks
+  })
+  private tickPositions = $derived(this.ticks.map((t) => t.position))
+
+  groupGutter = $derived(this.hasGroups ? layout.labels.groupGutter : 0)
+  readonly categoryGutter = layout.labels.categoryGutter
+  axisWidth = $derived(
+    this.vertical
+      ? this.groupGutter + this.categoryGutter
+      : this.tickWidth + layout.ticks.axisGap,
+  )
+  private groupScale = $derived(
+    scaleBand(
+      this.grouped.names,
+      this.vertical ? [this.top, this.bottom] : [0, this.width],
+    )
+      .paddingInner(layout.groupPaddingFraction)
+      .paddingOuter(layout.groupPaddingFraction / 2),
+  )
+  groups = $derived(
+    this.hasGroups
+      ? this.grouped.names.map((name) => ({
+          name,
+          center:
+            (this.groupScale(name) ?? 0) + this.groupScale.bandwidth() / 2,
+        }))
+      : [],
+  )
+  private categoryScale = $derived(
+    scaleBand(this.grouped.categories, [0, this.groupScale.bandwidth()]),
+  )
+  private band = $derived(this.categoryScale.bandwidth())
+  bands = $derived(
+    this.grouped.samples.map(({ name, category, rows, median }) => {
+      const center =
+        (this.groupScale(name) ?? 0) +
+        (this.categoryScale(category) ?? 0) +
+        this.band / 2
+      return {
+        name,
+        category,
+        center,
+        median,
+        points: this.placePoints(rows, center),
+      }
+    }),
+  )
+  private centers = $derived(this.bands.map((b) => b.center))
+  xGrid = $derived(this.vertical ? this.tickPositions : this.centers)
+  yGrid = $derived(this.vertical ? this.centers : this.tickPositions)
+
+  private inRange(value: number) {
+    const [low, high] = this.bounds
+    return value >= low && value <= high
+  }
+
+  private placePoints(rows: readonly JitterPoint[], center: number) {
+    const { gap, bandFraction, goldenRatioStep } = layout.points
+    const spacing = this.radius * 2 + gap
+    const spread = Math.max(0, this.band * bandFraction - spacing)
+    // Cluster nearby dots in pixels, keeping their exact value on the numeric axis.
+    const clusters = group(
+      rows.filter((p) => this.inRange(p.value)),
+      (p) => Math.round(this.scale(p.value) / spacing),
+    )
+    const points = []
+    let i = 0
+    for (const cluster of clusters.values()) {
+      const length = Math.min(spread, (cluster.length - 1) * spacing)
+      const offset = (((++i * goldenRatioStep) % 1) - 0.5) * (spread - length)
+      const step = length / Math.max(1, cluster.length - 1)
+      for (const [index, point] of cluster.entries()) {
+        const jitter = center + offset - length / 2 + index * step
+        const position = this.scale(point.value)
+        points.push({
+          point,
+          x: this.vertical ? position : jitter,
+          y: this.vertical ? jitter : position,
+        })
+      }
+    }
+    return points
+  }
+
+  private referenceLine(value: number, start: number, end: number) {
+    const position = this.scale(value)
+    return this.vertical
+      ? {
+          x1: position,
+          x2: position,
+          y1: start,
+          y2: end,
+          alignEnd: position > this.width / 2,
+        }
+      : { x1: start, x2: end, y1: position }
+  }
+
+  lines = $derived.by(() => {
+    const lines = []
+    for (const { value, label } of this.axis.lines) {
+      if (!this.inRange(value)) continue
+      lines.push({
+        label,
+        ...this.referenceLine(
+          value,
+          this.vertical ? this.top - layout.annotations.lineOverhang : 0,
+          this.vertical ? this.bottom : this.width,
+        ),
+      })
+    }
+    const half = (this.band * layout.annotations.medianBandFraction) / 2
+    for (const annotation of this.options.annotations ?? []) {
+      if (annotation.type !== 'median') continue
+      for (const { center, median } of this.bands) {
+        if (median === undefined || !this.inRange(median)) continue
+        lines.push({
+          centered: true,
+          label: textReplace(annotation.label ?? '中位數 {{value}}', {
+            value: formatNumber(median),
+          }),
+          ...this.referenceLine(median, center - half, center + half),
+        })
+      }
+    }
+    return lines
+  })
+}
