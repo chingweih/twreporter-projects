@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import defaults from '../../../public/chart-defaults.json' with { type: 'json' }
+import { lineChartDefaults as defaults } from '../chart/defaults.ts'
 import {
   column,
   createChartConfigSchema,
@@ -37,7 +37,10 @@ export const lineChartConfigSchema = createChartConfigSchema('折線圖設定', 
     defaults.showTooltipValue,
   ),
   tooltipLabelTemplate: lineChartTooltipLabelTemplateSchema.optional(),
-  showXGrid: z.boolean().default(false).meta({ title: '顯示垂直網格線' }),
+  showXGrid: z
+    .boolean()
+    .default(defaults.showXGrid)
+    .meta({ title: '顯示垂直網格線' }),
   gridHover: z
     .boolean()
     .default(defaults.gridHover)
@@ -66,7 +69,9 @@ export const lineChartConfigSchema = createChartConfigSchema('折線圖設定', 
     .boolean()
     .default(defaults.showAllXTicks)
     .meta({ title: '顯示所有 X 軸刻度' }),
-  xTickCount: tickCount.default(6).meta({ title: 'X 軸刻度數量' }),
+  xTickCount: tickCount
+    .default(defaults.xTickCount)
+    .meta({ title: 'X 軸刻度數量' }),
   mobileXTickCount: tickCount
     .optional()
     .meta({ title: '手機 X 軸刻度數量', viewport: 'mobile' }),

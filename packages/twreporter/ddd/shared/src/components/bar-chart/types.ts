@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import defaults from '../../../public/bar-chart/defaults.json' with { type: 'json' }
+import { barChartDefaults as defaults } from '../chart/defaults.ts'
 import { createShellConfigSchema } from '../layout/config.ts'
 import {
   annotationLineSchema,
@@ -119,14 +119,12 @@ export const barChartConfigSchema = createShellConfigSchema(defaults)
     }),
     labelColumn: z.string().trim().optional().meta({ title: '長條標籤欄位' }),
     tooltipTemplate: tooltipTemplateSchema,
-    mode: barChartModeSchema
-      .default(barChartModeSchema.parse(defaults.mode))
-      .meta({
-        title: '呈現方式',
-        'ui:enumNames': ['一般／分組', '堆疊', '百分比堆疊'],
-      }),
+    mode: barChartModeSchema.default(defaults.mode).meta({
+      title: '呈現方式',
+      'ui:enumNames': ['一般／分組', '堆疊', '百分比堆疊'],
+    }),
     orientation: barChartOrientationSchema
-      .default(barChartOrientationSchema.parse(defaults.orientation))
+      .default(defaults.orientation)
       .meta({ title: '方向', 'ui:enumNames': ['直向', '橫向'] }),
     showLegend: z.boolean().default(defaults.showLegend).meta({
       title: '顯示圖例',
@@ -137,11 +135,11 @@ export const barChartConfigSchema = createShellConfigSchema(defaults)
     showXAxis: showXAxisSchema.default(defaults.showXAxis),
     hoverFocusXAxis: z
       .boolean()
-      .default(true)
+      .default(defaults.hoverFocusXAxis)
       .meta({ title: 'Hover 聚焦 X 軸刻度' }),
     hoverFocusYAxis: z
       .boolean()
-      .default(true)
+      .default(defaults.hoverFocusYAxis)
       .meta({ title: 'Hover 聚焦 Y 軸刻度' }),
     showValues: barChartShowValuesSchema.default(defaults.showValues),
     showTotals: barChartShowTotalsSchema.default(defaults.showTotals),

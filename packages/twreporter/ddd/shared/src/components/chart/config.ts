@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import defaults from '../../../public/chart-defaults.json' with { type: 'json' }
+import { axisDefaults as defaults, pointDefaults } from './defaults.ts'
 import {
   colorSchema,
   createShellConfigSchema,
@@ -73,18 +73,21 @@ export const xyFields = {
 }
 export const pointFields = {
   labelColumn,
-  showXGrid: z.boolean().default(true).meta({ title: '顯示垂直網格線' }),
+  showXGrid: z
+    .boolean()
+    .default(pointDefaults.showXGrid)
+    .meta({ title: '顯示垂直網格線' }),
   pointRadius: z
     .number()
     .positive()
     .max(20)
-    .default(defaults.pointRadius)
+    .default(pointDefaults.pointRadius)
     .meta({ title: '圓點半徑（px）' }),
   pointOpacity: z
     .number()
     .min(0)
     .max(1)
-    .default(defaults.pointOpacity)
+    .default(pointDefaults.pointOpacity)
     .meta({ title: '圓點不透明度' }),
 }
 

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import defaults from '../../../public/chart-defaults.json' with { type: 'json' }
+import { scatterChartDefaults as defaults } from '../chart/defaults.ts'
 import {
   column,
   createChartConfigSchema,
@@ -14,7 +14,9 @@ export const scatterChartConfigSchema = createChartConfigSchema('散布圖設定
   ...pointFields,
   xMin: z.number().optional().meta({ title: 'X 軸最小值' }),
   xMax: z.number().optional().meta({ title: 'X 軸最大值' }),
-  xTickCount: tickCount.default(5).meta({ title: 'X 軸刻度數量' }),
+  xTickCount: tickCount
+    .default(defaults.xTickCount)
+    .meta({ title: 'X 軸刻度數量' }),
   showTrendLine: z
     .boolean()
     .default(defaults.showTrendLine)

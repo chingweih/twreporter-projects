@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import defaults from '../../../public/chart-defaults.json' with { type: 'json' }
+import { jitterChartDefaults as defaults } from '../chart/defaults.ts'
 import {
   annotationLineSchema,
   seriesStyleSchema,
@@ -61,7 +61,7 @@ export const jitterChartConfigSchema = createChartConfigSchema(
           '系列名稱須與樣式欄位的值相同。未指定樣式的系列顯示為實心圓。',
         'ui:options': { titleKey: 'series', collapsible: true },
       }),
-    valueScale: valueScale.default(valueScale.parse(defaults.valueScale)).meta({
+    valueScale: valueScale.default(defaults.valueScale).meta({
       title: '數值軸刻度',
       'ui:enumNames': ['線性', '對數'],
       description: '使用對數刻度時，數值、軸範圍和參考線都必須大於 0。',

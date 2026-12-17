@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { jitterChartDefaults as defaults } from '../chart/defaults.ts'
   import { chartSeries } from '../../utils/graphic/scales.ts'
   import { formatNumber } from '../../utils/text/format.ts'
   import { verticalLabelParts } from '../../utils/text/vertical-label.ts'
@@ -18,15 +19,15 @@
     label,
     colors = {},
     seriesStyles = [],
-    showYAxis = true,
-    showYGrid = true,
-    showXGrid = true,
-    hoverFocusXAxis = true,
-    hoverFocusYAxis = true,
-    showLegend = true,
-    showTooltip = true,
-    chartBackdrop = true,
-    pointOpacity = 0.8,
+    showYAxis = defaults.showYAxis,
+    showYGrid = defaults.showYGrid,
+    showXGrid = defaults.showXGrid,
+    hoverFocusXAxis = defaults.hoverFocusXAxis,
+    hoverFocusYAxis = defaults.hoverFocusYAxis,
+    showLegend = defaults.showLegend,
+    showTooltip = defaults.showTooltip,
+    chartBackdrop = defaults.chartBackdrop,
+    pointOpacity = defaults.pointOpacity,
     yLabelHorizontalTexts,
     valueSuffix = '',
     ...options

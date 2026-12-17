@@ -1,6 +1,6 @@
 import { extent, group, max, median } from 'd3-array'
 import { scaleBand, scaleLinear, scaleLog } from 'd3-scale'
-import defaults from '../../../public/chart-defaults.json' with { type: 'json' }
+import { jitterChartDefaults as defaults } from '../chart/defaults.ts'
 import { breakpoints } from '../../utils/browser/media-query.ts'
 import { linearDomain, tickLabelWidth } from '../../utils/graphic/scales.ts'
 import { createNumberFormatter, formatNumber } from '../../utils/text/format.ts'
