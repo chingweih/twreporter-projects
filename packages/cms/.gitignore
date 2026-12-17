@@ -1,0 +1,8 @@
+node_modules
+.keystone/
+generated/
+keystone.db
+*.log
+
+# Local storage
+storage/
