@@ -33,14 +33,13 @@
       config: typeof config === 'string' ? config : JSON.stringify(config),
     }
     if (ratio !== undefined) props.ratio = ratio
+    if (src !== undefined) props.src = src
     if (sources) {
       props.sources = JSON.stringify(
         Object.fromEntries(
           Object.entries(sources).map(([id, url]) => [id, publicUrl(url)]),
         ),
       )
-    } else if (src !== undefined) {
-      props.src = src
     }
     return props
   })
