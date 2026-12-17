@@ -9,7 +9,7 @@ pnpm install
 pnpm dev
 ```
 
-Storybook runs on port 5173. Edit `src/wc/ScrollLetters.svelte` and its story. The `src` prop is a CSV URL and `config` is a JSON URL. Sample files are in `public`.
+Storybook runs on port 5173. Open a story and edit `config` in Controls. Each story imports its default config from `public/<component-name>.json`. All three components accept a config object, JSON text, or a JSON URL.
 
 The component supports the graphic editor's data and configuration messages. Add `edit` to the iframe URL to enable editing.
 
@@ -31,4 +31,4 @@ With `version` set, the build writes `embed.js`, its archived bundle, and `schem
 
 ## Deploy
 
-Run `pnpm deploy:dev` or `pnpm deploy:prod`. Open the Storybook URL from the deploy, set absolute `src` and `config` URLs in Controls, and copy the embed from the preview. See the [release guide](../README.md#publish-components) for version bumps and rollback.
+Run `pnpm deploy:dev` or `pnpm deploy:prod`. Open the Storybook URL from the deploy and copy the embed from the preview. To load a published config, set the embed’s `config` attribute to its absolute JSON URL. See the [release guide](../README.md#publish-components) for version bumps and rollback.

@@ -2,13 +2,15 @@
   import EmbedCode from '@lab-reporter/ddd-shared/components/editor/EmbedCode.svelte'
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import { components } from '../../components.config.ts'
+  import defaultConfig from '../../public/photo-wall.json' with { type: 'json' }
+  import { photoWallConfigSchema } from '../lib/components/photo-wall/types.ts'
   import PhotoWall from './PhotoWall.wc.svelte'
 
   const { Story } = defineMeta({
     title: 'Components/PhotoWall',
     component: PhotoWall,
-    args: { config: './photo-wall.json' },
-    argTypes: { config: { control: 'text' } },
+    args: { config: photoWallConfigSchema.parse(defaultConfig) },
+    argTypes: { config: { control: 'object' } },
   })
 
   const editing = new URLSearchParams(location.search).has('edit')

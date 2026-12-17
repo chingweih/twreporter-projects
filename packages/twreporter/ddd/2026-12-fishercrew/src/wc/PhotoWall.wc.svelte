@@ -2,11 +2,11 @@
 
 <script lang="ts">
   import Layout from '@lab-reporter/ddd-shared/components/layout/Layout.svelte'
-  import type { ComponentProps } from '@lab-reporter/ddd-shared/components/types.ts'
   import { fontUrl } from '@lab-reporter/ddd-shared/utils/text/fonts.ts'
+  import type { ComponentProps } from 'svelte'
   import PhotoWall from './PhotoWall.svelte'
 
-  const { config }: Pick<ComponentProps, 'config'> = $props()
+  const { config }: ComponentProps<typeof PhotoWall> = $props()
 </script>
 
 <Layout hideInEditor fontUrls={[fontUrl.chenYuluoyanThin]}>

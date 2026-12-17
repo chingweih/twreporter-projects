@@ -4,10 +4,10 @@
 
 <script lang="ts">
   import Layout from '@lab-reporter/ddd-shared/components/layout/Layout.svelte'
-  import type { ComponentProps } from '@lab-reporter/ddd-shared/components/types.ts'
+  import type { ComponentProps } from 'svelte'
   import ScrollFullLetter from './ScrollFullLetter.svelte'
 
-  const { config }: Pick<ComponentProps, 'config'> = $props()
+  const { config }: ComponentProps<typeof ScrollFullLetter> = $props()
 </script>
 
 <Layout hideInEditor>

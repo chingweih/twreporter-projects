@@ -2,13 +2,15 @@
   import EmbedCode from '@lab-reporter/ddd-shared/components/editor/EmbedCode.svelte'
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import { components } from '../../components.config.ts'
+  import defaultConfig from '../../public/scroll-full-letter.json' with { type: 'json' }
+  import { scrollFullLetterConfigSchema } from '../lib/components/scroll-full-letter/types.ts'
   import ScrollFullLetter from './ScrollFullLetter.wc.svelte'
 
   const { Story } = defineMeta({
     title: 'Components/ScrollFullLetter',
     component: ScrollFullLetter,
-    args: { config: './scroll-full-letter.json' },
-    argTypes: { config: { control: 'text' } },
+    args: { config: scrollFullLetterConfigSchema.parse(defaultConfig) },
+    argTypes: { config: { control: 'object' } },
   })
 
   const editing = new URLSearchParams(location.search).has('edit')

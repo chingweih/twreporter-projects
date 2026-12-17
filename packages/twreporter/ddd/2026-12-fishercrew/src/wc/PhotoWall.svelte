@@ -2,9 +2,12 @@
   import type { ComponentProps } from '@lab-reporter/ddd-shared/components/types.ts'
   import { createGraphic } from '@lab-reporter/ddd-shared/utils/graphic/graphic-data.svelte.ts'
   import Stage from '../lib/components/photo-wall/Stage.svelte'
-  import { photoWallConfigSchema } from '../lib/components/photo-wall/types.ts'
+  import {
+    photoWallConfigSchema,
+    type PhotoWallConfig,
+  } from '../lib/components/photo-wall/types.ts'
 
-  const { config }: Pick<ComponentProps, 'config'> = $props()
+  const { config }: Pick<ComponentProps<PhotoWallConfig>, 'config'> = $props()
   const graphic = createGraphic(
     'twreporter-2026-12-fishercrew-photo-wall',
     photoWallConfigSchema,

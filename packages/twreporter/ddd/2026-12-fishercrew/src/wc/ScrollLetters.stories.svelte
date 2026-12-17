@@ -3,13 +3,14 @@
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import { components } from '../../components.config.ts'
   import defaultConfig from '../../public/scroll-letters.json' with { type: 'json' }
+  import { scrollLettersConfigSchema } from '../lib/components/scroll-letters/types.ts'
   import ScrollLetters from './ScrollLetters.wc.svelte'
 
   const { Story } = defineMeta({
     title: 'Components/ScrollLetters',
     component: ScrollLetters,
-    args: { config: './scroll-letters.json' },
-    argTypes: { config: { control: 'text' } },
+    args: { config: scrollLettersConfigSchema.parse(defaultConfig) },
+    argTypes: { config: { control: 'object' } },
   })
 
   const editing = new URLSearchParams(location.search).has('edit')
@@ -19,20 +20,26 @@
 
 <Story name="Default">
   {#snippet template(args)}
-    <article class="sample">
-      <twreporter-2026-12-fishercrew-scroll-letters config={args.config}
-      ></twreporter-2026-12-fishercrew-scroll-letters>
-      {#if !editing}
-        {#each defaultConfig.steps as step, i (step.id)}
-          {#if i > 0}<div class="ddd-anchor" data-step={step.id}></div>{/if}
-          {#each { length: 4 }, p (p)}
-            <p>{step.id}：{paragraph}</p>
+    {@const stepIds = (
+      scrollLettersConfigSchema.safeParse(args.config).data ?? defaultConfig
+    ).steps.map(({ id }) => id)}
+    <!-- ArticleSegments moves these blocks into the host when it mounts. -->
+    {#key JSON.stringify(stepIds)}
+      <article class="sample">
+        <twreporter-2026-12-fishercrew-scroll-letters config={args.config}
+        ></twreporter-2026-12-fishercrew-scroll-letters>
+        {#if !editing}
+          {#each stepIds as id, i (i)}
+            {#if i > 0}<div class="ddd-anchor" data-step={id}></div>{/if}
+            {#each { length: 4 }, p (p)}
+              <p>{id}：{paragraph}</p>
+            {/each}
           {/each}
-        {/each}
-        <div class="ddd-anchor" data-type="end"></div>
-        <p>結束後回到一般文章版面。{paragraph}</p>
-      {/if}
-    </article>
+          <div class="ddd-anchor" data-type="end"></div>
+          <p>結束後回到一般文章版面。{paragraph}</p>
+        {/if}
+      </article>
+    {/key}
     <EmbedCode
       componentName="scroll-letters"
       version={components['scroll-letters'].version}

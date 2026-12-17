@@ -2,10 +2,12 @@
 
 <script lang="ts">
   import Layout from '@lab-reporter/ddd-shared/components/layout/Layout.svelte'
-  import type { ComponentProps } from '@lab-reporter/ddd-shared/components/types.ts'
+  import type { ComponentProps } from 'svelte'
   import ScrollLetters from './ScrollLetters.svelte'
 
-  const { config }: Pick<ComponentProps, 'config'> = $props()
+  const {
+    config,
+  }: Pick<ComponentProps<typeof ScrollLetters>, 'config'> = $props()
 </script>
 
 <Layout hideInEditor>
