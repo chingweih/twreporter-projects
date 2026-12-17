@@ -1,0 +1,884 @@
+Backports for @keystone-6/core 8.0.0
+
+- [Collapsible desktop sidebar](https://github.com/keystonejs/keystone/pull/10146)
+- [Full-width create and edit forms](https://github.com/keystonejs/keystone/pull/10134)
+- [Configurable initial field group state](https://github.com/keystonejs/keystone/pull/10085)
+
+diff --git a/dist/PageContainer-274b3ff3.js b/dist/PageContainer-274b3ff3.js
+index d7cfd4439ee0ed118622035d65791b6c102060ce..1b7956b4a2c1f2af742ac31b6e9d2cf72870ce98 100644
+--- a/dist/PageContainer-274b3ff3.js
++++ b/dist/PageContainer-274b3ff3.js
+@@ -1,12 +1,14 @@
+-import { useState, useId } from 'react';
++import { useState, useId, useContext } from 'react';
+ import { ButtonGroup, Button, ActionButton } from '@keystar/ui/button';
+ import { Icon } from '@keystar/ui/icon';
+ import { menuIcon } from '@keystar/ui/icon/icons/menuIcon';
++import { panelLeftCloseIcon } from '@keystar/ui/icon/icons/panelLeftCloseIcon';
++import { panelLeftOpenIcon } from '@keystar/ui/icon/icons/panelLeftOpenIcon';
+ import { xIcon } from '@keystar/ui/icon/icons/xIcon';
+ import { css, tokenSchema, breakpointQueries } from '@keystar/ui/style';
+ import { VStack, HStack, Divider } from '@keystar/ui/layout';
+ import { Heading, Emoji, Text } from '@keystar/ui/typography';
+-import { u as useKeystone } from './context-890dfe85.js';
++import { DesktopSidebarContext, u as useKeystone } from './context-890dfe85.js';
+ import { Link } from './keystone-6-core-admin-ui-router.js';
+ import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
+ import { useDialogContainer, Dialog, DialogContainer } from '@keystar/ui/dialog';
+@@ -369,28 +371,32 @@ function PageWrapper(props) {
+       isolation: 'isolate',
+       [breakpointQueries.above.mobile]: {
+         gridTemplateColumns: `${tokenSchema.size.scale[3600]} minmax(0, 1fr)`,
+-        gridTemplateRows: `${tokenSchema.size.element.xlarge} auto`
++        gridTemplateRows: `${tokenSchema.size.element.xlarge} minmax(0, 1fr)`,
++        '&[data-sidebar-collapsed] > main': {
++          gridColumn: '1 / -1'
++        }
+       }
+     }),
+     ...props
+   });
+ }
+ const Sidebar = ({
+-  isSidebarOpen,
++  isMobileMenuOpen,
++  isDesktopSidebarCollapsed,
+   ...props
+ }) => {
+   return /*#__PURE__*/jsx("div", {
+     className: css({
+       gridColumn: '1/2',
+       gridRow: '2/4',
+-      display: isSidebarOpen ? 'block' : 'none',
++      display: isMobileMenuOpen ? 'block' : 'none',
+       height: '100vh',
+       overflow: 'hidden auto',
+       WebkitOverflowScrolling: 'touch',
+       [breakpointQueries.above.mobile]: {
+         gridColumn: '1/2',
+         gridRow: '2/3',
+-        display: 'block',
++        display: isDesktopSidebarCollapsed ? 'none' : 'block',
+         height: '100%'
+       }
+     }),
+@@ -413,10 +419,10 @@ function Content(props) {
+     UNSAFE_className: css({
+       overflow: 'hidden auto',
+       WebkitOverflowScrolling: 'touch',
+-      // prevent focused form fields being hidden behind the sticky toolbar
+-      // this is particularly important for textareas that may expand
+       [breakpointQueries.above.mobile]: {
+-        // must be kept in-sync with the toolbar height
++        gridColumn: '2 / 3',
++        gridRow: '2 / 3',
++        // Match the sticky toolbar height so it doesn't cover focused fields.
+         scrollPaddingBlockEnd: tokenSchema.size.element.xlarge
+       }
+     }),
+@@ -428,27 +434,47 @@ function PageContainer({
+   header,
+   title
+ }) {
+-  const [isSidebarOpen, setSidebarOpen] = useState(false);
++  const sidebarId = useId();
++  const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
++  const [isDesktopSidebarCollapsed, setDesktopSidebarCollapsed] = useContext(DesktopSidebarContext) ?? [false, null];
+   return /*#__PURE__*/jsxs(PageWrapper, {
++    "data-sidebar-collapsed": isDesktopSidebarCollapsed || undefined,
+     children: [/*#__PURE__*/jsx("title", {
+       children: title ? `Keystone - ${title}` : 'Keystone'
+     }), /*#__PURE__*/jsxs(HStack, {
+       alignItems: "center",
+       borderBottom: "neutral",
+-      justifyContent: "space-between",
++      gap: {
++        tablet: 'regular'
++      },
++      justifyContent: {
++        mobile: 'space-between',
++        tablet: 'flex-start'
++      },
+       paddingX: "xlarge",
+-      children: [/*#__PURE__*/jsx(Logo, {}), /*#__PURE__*/jsx(ActionButton, {
+-        "aria-label": "open main menu",
+-        "aria-pressed": isSidebarOpen,
+-        onPress: () => {
+-          setSidebarOpen(bool => !bool);
++      children: [setDesktopSidebarCollapsed && /*#__PURE__*/jsx(ActionButton, {
++        "aria-label": isDesktopSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar',
++        "aria-controls": sidebarId,
++        "aria-expanded": !isDesktopSidebarCollapsed,
++        onPress: () => setDesktopSidebarCollapsed(collapsed => !collapsed),
++        prominence: "low",
++        isHidden: {
++          below: 'tablet'
+         },
++        children: /*#__PURE__*/jsx(Icon, {
++          src: isDesktopSidebarCollapsed ? panelLeftOpenIcon : panelLeftCloseIcon
++        })
++      }), /*#__PURE__*/jsx(Logo, {}), /*#__PURE__*/jsx(ActionButton, {
++        "aria-label": isMobileMenuOpen ? 'Close main menu' : 'Open main menu',
++        "aria-controls": sidebarId,
++        "aria-expanded": isMobileMenuOpen,
++        onPress: () => setMobileMenuOpen(open => !open),
+         prominence: "low",
+         isHidden: {
+           above: 'mobile'
+         },
+         children: /*#__PURE__*/jsx(Icon, {
+-          src: isSidebarOpen ? xIcon : menuIcon
++          src: isMobileMenuOpen ? xIcon : menuIcon
+         })
+       })]
+     }), /*#__PURE__*/jsx(HStack, {
+@@ -459,12 +485,16 @@ function PageContainer({
+       justifyContent: "space-between",
+       minWidth: 0,
+       paddingX: "xlarge",
+-      UNSAFE_style: {
+-        visibility: isSidebarOpen ? 'hidden' : 'visible'
+-      },
++      UNSAFE_className: css({
++        [breakpointQueries.below.tablet]: {
++          visibility: isMobileMenuOpen ? 'hidden' : 'visible'
++        }
++      }),
+       children: header
+     }), /*#__PURE__*/jsx(Sidebar, {
+-      isSidebarOpen: isSidebarOpen,
++      id: sidebarId,
++      isMobileMenuOpen: isMobileMenuOpen,
++      isDesktopSidebarCollapsed: isDesktopSidebarCollapsed,
+       children: /*#__PURE__*/jsx(Navigation, {})
+     }), /*#__PURE__*/jsx(Content, {
+       children: children
+diff --git a/dist/admin-meta-8a977d75.js b/dist/admin-meta-8a977d75.js
+index c6d181135e61093240e6ec634bd89af5e866db10..53c4a5bc0a2c05eca9ec2ba8e85c5d9349c81a97 100644
+--- a/dist/admin-meta-8a977d75.js
++++ b/dist/admin-meta-8a977d75.js
+@@ -184,6 +184,7 @@ function createAdminMeta(config, initialisedLists) {
+       listMeta.groups.push({
+         label: group.label,
+         description: group.description,
++        defaultOpen: group.ui?.defaultOpen ?? true,
+         fields: group.fields.map(fieldKey => adminMetaRoot.listsByKey[listKey].fieldsByKey[fieldKey])
+       });
+     }
+diff --git a/dist/admin-meta-graphql-d83609ab.js b/dist/admin-meta-graphql-d83609ab.js
+index 4b3d52f45610eee601ad923f9e19cfbd919dcd17..ace5771814050cae8c8810987e9d6489b20b2f8e 100644
+--- a/dist/admin-meta-graphql-d83609ab.js
++++ b/dist/admin-meta-graphql-d83609ab.js
+@@ -45,6 +45,7 @@ const adminMetaQuery = gql`
+           groups {
+             label
+             description
++            defaultOpen
+             fields {
+               key
+             }
+diff --git a/dist/common-8644aada.js b/dist/common-8644aada.js
+index 2467dd8792ec11d656f942b518f65f5870d53925..d28f18d0513f68680857ea66e1b4c0e91873e53f 100644
+--- a/dist/common-8644aada.js
++++ b/dist/common-8644aada.js
+@@ -17,16 +17,6 @@ import { b as ErrorDetailsDialog } from './Errors-4d6007a2.js';
+ import { A as ActionDialog, g as getActionArguments, a as getActionGraphQLArgs, b as getActionGraphQLVariables } from './ActionDialog-965d41b8.js';
+ import { useRouter } from 'next/router.js';
+ 
+-const CONTAINER_MAX = 'container.large';
+-function Container(props) {
+-  return /*#__PURE__*/jsx(Box, {
+-    minWidth: 0 // fix flex overflow issues
+-    ,
+-    maxWidth: CONTAINER_MAX,
+-    ...props
+-  });
+-}
+-
+ function ItemPageHeader({
+   list,
+   actions,
+@@ -51,11 +41,8 @@ function ItemPageHeader({
+     // grid areas required because the `ActionGroup` implements focus
+     // sentinels (span) before and after the root element
+     ,
+-    areas: ['primary secondary']
+-    // treat this area like a container
+-    ,
++    areas: ['primary secondary'],
+     minWidth: 0,
+-    maxWidth: CONTAINER_MAX,
+     children: [list.isSingleton ? /*#__PURE__*/jsx(Heading, {
+       elementType: "h1",
+       size: "small",
+@@ -239,17 +226,23 @@ function ColumnLayout(props) {
+     /*#__PURE__*/
+     // this container must be relative to catch absolute children
+     // particularly the "expanded" document-field, which needs a height of 100%
+-    jsx(Container, {
++    jsx(Box, {
+       position: "relative",
+       height: "100%",
++      minWidth: 0,
+       children: /*#__PURE__*/jsx("div", {
+         className: css({
+           display: 'grid',
+           columnGap: tokenSchema.size.space.xlarge,
+           gridTemplateAreas: '"main" "sidebar" "toolbar"',
+           [breakpointQueries.above.tablet]: {
++            minHeight: '100%',
+             gridTemplateColumns: `2fr minmax(${tokenSchema.size.scale[3600]}, 1fr)`,
+-            gridTemplateAreas: '"main sidebar" "toolbar toolbar"'
++            gridTemplateRows: 'minmax(0, 1fr) auto',
++            gridTemplateAreas: '"main sidebar" "toolbar sidebar"'
++          },
++          '& > div:empty': {
++            display: 'none'
+           }
+         }),
+         ...props
+@@ -261,14 +254,23 @@ function StickySidebar(props) {
+   return /*#__PURE__*/jsx("div", {
+     className: css({
+       gridArea: 'sidebar',
++      minWidth: 0,
+       marginTop: tokenSchema.size.space.xlarge,
+       [breakpointQueries.above.tablet]: {
+         alignSelf: 'start',
+-        marginBottom: tokenSchema.size.element.xlarge,
+-        // sync with toolbar height
+-        paddingBottom: tokenSchema.size.element.xlarge,
++        borderInlineStart: `1px solid ${tokenSchema.color.border.muted}`,
++        boxSizing: 'border-box',
++        height: `calc(100vh - ${tokenSchema.size.element.xlarge})`,
++        marginBottom: 0,
++        marginInlineEnd: `calc(${tokenSchema.size.space.xlarge} * -1)`,
++        marginTop: 0,
++        maxHeight: `calc(100vh - ${tokenSchema.size.element.xlarge})`,
++        overflowY: 'auto',
++        overscrollBehavior: 'contain',
++        paddingBlock: tokenSchema.size.space.xlarge,
++        paddingInline: tokenSchema.size.space.xlarge,
+         position: 'sticky',
+-        top: tokenSchema.size.space.xlarge
++        top: 0
+       }
+     }),
+     ...props
+@@ -285,16 +287,6 @@ function BaseToolbar(props) {
+       tablet: 'sticky'
+     },
+     zIndex: 20,
+-    UNSAFE_className: css({
+-      // fuzzy mask sidebar fields, which slide behind the un-bordered portion
+-      // of the sticky toolbar
+-      [breakpointQueries.above.tablet]: {
+-        '&::after': {
+-          boxShadow: `0 -4px 4px 1px ${tokenSchema.color.background.surface}`,
+-          content: '""'
+-        }
+-      }
+-    }),
+     children: /*#__PURE__*/jsx(HStack, {
+       alignItems: "center",
+       borderTop: "neutral",
+diff --git a/dist/context-890dfe85.js b/dist/context-890dfe85.js
+index 1ee91d1f1f4002813fe69940040bcc37e380120f..98a38fb9ed5b90562dcc075cf3d8037d043f4983 100644
+--- a/dist/context-890dfe85.js
++++ b/dist/context-890dfe85.js
+@@ -1,5 +1,5 @@
+ import UploadLink from 'apollo-upload-client/UploadHttpLink.mjs';
+-import { useMemo, useContext, createContext, useEffect } from 'react';
++import { useMemo, useContext, createContext, useEffect, useState } from 'react';
+ import { KeystarProvider, ClientSideOnlyDocumentElement } from '@keystar/ui/core';
+ import { injectGlobal, tokenSchema } from '@keystar/ui/style';
+ import { Toaster } from '@keystar/ui/toast';
+@@ -265,6 +265,7 @@ function InternalKeystoneProvider({
+         lists[listData.key].groups.push({
+           label: group.label,
+           description: group.description,
++          defaultOpen: group.defaultOpen,
+           fields: group.fields.map(field => lists[listData.key].fields[field.key])
+         });
+       }
+@@ -326,7 +327,9 @@ function InternalKeystoneProvider({
+     }), /*#__PURE__*/jsx(Toaster, {})]
+   });
+ }
++const DesktopSidebarContext = createContext(null);
+ function KeystoneProvider(props) {
++  const desktopSidebar = useState(false);
+   const apolloClient = useMemo(() => new ApolloClient({
+     cache: new InMemoryCache(),
+     link: new UploadLink({
+@@ -338,8 +341,11 @@ function KeystoneProvider(props) {
+   }), [props.apiPath]);
+   return /*#__PURE__*/jsx(ApolloProvider, {
+     client: apolloClient,
+-    children: /*#__PURE__*/jsx(InternalKeystoneProvider, {
+-      ...props
++    children: /*#__PURE__*/jsx(DesktopSidebarContext.Provider, {
++      value: desktopSidebar,
++      children: /*#__PURE__*/jsx(InternalKeystoneProvider, {
++        ...props
++      })
+     })
+   });
+ }
+@@ -428,4 +434,4 @@ function useListItem(listKey, itemId) {
+   });
+ }
+ 
+-export { KeystoneProvider as K, PaginationControls as P, useList as a, useListItem as b, useField as c, snapValueToClosest as s, useKeystone as u };
++export { DesktopSidebarContext, KeystoneProvider as K, PaginationControls as P, useList as a, useListItem as b, useField as c, snapValueToClosest as s, useKeystone as u };
+diff --git a/dist/declarations/src/lib/admin-meta.d.ts b/dist/declarations/src/lib/admin-meta.d.ts
+index 1ea679d0366f6028b908c59d2d11e1b8baa16885..6f48517a2cb3752525a2cff800cffed2ac853491 100644
+--- a/dist/declarations/src/lib/admin-meta.d.ts
++++ b/dist/declarations/src/lib/admin-meta.d.ts
+@@ -41,6 +41,7 @@ type ListMetaSource_ = {
+     groups: {
+         label: string;
+         description: string;
++        defaultOpen: boolean;
+         fields: FieldMetaSource[];
+     }[];
+     actions: ActionMetaSource[];
+diff --git a/dist/declarations/src/schema.d.ts b/dist/declarations/src/schema.d.ts
+index a18f1dc088588b71d7012b8b568c71fc65002821..66fa812dce3d0c7cfeb59355d310290032515ce3 100644
+--- a/dist/declarations/src/schema.d.ts
++++ b/dist/declarations/src/schema.d.ts
+@@ -4,6 +4,10 @@ export type GroupInfo<ListTypeInfo extends BaseListTypeInfo> = {
+     fields: string[];
+     label: string;
+     description: string;
++    ui?: {
++        /** Whether the group starts expanded in the Admin UI. Defaults to true. */
++        defaultOpen?: boolean;
++    };
+     fieldDefaults: {
+         ui?: GroupUIConfig<ListTypeInfo>;
+     } | undefined;
+@@ -22,6 +26,7 @@ type GroupUIConfig<ListTypeInfo extends BaseListTypeInfo> = {
+ export declare function group<ListTypeInfo extends BaseListTypeInfo>(config: {
+     label: string;
+     description?: string;
++    ui?: GroupInfo<ListTypeInfo>['ui'];
+     fieldDefaults?: {
+         ui?: GroupUIConfig<ListTypeInfo>;
+     };
+diff --git a/dist/declarations/src/types/admin-meta.d.ts b/dist/declarations/src/types/admin-meta.d.ts
+index a14fedd530f74d4368ca27686cf18e073c62c1b0..608f4eccd549aee572e89e05fc0b92ca16dc62c0 100644
+--- a/dist/declarations/src/types/admin-meta.d.ts
++++ b/dist/declarations/src/types/admin-meta.d.ts
+@@ -91,6 +91,7 @@ export type FieldMeta = {
+ export type FieldGroupMeta = {
+     label: string;
+     description: string;
++    defaultOpen: boolean;
+     fields: FieldMeta[];
+ };
+ export type ActionArgumentSourceMeta<Field = FieldMeta> = null | {
+diff --git a/dist/keystone-6-core.js b/dist/keystone-6-core.js
+index fd1075e0509566203c78c7dde20b513d98bd7ef1..6fa4a4c018941d55a0b1fde27de8a20b85d0fc11 100644
+--- a/dist/keystone-6-core.js
++++ b/dist/keystone-6-core.js
+@@ -204,6 +204,7 @@ function group(config) {
+       fields: keys,
+       label: config.label,
+       description: (_config$description = config.description) !== null && _config$description !== void 0 ? _config$description : '',
++      ui: config.ui,
+       fieldDefaults: config.fieldDefaults
+     },
+     ...config.fields
+diff --git a/dist/system-998cda71.js b/dist/system-998cda71.js
+index 0db37d2e450426bfc73d7913d5ec8c7fee856260..e679d0f5393378b9b084731e7fb1b6b412f8628b 100644
+--- a/dist/system-998cda71.js
++++ b/dist/system-998cda71.js
+@@ -2958,6 +2958,9 @@ const KeystoneAdminUIFieldGroupMeta = g.object()({
+     description: g.field({
+       type: g.String
+     }),
++    defaultOpen: g.field({
++      type: g.nonNull(g.Boolean)
++    }),
+     fields: g.field({
+       type: g.nonNull(g.list(g.nonNull(KeystoneAdminUIFieldMeta)))
+     })
+diff --git a/dist/utils-6051fce5.js b/dist/utils-6051fce5.js
+index fdb0c176ab496196fefab8cb3890259e373cb62d..8c47db08f90a58579e66fd2dd7f545eaa4f1d294 100644
+--- a/dist/utils-6051fce5.js
++++ b/dist/utils-6051fce5.js
+@@ -143,6 +143,7 @@ function Fields({
+             yield /*#__PURE__*/jsx(FieldGroup, {
+               label: group.label,
+               description: group.description,
++              defaultOpen: group.defaultOpen,
+               children: fields
+             }, group.label);
+             continue;
+@@ -157,6 +158,7 @@ function Fields({
+ function FieldGroup({
+   description,
+   label,
++  defaultOpen,
+   children
+ }) {
+   const labelId = useId();
+@@ -164,7 +166,7 @@ function FieldGroup({
+   return /*#__PURE__*/jsxs("details", {
+     "aria-labelledby": labelId,
+     "aria-describedby": descriptionId,
+-    open: true,
++    open: defaultOpen,
+     children: [/*#__PURE__*/jsxs(HStack, {
+       gap: "medium",
+       alignItems: "center",
+diff --git a/src/___internal-do-not-use-will-break-in-patch/admin-ui/pages/ItemPage/common.tsx b/src/___internal-do-not-use-will-break-in-patch/admin-ui/pages/ItemPage/common.tsx
+index a59b7e7e8280ba86992620fbabb788e3eb5fe53b..daa4d67ae440b7dd82761e741d6852a84d57d261 100644
+--- a/src/___internal-do-not-use-will-break-in-patch/admin-ui/pages/ItemPage/common.tsx
++++ b/src/___internal-do-not-use-will-break-in-patch/admin-ui/pages/ItemPage/common.tsx
+@@ -13,7 +13,6 @@ import { breakpointQueries, css, tokenSchema } from '@keystar/ui/style'
+ import { toastQueue } from '@keystar/ui/toast'
+ import { Heading, Text } from '@keystar/ui/typography'
+ import { gql, type TypedDocumentNode, useApolloClient } from '../../../../admin-ui/apollo.ts'
+-import { Container, CONTAINER_MAX } from '../../../../admin-ui/components/Container.tsx'
+ import { ErrorDetailsDialog } from '../../../../admin-ui/components/Errors.tsx'
+ import { ActionDialog } from '../../../../admin-ui/components/ActionDialog.tsx'
+ import {
+@@ -55,9 +54,7 @@ export function ItemPageHeader({
+       // grid areas required because the `ActionGroup` implements focus
+       // sentinels (span) before and after the root element
+       areas={['primary secondary']}
+-      // treat this area like a container
+       minWidth={0}
+-      maxWidth={CONTAINER_MAX}
+     >
+       {list.isSingleton ? (
+         <Heading elementType="h1" size="small" gridArea="primary" truncate>
+@@ -281,7 +278,7 @@ export function ColumnLayout(props: HTMLAttributes<HTMLDivElement>) {
+   return (
+     // this container must be relative to catch absolute children
+     // particularly the "expanded" document-field, which needs a height of 100%
+-    <Container position="relative" height="100%">
++    <Box position="relative" height="100%" minWidth={0}>
+       <div
+         className={css({
+           display: 'grid',
+@@ -289,13 +286,18 @@ export function ColumnLayout(props: HTMLAttributes<HTMLDivElement>) {
+           gridTemplateAreas: '"main" "sidebar" "toolbar"',
+ 
+           [breakpointQueries.above.tablet]: {
++            minHeight: '100%',
+             gridTemplateColumns: `2fr minmax(${tokenSchema.size.scale[3600]}, 1fr)`,
+-            gridTemplateAreas: '"main sidebar" "toolbar toolbar"',
++            gridTemplateRows: 'minmax(0, 1fr) auto',
++            gridTemplateAreas: '"main sidebar" "toolbar sidebar"',
++          },
++          '& > div:empty': {
++            display: 'none',
+           },
+         })}
+         {...props}
+       />
+-    </Container>
++    </Box>
+   )
+ }
+ 
+@@ -304,15 +306,24 @@ export function StickySidebar(props: HTMLAttributes<HTMLDivElement>) {
+     <div
+       className={css({
+         gridArea: 'sidebar',
++        minWidth: 0,
+         marginTop: tokenSchema.size.space.xlarge,
+ 
+         [breakpointQueries.above.tablet]: {
+           alignSelf: 'start',
+-          marginBottom: tokenSchema.size.element.xlarge,
+-          // sync with toolbar height
+-          paddingBottom: tokenSchema.size.element.xlarge,
++          borderInlineStart: `1px solid ${tokenSchema.color.border.muted}`,
++          boxSizing: 'border-box',
++          height: `calc(100vh - ${tokenSchema.size.element.xlarge})`,
++          marginBottom: 0,
++          marginInlineEnd: `calc(${tokenSchema.size.space.xlarge} * -1)`,
++          marginTop: 0,
++          maxHeight: `calc(100vh - ${tokenSchema.size.element.xlarge})`,
++          overflowY: 'auto',
++          overscrollBehavior: 'contain',
++          paddingBlock: tokenSchema.size.space.xlarge,
++          paddingInline: tokenSchema.size.space.xlarge,
+           position: 'sticky',
+-          top: tokenSchema.size.space.xlarge,
++          top: 0,
+         },
+       })}
+       {...props}
+@@ -330,16 +341,6 @@ export function BaseToolbar(props: { children: ReactNode }) {
+       marginTop="xlarge"
+       position={{ tablet: 'sticky' }}
+       zIndex={20}
+-      UNSAFE_className={css({
+-        // fuzzy mask sidebar fields, which slide behind the un-bordered portion
+-        // of the sticky toolbar
+-        [breakpointQueries.above.tablet]: {
+-          '&::after': {
+-            boxShadow: `0 -4px 4px 1px ${tokenSchema.color.background.surface}`,
+-            content: '""',
+-          },
+-        },
+-      })}
+     >
+       <HStack
+         alignItems="center"
+diff --git a/src/admin-ui/admin-meta-graphql.ts b/src/admin-ui/admin-meta-graphql.ts
+index 371594b45db06371c9ff3377e2bf26d347e8536e..84af66e5bfd4497bce03e4171d09da2411e5ee12 100644
+--- a/src/admin-ui/admin-meta-graphql.ts
++++ b/src/admin-ui/admin-meta-graphql.ts
+@@ -46,6 +46,7 @@ export const adminMetaQuery = gql`
+           groups {
+             label
+             description
++            defaultOpen
+             fields {
+               key
+             }
+diff --git a/src/admin-ui/components/Container.tsx b/src/admin-ui/components/Container.tsx
+deleted file mode 100644
+index 288b49b1e2927edb4cda460943fee190ce96e9b8..0000000000000000000000000000000000000000
+diff --git a/src/admin-ui/components/DesktopSidebarContext.ts b/src/admin-ui/components/DesktopSidebarContext.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..47d63eac417f7af29ad114446ef348f5ce1249a5
+--- /dev/null
++++ b/src/admin-ui/components/DesktopSidebarContext.ts
+@@ -0,0 +1,5 @@
++import { createContext, type Dispatch, type SetStateAction } from 'react'
++
++export const DesktopSidebarContext = createContext<
++  [collapsed: boolean, setCollapsed: Dispatch<SetStateAction<boolean>>] | null
++>(null)
+diff --git a/src/admin-ui/components/PageContainer.tsx b/src/admin-ui/components/PageContainer.tsx
+index ea274b58f1017e29edcbb731ebd38b3aa9f7905e..de365634d6c4dd085a9d15bf10c42668ea0514e7 100644
+--- a/src/admin-ui/components/PageContainer.tsx
++++ b/src/admin-ui/components/PageContainer.tsx
+@@ -1,12 +1,15 @@
+-import { type HTMLAttributes, type ReactNode, useState } from 'react'
++import { type HTMLAttributes, type ReactNode, useContext, useId, useState } from 'react'
+ 
+ import { ActionButton } from '@keystar/ui/button'
+ import { Icon } from '@keystar/ui/icon'
+ import { menuIcon } from '@keystar/ui/icon/icons/menuIcon'
++import { panelLeftCloseIcon } from '@keystar/ui/icon/icons/panelLeftCloseIcon'
++import { panelLeftOpenIcon } from '@keystar/ui/icon/icons/panelLeftOpenIcon'
+ import { xIcon } from '@keystar/ui/icon/icons/xIcon'
+ import { breakpointQueries, css, tokenSchema } from '@keystar/ui/style'
+ import { HStack, VStack } from '@keystar/ui/layout'
+ 
++import { DesktopSidebarContext } from './DesktopSidebarContext.ts'
+ import { Logo } from './Logo.tsx'
+ import { Navigation } from './Navigation.tsx'
+ 
+@@ -20,7 +23,10 @@ export function PageWrapper(props: HTMLAttributes<HTMLElement>) {
+         isolation: 'isolate',
+         [breakpointQueries.above.mobile]: {
+           gridTemplateColumns: `${tokenSchema.size.scale[3600]} minmax(0, 1fr)`,
+-          gridTemplateRows: `${tokenSchema.size.element.xlarge} auto`,
++          gridTemplateRows: `${tokenSchema.size.element.xlarge} minmax(0, 1fr)`,
++          '&[data-sidebar-collapsed] > main': {
++            gridColumn: '1 / -1',
++          },
+         },
+       })}
+       {...props}
+@@ -29,17 +35,19 @@ export function PageWrapper(props: HTMLAttributes<HTMLElement>) {
+ }
+ 
+ const Sidebar = ({
+-  isSidebarOpen,
++  isMobileMenuOpen,
++  isDesktopSidebarCollapsed,
+   ...props
+ }: HTMLAttributes<HTMLElement> & {
+-  isSidebarOpen: boolean
++  isMobileMenuOpen: boolean
++  isDesktopSidebarCollapsed: boolean
+ }) => {
+   return (
+     <div
+       className={css({
+         gridColumn: '1/2',
+         gridRow: '2/4',
+-        display: isSidebarOpen ? 'block' : 'none',
++        display: isMobileMenuOpen ? 'block' : 'none',
+         height: '100vh',
+         overflow: 'hidden auto',
+         WebkitOverflowScrolling: 'touch',
+@@ -47,7 +55,7 @@ const Sidebar = ({
+         [breakpointQueries.above.mobile]: {
+           gridColumn: '1/2',
+           gridRow: '2/3',
+-          display: 'block',
++          display: isDesktopSidebarCollapsed ? 'none' : 'block',
+           height: '100%',
+         },
+       })}
+@@ -75,10 +83,10 @@ function Content(props: HTMLAttributes<HTMLElement>) {
+         overflow: 'hidden auto',
+         WebkitOverflowScrolling: 'touch',
+ 
+-        // prevent focused form fields being hidden behind the sticky toolbar
+-        // this is particularly important for textareas that may expand
+         [breakpointQueries.above.mobile]: {
+-          // must be kept in-sync with the toolbar height
++          gridColumn: '2 / 3',
++          gridRow: '2 / 3',
++          // Match the sticky toolbar height so it doesn't cover focused fields.
+           scrollPaddingBlockEnd: tokenSchema.size.element.xlarge,
+         },
+       })}
+@@ -94,27 +102,44 @@ type PageContainerProps = {
+ }
+ 
+ export function PageContainer({ children, header, title }: PageContainerProps) {
+-  const [isSidebarOpen, setSidebarOpen] = useState(false)
++  const sidebarId = useId()
++  const [isMobileMenuOpen, setMobileMenuOpen] = useState(false)
++  const [isDesktopSidebarCollapsed, setDesktopSidebarCollapsed] = useContext(
++    DesktopSidebarContext
++  ) ?? [false, null]
++
+   return (
+-    <PageWrapper>
++    <PageWrapper data-sidebar-collapsed={isDesktopSidebarCollapsed || undefined}>
+       <title>{title ? `Keystone - ${title}` : 'Keystone'}</title>
+       <HStack
+         alignItems="center"
+         borderBottom="neutral"
+-        justifyContent="space-between"
++        gap={{ tablet: 'regular' }}
++        justifyContent={{ mobile: 'space-between', tablet: 'flex-start' }}
+         paddingX="xlarge"
+       >
++        {setDesktopSidebarCollapsed && (
++          <ActionButton
++            aria-label={isDesktopSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
++            aria-controls={sidebarId}
++            aria-expanded={!isDesktopSidebarCollapsed}
++            onPress={() => setDesktopSidebarCollapsed(collapsed => !collapsed)}
++            prominence="low"
++            isHidden={{ below: 'tablet' }}
++          >
++            <Icon src={isDesktopSidebarCollapsed ? panelLeftOpenIcon : panelLeftCloseIcon} />
++          </ActionButton>
++        )}
+         <Logo />
+         <ActionButton
+-          aria-label="open main menu"
+-          aria-pressed={isSidebarOpen}
+-          onPress={() => {
+-            setSidebarOpen(bool => !bool)
+-          }}
++          aria-label={isMobileMenuOpen ? 'Close main menu' : 'Open main menu'}
++          aria-controls={sidebarId}
++          aria-expanded={isMobileMenuOpen}
++          onPress={() => setMobileMenuOpen(open => !open)}
+           prominence="low"
+           isHidden={{ above: 'mobile' }}
+         >
+-          <Icon src={isSidebarOpen ? xIcon : menuIcon} />
++          <Icon src={isMobileMenuOpen ? xIcon : menuIcon} />
+         </ActionButton>
+       </HStack>
+       <HStack
+@@ -125,11 +150,19 @@ export function PageContainer({ children, header, title }: PageContainerProps) {
+         justifyContent="space-between"
+         minWidth={0}
+         paddingX="xlarge"
+-        UNSAFE_style={{ visibility: isSidebarOpen ? 'hidden' : 'visible' }}
++        UNSAFE_className={css({
++          [breakpointQueries.below.tablet]: {
++            visibility: isMobileMenuOpen ? 'hidden' : 'visible',
++          },
++        })}
+       >
+         {header}
+       </HStack>
+-      <Sidebar isSidebarOpen={isSidebarOpen}>
++      <Sidebar
++        id={sidebarId}
++        isMobileMenuOpen={isMobileMenuOpen}
++        isDesktopSidebarCollapsed={isDesktopSidebarCollapsed}
++      >
+         <Navigation />
+       </Sidebar>
+       <Content>{children}</Content>
+diff --git a/src/admin-ui/context.tsx b/src/admin-ui/context.tsx
+index 6c564019208dc2a071f70771f80a8f9a060179c1..1e344ce2a6b10674f9613bfeadf885b8b4503c45 100644
+--- a/src/admin-ui/context.tsx
++++ b/src/admin-ui/context.tsx
+@@ -1,5 +1,5 @@
+ import UploadLink from 'apollo-upload-client/UploadHttpLink.mjs'
+-import { type ReactNode, createContext, useContext, useEffect, useMemo } from 'react'
++import { type ReactNode, createContext, useContext, useEffect, useMemo, useState } from 'react'
+ 
+ import { ClientSideOnlyDocumentElement, KeystarProvider } from '@keystar/ui/core'
+ import { injectGlobal, tokenSchema } from '@keystar/ui/style'
+@@ -15,6 +15,7 @@ import type {
+   ListMeta,
+ } from '../types/index.ts'
+ import { type AdminMetaQuery, adminMetaQuery } from './admin-meta-graphql.ts'
++import { DesktopSidebarContext } from './components/DesktopSidebarContext.ts'
+ import {
+   ApolloClient,
+   ApolloProvider,
+@@ -138,6 +139,7 @@ function InternalKeystoneProvider({
+         lists[listData.key].groups.push({
+           label: group.label,
+           description: group.description,
++          defaultOpen: group.defaultOpen,
+           fields: group.fields.map(field => lists[listData.key].fields[field.key]),
+         })
+       }
+@@ -210,6 +212,7 @@ function InternalKeystoneProvider({
+ }
+ 
+ export function KeystoneProvider(props: KeystoneProviderProps) {
++  const desktopSidebar = useState(false)
+   const apolloClient = useMemo(
+     () =>
+       new ApolloClient({
+@@ -224,7 +227,9 @@ export function KeystoneProvider(props: KeystoneProviderProps) {
+ 
+   return (
+     <ApolloProvider client={apolloClient}>
+-      <InternalKeystoneProvider {...props} />
++      <DesktopSidebarContext.Provider value={desktopSidebar}>
++        <InternalKeystoneProvider {...props} />
++      </DesktopSidebarContext.Provider>
+     </ApolloProvider>
+   )
+ }
+diff --git a/src/admin-ui/utils/Fields.tsx b/src/admin-ui/utils/Fields.tsx
+index 00e3f82add7009e4f9844f64761f6145c7956976..3b7d5686484d8ce960b88132b8d6c822d6866c12 100644
+--- a/src/admin-ui/utils/Fields.tsx
++++ b/src/admin-ui/utils/Fields.tsx
+@@ -129,7 +129,12 @@ export function Fields({
+               ]
+               if (fields.length === 0) continue
+               yield (
+-                <FieldGroup key={group.label} label={group.label} description={group.description}>
++                <FieldGroup
++                  key={group.label}
++                  label={group.label}
++                  description={group.description}
++                  defaultOpen={group.defaultOpen}
++                >
+                   {fields}
+                 </FieldGroup>
+               )
+@@ -148,17 +153,19 @@ export function Fields({
+ function FieldGroup({
+   description,
+   label,
++  defaultOpen,
+   children,
+ }: {
+   label: string
+   description: string | null
++  defaultOpen: boolean
+   children: ReactNode
+ }) {
+   const labelId = useId()
+   const descriptionId = useSlotId([Boolean(description)])
+ 
+   return (
+-    <details aria-labelledby={labelId} aria-describedby={descriptionId} open>
++    <details aria-labelledby={labelId} aria-describedby={descriptionId} open={defaultOpen}>
+       <HStack
+         gap="medium"
+         alignItems="center"
+diff --git a/src/lib/admin-meta-graphql.ts b/src/lib/admin-meta-graphql.ts
+index 025cfa0dba51e9772b69bfe1fdcade62ff6cf15e..40af329d653952794b57b02ff9ba33f011594be4 100644
+--- a/src/lib/admin-meta-graphql.ts
++++ b/src/lib/admin-meta-graphql.ts
+@@ -244,15 +244,12 @@ const KeystoneAdminUIActionMeta = g.object<ActionMetaSource>()({
+   },
+ })
+ 
+-const KeystoneAdminUIFieldGroupMeta = g.object<{
+-  label: string
+-  description: string | null
+-  fields: FieldMetaSource[]
+-}>()({
++const KeystoneAdminUIFieldGroupMeta = g.object<ListMetaSource['groups'][number]>()({
+   name: 'KeystoneAdminUIFieldGroupMeta',
+   fields: {
+     label: g.field({ type: g.nonNull(g.String) }),
+     description: g.field({ type: g.String }),
++    defaultOpen: g.field({ type: g.nonNull(g.Boolean) }),
+     fields: g.field({
+       type: g.nonNull(g.list(g.nonNull(KeystoneAdminUIFieldMeta))),
+     }),
+diff --git a/src/lib/admin-meta.ts b/src/lib/admin-meta.ts
+index c1e1f78bb2158e4b309630b1d5a347537672acb5..dcedc1d897dc74d7a9108161673995e3ff795164 100644
+--- a/src/lib/admin-meta.ts
++++ b/src/lib/admin-meta.ts
+@@ -75,6 +75,7 @@ type ListMetaSource_ = {
+   groups: {
+     label: string
+     description: string
++    defaultOpen: boolean
+     fields: FieldMetaSource[]
+   }[]
+   actions: ActionMetaSource[]
+@@ -345,6 +346,7 @@ export function createAdminMeta(
+       listMeta.groups.push({
+         label: group.label,
+         description: group.description,
++        defaultOpen: group.ui?.defaultOpen ?? true,
+         fields: group.fields.map(
+           fieldKey => adminMetaRoot.listsByKey[listKey].fieldsByKey[fieldKey]
+         ),
+diff --git a/src/schema.ts b/src/schema.ts
+index c7347edf2d855dfa1b829ea936946bf475089f65..a3acb56460b83cdcd7f4b9bb9c9072f9ea2f057e 100644
+--- a/src/schema.ts
++++ b/src/schema.ts
+@@ -197,6 +197,10 @@ export type GroupInfo<ListTypeInfo extends BaseListTypeInfo> = {
+   fields: string[]
+   label: string
+   description: string
++  ui?: {
++    /** Whether the group starts expanded in the Admin UI. Defaults to true. */
++    defaultOpen?: boolean
++  }
+   fieldDefaults: { ui?: GroupUIConfig<ListTypeInfo> } | undefined
+ }
+ 
+@@ -219,6 +223,7 @@ type GroupUIConfig<ListTypeInfo extends BaseListTypeInfo> = {
+ export function group<ListTypeInfo extends BaseListTypeInfo>(config: {
+   label: string
+   description?: string
++  ui?: GroupInfo<ListTypeInfo>['ui']
+   fieldDefaults?: { ui?: GroupUIConfig<ListTypeInfo> }
+   fields: BaseFields<ListTypeInfo>
+ }) {
+@@ -232,6 +237,7 @@ export function group<ListTypeInfo extends BaseListTypeInfo>(config: {
+       fields: keys,
+       label: config.label,
+       description: config.description ?? '',
++      ui: config.ui,
+       fieldDefaults: config.fieldDefaults,
+     } satisfies GroupInfo<ListTypeInfo>,
+     ...config.fields,
+diff --git a/src/types/admin-meta.ts b/src/types/admin-meta.ts
+index d2f4db0d2422e50131b369ed261785e534be380a..cea627b428d9f3d93986ea67756c4fd83e941b5a 100644
+--- a/src/types/admin-meta.ts
++++ b/src/types/admin-meta.ts
+@@ -107,6 +107,7 @@ export type FieldMeta = {
+ export type FieldGroupMeta = {
+   label: string
+   description: string
++  defaultOpen: boolean
+   fields: FieldMeta[]
+ }
+ 

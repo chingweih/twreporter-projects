@@ -1,0 +1,94 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.5.11/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "ignoreUnknown": false
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "includes": [
+      "**",
+      "!packages/cms/schema.graphql",
+      "!packages/cms/schema.prisma"
+    ]
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "complexity": {
+        "noExcessiveCognitiveComplexity": "error"
+      },
+      "nursery": {
+        "useReactCompiler": "error",
+        "noJsRestrictedProperties": {
+          "level": "error",
+          "options": {
+            "entries": [
+              {
+                "object": "Reflect",
+                "property": "get",
+                "message": "Use typed property access or parse external data first."
+              },
+              {
+                "object": "Reflect",
+                "property": "apply",
+                "message": "Call the typed function directly."
+              },
+              {
+                "object": "vi",
+                "property": "mock",
+                "message": "Use dependency injection instead of module mocking."
+              },
+              {
+                "object": "vi",
+                "property": "doMock",
+                "message": "Use dependency injection instead of module mocking."
+              },
+              {
+                "object": "vi",
+                "property": "unstable_mockModule",
+                "message": "Use dependency injection instead of module mocking."
+              },
+              {
+                "object": "jest",
+                "property": "mock",
+                "message": "Use dependency injection instead of module mocking."
+              },
+              {
+                "object": "jest",
+                "property": "doMock",
+                "message": "Use dependency injection instead of module mocking."
+              },
+              {
+                "object": "jest",
+                "property": "unstable_mockModule",
+                "message": "Use dependency injection instead of module mocking."
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "semicolons": "asNeeded"
+    }
+  },
+  "assist": {
+    "enabled": true,
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  }
+}
