@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta, type StoryContext } from '@storybook/addon-svelte-csf'
   import type { ComponentProps } from 'svelte'
   import EmbedCode from '../../components/editor/EmbedCode.svelte'
   import KaraokeElement from './Karaoke.wc.svelte'
@@ -8,6 +8,8 @@
     type Captions,
     type KaraokeConfig,
   } from '../../components/karaoke/types.ts'
+
+  type Args = ComponentProps<typeof KaraokeElement>
 
   const sentences = new Intl.Segmenter('zh-TW', { granularity: 'sentence' })
 
@@ -86,11 +88,12 @@
   })
 </script>
 
-{#snippet template(args: ComponentProps<typeof KaraokeElement>)}
+{#snippet template(args: Args, context: StoryContext<Args>)}
   <KaraokeElement {...args} />
   <EmbedCode
     componentName="karaoke"
     version={karaokeConfig.version}
+    previewStoryId={context.id}
     config={args.config}
   />
 {/snippet}

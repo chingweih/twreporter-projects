@@ -1,5 +1,6 @@
 import { isInlineCsv, isInlineJson } from '../../utils/graphic/inputs.ts'
 import type { ComponentAttributes } from '../types.ts'
+import { publicUrl } from './public-url.ts'
 
 export function serializeHTMLAttr(attributes: ComponentAttributes) {
   return Object.entries(attributes)
@@ -10,7 +11,7 @@ export function serializeHTMLAttr(attributes: ComponentAttributes) {
         ((name === 'src' && !isInlineCsv(text)) ||
           (name === 'config' && !isInlineJson(text)))
       ) {
-        text = new URL(text, document.baseURI).href
+        text = publicUrl(text)
       }
       const escaped = text
         .replace(/&/g, '&amp;')

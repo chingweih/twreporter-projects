@@ -1,12 +1,13 @@
 import type { ComponentAttributes } from '../types.ts'
 import { withComponentVersion } from '../../utils/graphic/component-name.ts'
 import { serializeHTMLAttr } from './html.ts'
+import { publicUrl } from './public-url.ts'
 
 function getDistUrl(path: string) {
-  return new URL(
+  return publicUrl(
     import.meta.env.DEV ? `/dist/${path}` : `../${path}`,
     window.location.href,
-  ).href
+  )
 }
 
 export function generateAssetUrls(
@@ -36,9 +37,9 @@ export function generateAssetUrls(
       '</div>',
     ].join('\n'),
     schemaUrl: getDistUrl(`${directory}/${schema}`),
-    storybookIFrameUrl: new URL(
+    storybookIFrameUrl: publicUrl(
       `iframe.html${previewQuery}`,
       window.location.href,
-    ).href,
+    ),
   }
 }
