@@ -8,3 +8,10 @@ export function isDarkColor(color: Color) {
     140
   )
 }
+
+export const chartPalette = [
+  'var(--chart-olive-3)',
+  'var(--chart-blue-3)',
+  'var(--chart-earth-3)',
+  'var(--chart-mint-3)',
+]

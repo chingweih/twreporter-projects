@@ -1,6 +1,8 @@
-import { z } from 'zod'
 import {
+  numericCell,
+  requiredCell,
   requireCsvColumns,
+  rowTooltip,
   type CSVData,
 } from '../../utils/graphic/fetchers.ts'
 import type {
@@ -9,13 +11,6 @@ import type {
   BarChartConfig,
 } from '../../components/bar-chart/types.ts'
 
-const csvNumber = z
-  .string()
-  .trim()
-  .regex(/^[+-]?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/)
-  .transform((value) => Number(value.replaceAll(',', '')))
-  .pipe(z.number())
-
 export function parseBarChartCsv(
   csv: CSVData,
   {
@@ -23,6 +18,7 @@ export function parseBarChartCsv(
     valueColumn,
     groupColumn,
     labelColumn,
+    tooltipTemplate,
     valueLabels,
   }: Pick<
     BarChartConfig,
@@ -30,6 +26,7 @@ export function parseBarChartCsv(
     | 'valueColumn'
     | 'groupColumn'
     | 'labelColumn'
+    | 'tooltipTemplate'
     | 'valueLabels'
   >,
 ): BarChartGroup[] {
@@ -43,21 +40,15 @@ export function parseBarChartCsv(
 
   const groups = new Map<string, BarChartBar[]>()
   for (const [index, row] of csv.rows.entries()) {
-    const series = row[seriesColumn].trim()
-    if (!series) {
-      throw new Error(`第 ${index + 1} 筆資料的「${seriesColumn}」為空白。`)
-    }
-    const value = csvNumber.safeParse(row[valueColumn])
-    if (!value.success) {
-      throw new Error(`第 ${index + 1} 筆資料的「${valueColumn}」須為數字。`)
-    }
-
+    const series = requiredCell(row, seriesColumn, index)
+    const value = numericCell(row, valueColumn, index)
     const group = groupColumn ? row[groupColumn].trim() : ''
     const label = labelColumn ? row[labelColumn].trim() : ''
     const bar: BarChartBar = {
       series,
-      value: value.data,
+      value,
       label: label || undefined,
+      tooltip: rowTooltip(row, tooltipTemplate),
       ...(valueLabels?.length
         ? {
             valueLabels: valueLabels.map(({ column, position }) => ({

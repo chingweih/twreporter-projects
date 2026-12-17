@@ -1,8 +1,11 @@
 <script lang="ts">
   const gradientId = $props.id()
   import { textReplace } from '../../utils/text/text-replace.ts'
+  import { chartPalette } from '../../utils/graphic/colors.ts'
   import { verticalLabelParts } from '../../utils/text/vertical-label.ts'
   import { scaleLinear } from 'd3-scale'
+  import AnnotationLine from '../chart/AnnotationLine.svelte'
+  import type { AnnotationLineConfig } from '../chart/config.ts'
   import Legend from '../chart/Legend.svelte'
   import TooltipOverlay, {
     type TooltipPosition,
@@ -14,6 +17,7 @@
     x: number
     value: number | null
     valueLabel?: string
+    tooltip?: string
   }
   type PlottedPoint = LinePoint & { value: number }
 
@@ -21,6 +25,8 @@
     label,
     data,
     colors = {},
+    annotations = [],
+    showLegend = true,
     pointColor,
     lineSegmentStyle,
     showArea = false,
@@ -59,6 +65,8 @@
     label: string
     data: readonly LinePoint[]
     colors?: Record<string, string>
+    annotations?: readonly AnnotationLineConfig[]
+    showLegend?: boolean
     pointColor?: (series: string, x: number) => string | undefined
     lineSegmentStyle?: (
       series: string,
@@ -81,7 +89,7 @@
     yLabel?: string
     yLabelHorizontalTexts?: readonly string[]
     xDomain?: [number, number]
-    yDomain?: [number, number]
+    yDomain?: [number | undefined, number | undefined]
     xTickCount?: number
     mobileXTickCount?: number
     mobileYTickCount?: number
@@ -104,20 +112,12 @@
   let chart = $state<HTMLDivElement>()
   let active = $state<string>()
   let hoveredLine = $state<string>()
-  let hovered = $state<{
-    position: TooltipPosition
-    series: string
-    pointX: number
-    value: number
-    valueLabel?: string
-    rows?: readonly PlottedPoint[]
-  }>()
-  const palette = [
-    'var(--chart-olive-3)',
-    'var(--chart-blue-3)',
-    'var(--chart-earth-3)',
-    'var(--chart-mint-3)',
-  ]
+  let hovered = $state<
+    PlottedPoint & {
+      position: TooltipPosition
+      rows?: readonly PlottedPoint[]
+    }
+  >()
   const validData = $derived(
     data.filter(
       (point): point is PlottedPoint =>
@@ -133,7 +133,7 @@
   const items = $derived(
     series.map((name, index) => ({
       label: name,
-      color: colors[name] ?? palette[index % palette.length],
+      color: colors[name] ?? chartPalette[index % chartPalette.length],
     })),
   )
   const groups = $derived(
@@ -173,12 +173,20 @@
     xDomain ??
       (xValues.length ? [xValues[0], xValues[xValues.length - 1]] : [0, 1]),
   )
-  const yExtent = $derived(
-    yDomain ?? [
-      Math.min(0, ...validData.map((point) => point.value)),
-      Math.max(0, ...validData.map((point) => point.value)),
-    ],
-  )
+  const yExtent = $derived([
+    yDomain?.[0] ??
+      Math.min(
+        0,
+        ...validData.map((point) => point.value),
+        ...annotations.map((a) => a.value),
+      ),
+    yDomain?.[1] ??
+      Math.max(
+        0,
+        ...validData.map((point) => point.value),
+        ...annotations.map((a) => a.value),
+      ),
+  ])
   const yScale = $derived(
     scaleLinear()
       .domain(
@@ -303,13 +311,7 @@
       hovered = undefined
       return
     }
-    hovered = {
-      position,
-      pointX: tick,
-      series: rows[0].series,
-      value: rows[0].value,
-      rows,
-    }
+    hovered = { ...rows[0], position, rows }
   }
   function trackTick(tick: number, event: PointerEvent) {
     if (event.pointerType !== 'touch') {
@@ -320,13 +322,7 @@
     if (event.pointerType !== 'touch') hovered = undefined
   }
   function hoverPoint(point: PlottedPoint, position: TooltipPosition) {
-    hovered = {
-      position,
-      series: point.series,
-      pointX: point.x,
-      value: point.value,
-      valueLabel: point.valueLabel,
-    }
+    hovered = { ...point, position }
   }
   function path(points: readonly { x: number; value: number }[]) {
     return points
@@ -344,7 +340,7 @@
   class:plain={!chartBackdrop}
   class:axis-hovered={hovered !== undefined}
 >
-  {#if items.length > 1}<Legend
+  {#if showLegend && items.length > 1}<Legend
       {items}
       active={focused ?? hovered?.rows?.map((row) => row.series)}
       onhover={(name) => (active = name)}
@@ -447,7 +443,7 @@
                 }}
               >
                 <text
-                  class:axis-focused={hovered?.pointX === tick}
+                  class:axis-focused={hovered?.x === tick}
                   class:axis-focus-disabled={!hoverFocusXAxis}
                   class="axis-tick"
                   x={xScale(tick)}
@@ -460,12 +456,22 @@
           {#if hovered}
             <line
               class="hover-indicator"
-              x1={xScale(hovered.pointX)}
-              x2={xScale(hovered.pointX)}
+              x1={xScale(hovered.x)}
+              x2={xScale(hovered.x)}
               y1={yScale.range()[1]}
               y2={yScale.range()[0]}
             />
           {/if}
+          {#each annotations as annotation}
+            {#if annotation.value >= yScale.domain()[0] && annotation.value <= yScale.domain()[1]}
+              <AnnotationLine
+                label={annotation.label}
+                x1={left}
+                x2={xScale.range()[1]}
+                y1={yScale(annotation.value)}
+              />
+            {/if}
+          {/each}
           {#each groups as group, index}
             <g
               opacity={(focused !== undefined && focused !== group.label) ||
@@ -550,7 +556,8 @@
                   style:--point-hover-radius={`${linePointRadius + 0.5}px`}
                   role="button"
                   tabindex="0"
-                  aria-label={`${group.label} ${formatX(point.x)} ${labelFor(point)}`}
+                  aria-label={point.tooltip ??
+                    `${group.label} ${formatX(point.x)} ${labelFor(point)}`}
                   onpointerenter={(event) => {
                     if (event.pointerType !== 'touch') {
                       hoverPoint(point, { x: event.clientX, y: event.clientY })
@@ -604,7 +611,7 @@
                 : 1}
             >
               {#each group.points as point, pointIndex}
-                {#if (typeof showValue === 'function' ? showValue(group.label, point.x) : showValue) || hoveredLine === group.label || (hovered?.pointX === point.x && (hovered.rows !== undefined || hovered.series === group.label))}
+                {#if (typeof showValue === 'function' ? showValue(group.label, point.x) : showValue) || hoveredLine === group.label || (hovered?.x === point.x && (hovered.rows !== undefined || hovered.series === group.label))}
                   {@const labelY =
                     valueLabelPositions.get(point) ?? yScale(point.value) - 13}
                   {@const beside = showXAxis && labelY + 4 >= yScale.range()[0]}
@@ -619,13 +626,13 @@
                     style:fill={valueColor?.(group.label, point.x)}
                     class:dimmed={hovered
                       ? !(
-                          hovered.pointX === point.x &&
+                          hovered.x === point.x &&
                           (hovered.rows !== undefined ||
                             hovered.series === group.label)
                         )
                       : hoveredLine !== undefined &&
                         hoveredLine !== group.label}
-                    class:highlighted={hovered?.pointX === point.x &&
+                    class:highlighted={hovered?.x === point.x &&
                       (hovered.rows !== undefined ||
                         hovered.series === group.label)}
                     x={labelX}
@@ -666,10 +673,12 @@
   {#if showXAxis && xLabel}<div class="axis-label bottom">{xLabel}</div>{/if}
 </div>
 {#if showTooltip && hovered}
-  {@const pointX = hovered.pointX}
+  {@const pointX = hovered.x}
   <TooltipOverlay {...hovered.position} boundary={chart} title={formatX(pointX)}
     ><TooltipRows
       rows={(hovered.rows ?? [hovered]).map((row) => {
+        const color = items.find((item) => item.label === row.series)?.color
+        if (row.tooltip) return { label: row.tooltip, color }
         const name = tooltipLabel
           ? tooltipLabel(row.series, pointX)
           : row.series
@@ -679,7 +688,7 @@
               ? textReplace(tooltipLabelTemplate, { name })
               : (name ?? row.series),
           value: showTooltipValue ? labelFor(row) : undefined,
-          color: items.find((item) => item.label === row.series)?.color,
+          color,
         }
       })}
     /></TooltipOverlay

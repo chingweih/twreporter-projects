@@ -5,6 +5,7 @@
   import { formatNumber } from '../../utils/text/format.ts'
   import TooltipOverlay from '../tooltip/TooltipOverlay.svelte'
   import TooltipRows from '../chart/TooltipRows.svelte'
+  import AnnotationLine from '../chart/AnnotationLine.svelte'
   import Legend from '../chart/Legend.svelte'
   import type { BarChartBar, BarChartProps } from './types.ts'
 
@@ -585,7 +586,8 @@
                 <g
                   role="button"
                   tabindex="0"
-                  aria-label={`${group.label ?? bar.label ?? ''} ${bar.series} ${formatValue(bar.value)}`}
+                  aria-label={bar.tooltip ??
+                    `${group.label ?? bar.label ?? ''} ${bar.series} ${formatValue(bar.value)}`}
                   onclick={(event) =>
                     hoverBar(
                       { clientX: event.clientX, clientY: event.clientY },
@@ -731,35 +733,21 @@
                     themeFontSize -
                     topGutter
                   : 0}
-                {@const alignEnd = position > plotWidth / 2}
-                <line
-                  class="annotation"
+                <AnnotationLine
+                  label={annotation.label}
                   x1={position}
                   x2={position}
                   y1={lane}
                   y2={plotHeight}
+                  alignEnd={position > plotWidth / 2}
                 />
-                {#if annotation.label}<circle
-                    class="annotation-point"
-                    cx={position}
-                    cy={lane}
-                    r="2"
-                  />
-                  <text
-                    class="annotation-label"
-                    x={position + (alignEnd ? -8 : 8)}
-                    y={lane}
-                    text-anchor={alignEnd ? 'end' : 'start'}
-                    dominant-baseline="middle">{annotation.label}</text
-                  >{/if}
               {:else}
-                <line class="annotation" {...axisLine(position)} />
-                <text
-                  class="annotation-label"
-                  x={plotWidth - 2}
-                  y={position - 6}
-                  text-anchor="end">{annotation.label}</text
-                >
+                <AnnotationLine
+                  label={annotation.label}
+                  x1={0}
+                  x2={plotWidth}
+                  y1={position}
+                />
               {/if}
             {/each}
             <g class="value-layer" pointer-events="none">
@@ -873,8 +861,10 @@
       <TooltipOverlay x={hovered.x} y={hovered.y} title={hovered.labels}>
         <TooltipRows
           rows={hovered.rows.map((item) => ({
-            label: [item.label, item.series].filter(Boolean).join(' · '),
-            value: formatValue(item.value),
+            label:
+              item.tooltip ??
+              [item.label, item.series].filter(Boolean).join(' · '),
+            value: item.tooltip ? undefined : formatValue(item.value),
             color: seriesColor(item.series),
           }))}
         />
@@ -951,10 +941,6 @@
   }
   .baseline {
     stroke: var(--neutral-gray-500);
-  }
-  .baseline,
-  .annotation,
-  .annotation-label {
     pointer-events: none;
   }
   .axis-focused:not(.axis-focus-disabled) {
@@ -992,21 +978,6 @@
   }
   .plain .value {
     stroke: var(--background, var(--neutral-white, #fff));
-  }
-  .annotation {
-    stroke: var(--neutral-gray-800);
-    stroke-dasharray: 3 3;
-    stroke-width: 2px;
-  }
-  .annotation-point {
-    fill: var(--neutral-gray-800);
-  }
-  .annotation-label {
-    paint-order: stroke;
-    stroke: var(--neutral-gray-50);
-    stroke-linejoin: round;
-    color: var(--neutral-gray-800);
-    font-weight: 500;
   }
   @media (max-width: 580px) {
     .container {

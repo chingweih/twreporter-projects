@@ -1,8 +1,13 @@
 <script lang="ts">
   const clipId = $props.id()
   import { linearRegression } from './linear-regression.ts'
+  import { chartPalette } from '../../utils/graphic/colors.ts'
   import { verticalLabelParts } from '../../utils/text/vertical-label.ts'
   import { scaleLinear } from 'd3-scale'
+  import AnnotationLine from '../chart/AnnotationLine.svelte'
+  import type { AnnotationLineConfig } from '../chart/config.ts'
+  import PlotGrid from '../chart/PlotGrid.svelte'
+  import ChartPoint from '../chart/ChartPoint.svelte'
   import Legend from '../chart/Legend.svelte'
   import TitleParts from '../layout/TitleParts.svelte'
   import TooltipOverlay, {
@@ -10,13 +15,20 @@
   } from '../tooltip/TooltipOverlay.svelte'
   import TooltipRows from '../chart/TooltipRows.svelte'
 
-  type Point = { series: string; x: number; y: number; label?: string }
+  type Point = {
+    series: string
+    x: number
+    y: number
+    label?: string
+    tooltip?: string
+  }
   let {
     label,
     title = $bindable(''),
     editable = false,
     data,
     colors = {},
+    annotations = [],
     chartBackdrop = true,
     showLegend = true,
     showTooltip = true,
@@ -47,6 +59,7 @@
     editable?: boolean
     data: readonly Point[]
     colors?: Record<string, string>
+    annotations?: readonly AnnotationLineConfig[]
     chartBackdrop?: boolean
     showLegend?: boolean
     showTooltip?: boolean
@@ -65,8 +78,8 @@
     tooltipYLabel?: string
     tooltipSwatch?: boolean
     yLabelHorizontalTexts?: readonly string[]
-    xDomain?: [number, number]
-    yDomain?: [number, number]
+    xDomain?: [number | undefined, number | undefined]
+    yDomain?: [number | undefined, number | undefined]
     xTickCount?: number
     yTickCount?: number
     formatX?: (value: number) => string
@@ -81,23 +94,17 @@
   const points = $derived(
     data.filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y)),
   )
-  const palette = [
-    'var(--chart-olive-3)',
-    'var(--chart-blue-3)',
-    'var(--chart-earth-3)',
-    'var(--chart-mint-3)',
-  ]
   const items = $derived(
     [...new Set(points.map((p) => p.series))].map((series, i) => ({
       label: series,
-      color: colors[series] ?? palette[i % palette.length],
+      color: colors[series] ?? chartPalette[i % chartPalette.length],
     })),
   )
   const color = (series: string) =>
     items.find((item) => item.label === series)?.color
   function domain(
     values: number[],
-    explicit?: [number, number],
+    explicit?: [number | undefined, number | undefined],
   ): [number, number] {
     const lo = explicit?.[0] ?? Math.min(0, ...values)
     const hi = explicit?.[1] ?? Math.max(0, ...values)
@@ -107,7 +114,7 @@
     scaleLinear()
       .domain(
         domain(
-          points.map((p) => p.y),
+          [...points.map((p) => p.y), ...annotations.map((a) => a.value)],
           yDomain,
         ),
       )
@@ -137,10 +144,6 @@
       ticks[0],
     )
   }
-  function focus(point: Point, position: TooltipPosition) {
-    hovered = point
-    tooltipPosition = position
-  }
 </script>
 
 <div class="chart" class:plain={!chartBackdrop} bind:this={chart}>
@@ -163,14 +166,17 @@
       </div>{/if}
     <div class="plot" bind:clientWidth={width} bind:clientHeight={height}>
       <svg role="img" aria-label={label}>
+        <PlotGrid
+          {left}
+          right={xScale.range()[1]}
+          top={10}
+          bottom={yScale.range()[0]}
+          {showXAxis}
+          {showYAxis}
+          x={showXGrid ? xTicks.map((tick) => xScale(tick)) : []}
+          y={showYGrid ? yTicks.map((tick) => yScale(tick)) : []}
+        />
         {#each xTicks as tick}
-          {#if showXGrid}<line
-              class="grid"
-              x1={xScale(tick)}
-              x2={xScale(tick)}
-              y1={10}
-              y2={yScale.range()[0]}
-            />{/if}
           {#if showXAxis}<text
               visibility={hovered &&
               Math.abs(xScale(tick) - xScale(hovered.x)) <
@@ -189,13 +195,6 @@
             >{/if}
         {/each}
         {#each yTicks as tick}
-          {#if showYGrid}<line
-              class="grid"
-              x1={left}
-              x2={xScale.range()[1]}
-              y1={yScale(tick)}
-              y2={yScale(tick)}
-            />{/if}
           {#if showYAxis}<text
               visibility={hovered &&
               Math.abs(yScale(tick) - yScale(hovered.y)) < 18
@@ -213,20 +212,6 @@
               dominant-baseline="middle">{formatY(tick)}</text
             >{/if}
         {/each}
-        {#if showXAxis}<line
-            class="baseline"
-            x1={left}
-            x2={xScale.range()[1]}
-            y1={yScale.range()[0]}
-            y2={yScale.range()[0]}
-          />{/if}
-        {#if showYAxis}<line
-            class="baseline"
-            x1={left}
-            x2={left}
-            y1={10}
-            y2={yScale.range()[0]}
-          />{/if}
         {#if showTrendLine && trend}
           {#if showXAxis && yScale.domain()[0] < 0 && yScale.domain()[1] > 0}
             <line
@@ -256,14 +241,15 @@
               /></clipPath
             ></defs
           >
-          <line
-            class="indicator trend-line"
-            clip-path={`url(#${clipId})`}
-            x1={xScale(xScale.domain()[0])}
-            y1={yScale(trend.slope * xScale.domain()[0] + trend.intercept)}
-            x2={xScale(xScale.domain()[1])}
-            y2={yScale(trend.slope * xScale.domain()[1] + trend.intercept)}
-          />
+          <g clip-path={`url(#${clipId})`}>
+            <AnnotationLine
+              trend
+              x1={xScale(xScale.domain()[0])}
+              y1={yScale(trend.slope * xScale.domain()[0] + trend.intercept)}
+              x2={xScale(xScale.domain()[1])}
+              y2={yScale(trend.slope * xScale.domain()[1] + trend.intercept)}
+            />
+          </g>
         {/if}
         {#if hovered}
           <path
@@ -271,56 +257,35 @@
             d={`M ${left} ${yScale(hovered.y)} H ${xScale(hovered.x)} V ${yScale.range()[0]}`}
           />
         {/if}
+        {#each annotations as annotation}
+          {#if annotation.value >= yScale.domain()[0] && annotation.value <= yScale.domain()[1]}
+            <AnnotationLine
+              trend
+              label={annotation.label}
+              x1={left}
+              x2={xScale.range()[1]}
+              y1={yScale(annotation.value)}
+            />
+          {/if}
+        {/each}
         {#each points as point}
-          <g
-            role="button"
-            tabindex="0"
-            aria-label={`${point.label ?? point.series} ${xLabel ?? 'X'} ${formatX(point.x)} ${yLabel ?? 'Y'} ${formatY(point.y)}`}
-            class="point"
-            class:dimmed={active
+          <ChartPoint
+            label={point.tooltip ??
+              `${point.label ?? point.series} ${xLabel ?? 'X'} ${formatX(point.x)} ${yLabel ?? 'Y'} ${formatY(point.y)}`}
+            x={xScale(point.x)}
+            y={yScale(point.y)}
+            radius={pointRadius}
+            opacity={pointOpacity}
+            color={color(point.series)}
+            hovered={hovered === point}
+            dimmed={active
               ? point.series !== active
               : !!hovered && hovered !== point}
-            onpointerenter={(e) => {
-              if (e.pointerType !== 'touch') {
-                focus(point, { x: e.clientX, y: e.clientY })
-              }
+            onhover={(position) => {
+              hovered = position ? point : undefined
+              tooltipPosition = position
             }}
-            onpointermove={(e) => {
-              if (hovered === point && e.pointerType !== 'touch') {
-                tooltipPosition = { x: e.clientX, y: e.clientY }
-              }
-            }}
-            onpointerleave={(e) => {
-              if (e.pointerType !== 'touch') hovered = undefined
-            }}
-            onclick={(e) => focus(point, { anchor: e.currentTarget })}
-            onfocus={(e) => focus(point, { anchor: e.currentTarget })}
-            onblur={() => (hovered = undefined)}
-            onkeydown={(e) => {
-              if (e.key === 'Escape') hovered = undefined
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault()
-                focus(point, { anchor: e.currentTarget })
-              }
-            }}
-          >
-            <circle
-              cx={xScale(point.x)}
-              cy={yScale(point.y)}
-              r={Math.max(8, pointRadius)}
-              fill="transparent"
-            />
-            <circle
-              cx={xScale(point.x)}
-              cy={yScale(point.y)}
-              r={hovered === point ? pointRadius + 1 : pointRadius}
-              fill={color(point.series)}
-              fill-opacity={hovered === point ? 1 : pointOpacity}
-              stroke={hovered === point ? 'var(--neutral-gray-100)' : 'none'}
-              stroke-width={hovered === point ? 2 : 0}
-              paint-order="stroke fill"
-            />
-          </g>
+          />
         {/each}
         {#if hovered}
           {#if showXAxis}
@@ -347,19 +312,24 @@
   {#if showXAxis && xLabel}<div class="x-label">{xLabel}</div>{/if}
 </div>
 {#if showTooltip && hovered}<TooltipOverlay
-    title={hovered.label ?? hovered.series}
+    title={hovered.tooltip ? undefined : (hovered.label ?? hovered.series)}
     {...tooltipPosition}
     boundary={chart}
   >
     <TooltipRows
-      rows={[
-        { label: tooltipXLabel ?? xLabel ?? 'X', value: formatX(hovered.x) },
-        {
-          label: tooltipYLabel ?? yLabel ?? hovered.series,
-          value: formatY(hovered.y),
-          color: tooltipSwatch ? color(hovered.series) : undefined,
-        },
-      ]}
+      rows={hovered.tooltip
+        ? [{ label: hovered.tooltip }]
+        : [
+            {
+              label: tooltipXLabel ?? xLabel ?? 'X',
+              value: formatX(hovered.x),
+            },
+            {
+              label: tooltipYLabel ?? yLabel ?? hovered.series,
+              value: formatY(hovered.y),
+              color: tooltipSwatch ? color(hovered.series) : undefined,
+            },
+          ]}
     />
   </TooltipOverlay>{/if}
 
@@ -432,10 +402,6 @@
     height: 100%;
     overflow: visible;
   }
-  .grid {
-    stroke: var(--neutral-gray-300);
-    pointer-events: none;
-  }
   .baseline {
     stroke: var(--neutral-gray-500);
     pointer-events: none;
@@ -445,10 +411,6 @@
     stroke-dasharray: 2 2;
     fill: none;
     pointer-events: none;
-  }
-  .trend-line {
-    stroke-width: 2.5;
-    stroke: var(--neutral-gray-700);
   }
   text {
     fill: var(--neutral-gray-700);
@@ -466,22 +428,10 @@
     paint-order: stroke fill;
     pointer-events: none;
   }
-  .point {
-    cursor: pointer;
-    transition: opacity 150ms ease;
-  }
   .dimmed {
     opacity: 0.25;
   }
-  .point:focus-visible {
-    outline: none;
-  }
-  .point:focus-visible circle:last-child {
-    stroke: var(--text-color);
-    stroke-width: 2;
-  }
   @media (prefers-reduced-motion: reduce) {
-    .point,
     text {
       transition: none;
     }

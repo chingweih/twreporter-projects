@@ -1,5 +1,13 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
+  import ChartSwatch from './ChartSwatch.svelte'
+  import type { PointStyle } from './config.ts'
+
+  type LegendItem = {
+    label: string | null
+    color: string
+    symbol?: PointStyle
+  }
   const {
     items,
     align,
@@ -7,11 +15,7 @@
     onhover,
     children,
   }: {
-    items: readonly (
-      | { label: string | null; color: string }
-      | null
-      | undefined
-    )[]
+    items: readonly (LegendItem | null | undefined)[]
     align?: 'left' | 'center' | 'right'
     active?: string | readonly string[]
     onhover?: (label: string | undefined) => void
@@ -19,7 +23,7 @@
   } = $props()
   const visibleItems = $derived(
     items.filter(
-      (item): item is { label: string; color: string } =>
+      (item): item is LegendItem & { label: string } =>
         item != null && item.label != null && item.label.trim().length > 0,
     ),
   )
@@ -135,7 +139,7 @@
       }}
       onpointercancel={clearTouch}
     >
-      <span style:background-color={item.color}></span>
+      <ChartSwatch color={item.color} symbol={item.symbol} />
       {#if children}
         {@render children(item.label)}
       {:else}
@@ -161,11 +165,6 @@
     white-space: nowrap;
     width: max-content;
     transition: opacity 150ms ease;
-  }
-  span {
-    width: 1em;
-    height: 1em;
-    border-radius: 2px;
   }
   @supports not (flex-wrap: balance) {
     .legend {

@@ -1,7 +1,14 @@
 import { z } from 'zod'
 import defaults from '../../../public/bar-chart/defaults.json' with { type: 'json' }
-import { colorSchema, createShellConfigSchema } from '../layout/config.ts'
-import { chartBackdropSchema, showXAxisSchema } from '../chart/config.ts'
+import { createShellConfigSchema } from '../layout/config.ts'
+import {
+  annotationLineSchema,
+  type AnnotationLineConfig,
+  chartBackdropSchema,
+  showXAxisSchema,
+  seriesColorSchema,
+  tooltipTemplateSchema,
+} from '../chart/config.ts'
 
 export const barChartModeSchema = z.enum([
   'grouped',
@@ -36,20 +43,14 @@ export const barChartGapSchema = z.number().nonnegative().meta({
 
 export const barChartOrientationSchema = z.enum(['vertical', 'horizontal'])
 
-export const barChartAnnotationSchema = z
-  .object({
-    value: z.number().meta({ title: '數值' }),
-    label: z.string().trim().min(1).meta({ title: '標籤' }),
-  })
-  .meta({ 'ui:order': ['value', 'label'] })
-
 export type BarChartOrientation = z.infer<typeof barChartOrientationSchema>
 
-export type BarChartAnnotation = z.infer<typeof barChartAnnotationSchema>
+export type BarChartAnnotation = AnnotationLineConfig
 
 export type BarChartBar = {
   axisValue?: number
   series: string
+  tooltip?: string
   value: number
   valueLabel?: string
   valuePosition?: 'left' | 'right' | 'center' | 'outside'
@@ -103,13 +104,6 @@ export type BarChartProps = {
   formatValue?: (value: number) => string
 }
 
-const seriesColorSchema = z
-  .object({
-    series: z.string().trim().min(1).meta({ title: '系列名稱' }),
-    color: colorSchema,
-  })
-  .meta({ 'ui:order': ['series', 'color'] })
-
 export const barChartConfigSchema = createShellConfigSchema(defaults)
   .extend({
     seriesColumn: z.string().trim().min(1).default(defaults.seriesColumn).meta({
@@ -124,6 +118,7 @@ export const barChartConfigSchema = createShellConfigSchema(defaults)
       description: '欄位值相同的資料歸為一組，空白值歸為無標籤的一組。',
     }),
     labelColumn: z.string().trim().optional().meta({ title: '長條標籤欄位' }),
+    tooltipTemplate: tooltipTemplateSchema,
     mode: barChartModeSchema
       .default(barChartModeSchema.parse(defaults.mode))
       .meta({
@@ -192,7 +187,7 @@ export const barChartConfigSchema = createShellConfigSchema(defaults)
         'ui:options': { titleKey: 'series', collapsible: true },
       }),
     annotations: z
-      .array(barChartAnnotationSchema)
+      .array(annotationLineSchema)
       .default(defaults.annotations)
       .meta({
         title: '參考線',
@@ -208,6 +203,7 @@ export const barChartConfigSchema = createShellConfigSchema(defaults)
       'valueColumn',
       'groupColumn',
       'labelColumn',
+      'tooltipTemplate',
       'orientation',
       'mode',
       'axisLabel',

@@ -1,8 +1,17 @@
 <script lang="ts">
+  import ChartSwatch from './ChartSwatch.svelte'
+  import type { PointStyle } from './config.ts'
+
   const {
     rows,
-  }: { rows: readonly { label: string; value?: string; color?: string }[] } =
-    $props()
+  }: {
+    rows: readonly {
+      label: string
+      value?: string
+      color?: string
+      symbol?: PointStyle
+    }[]
+  } = $props()
   const hasValues = $derived(rows.some((row) => row.value !== undefined))
 </script>
 
@@ -10,13 +19,9 @@
   {#each rows as row}
     <div class="legend">
       {#if row.color}
-        <span
-          class="swatch"
-          style:background-color={row.color}
-          aria-hidden="true"
-        ></span>
+        <ChartSwatch color={row.color} symbol={row.symbol} />
       {/if}
-      <span>{row.label}</span>
+      <span class="label">{row.label}</span>
     </div>
     {#if row.value !== undefined}
       <span class="value">{row.value}</span>
@@ -45,11 +50,9 @@
   .with-values .legend {
     padding-inline-end: 8px;
   }
-  .swatch {
-    flex-shrink: 0;
-    width: 1em;
-    height: 1em;
-    border-radius: 2px;
+  .label {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
   .value {
     margin-left: 4px;
