@@ -76,16 +76,13 @@
     backgroundImageUrl: 'https://picsum.photos/id/1067/1920/1280',
   } satisfies KaraokeConfig
 
-  function configUrl(config: KaraokeConfig) {
-    return `data:application/json,${encodeURIComponent(JSON.stringify(config))}`
-  }
-
   const { Story } = defineMeta({
     title: 'Components/Karaoke',
     component: KaraokeElement,
     parameters: { layout: 'padded' },
     render: template,
-    args: { config: configUrl(paragraph) },
+    args: { config: paragraph },
+    argTypes: { config: { control: 'object' } },
   })
 </script>
 
@@ -100,6 +97,6 @@
 
 <Story name="Paragraph" />
 
-<Story name="Text path" args={{ config: configUrl(textPath) }} />
+<Story name="Text path" args={{ config: textPath }} />
 
-<Story name="Background image" args={{ config: configUrl(backgroundImage) }} />
+<Story name="Background image" args={{ config: backgroundImage }} />

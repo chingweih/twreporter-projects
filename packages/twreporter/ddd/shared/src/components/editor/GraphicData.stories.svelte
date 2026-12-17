@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { verticalExample } from '../../web-components/bar-chart/examples.ts'
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import { barChartConfigSchema } from '../bar-chart/types.ts'
   import GraphicData from './GraphicData.svelte'
@@ -10,10 +11,8 @@
     title: 'Editor/GraphicData',
     component: GraphicData,
     parameters: { controls: { include: ['src', 'config'] } },
-    args: {
-      src: './bar-chart/vertical.csv',
-      config: './bar-chart/vertical.json',
-    },
+    args: verticalExample,
+    argTypes: { src: { control: 'text' }, config: { control: 'object' } },
   })
 </script>
 

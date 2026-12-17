@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { verticalExample } from '../../web-components/bar-chart/examples.ts'
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import type { ComponentProps } from 'svelte'
   import EmbedCode from './EmbedCode.svelte'
@@ -9,11 +10,8 @@
     component: EmbedCode,
     parameters: { layout: 'padded' },
     render: template,
-    args: {
-      componentName: 'bar-chart',
-      src: './bar-chart/vertical.csv',
-      config: './bar-chart/vertical.json',
-    },
+    args: { componentName: 'bar-chart', ...verticalExample },
+    argTypes: { src: { control: 'text' }, config: { control: 'object' } },
   })
 </script>
 

@@ -2,17 +2,17 @@
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import FullScreenWrapper from './FullScreenWrapper.wc.svelte'
   import EmbedCode from '../../components/editor/EmbedCode.svelte'
-  import type { FullScreenWrapperConfig } from '../../components/full-screen-wrapper/types.ts'
 
   const { Story } = defineMeta({
     title: 'Components/FullScreenWrapper',
     component: FullScreenWrapper,
     args: {
       src: '',
-      config: JSON.stringify({
+      config: {
         splashScreenText: '開始互動體驗',
-      } satisfies FullScreenWrapperConfig),
+      },
     },
+    argTypes: { config: { control: 'object' } },
   })
 </script>
 

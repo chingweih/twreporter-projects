@@ -3,18 +3,21 @@
   import type { ComponentProps } from 'svelte'
   import EmbedCode from '../../components/editor/EmbedCode.svelte'
   import BarChartElement from './BarChart.wc.svelte'
+  import {
+    verticalExample,
+    horizontalExample,
+    stackedHorizontal,
+    stackedVertical,
+  } from './examples.ts'
 
   const { Story } = defineMeta({
     title: 'Components/BarChart',
     component: BarChartElement,
     render: template,
-    args: {
-      src: './bar-chart/vertical.csv',
-      config: './bar-chart/vertical.json',
-    },
+    args: verticalExample,
     argTypes: {
       src: { control: 'text' },
-      config: { control: 'text' },
+      config: { control: 'object' },
       ratio: { control: 'number' },
     },
   })
@@ -30,24 +33,6 @@
 {/snippet}
 
 <Story exportName="Default" name="Vertical" />
-<Story
-  name="Stacked Horizontal"
-  args={{
-    src: './bar-chart/stacked.csv',
-    config: './bar-chart/stacked-horizontal.json',
-  }}
-/>
-<Story
-  name="Stacked Vertical"
-  args={{
-    src: './bar-chart/stacked.csv',
-    config: './bar-chart/stacked-vertical.json',
-  }}
-/>
-<Story
-  name="Horizontal"
-  args={{
-    src: './bar-chart/horizontal.csv',
-    config: './bar-chart/horizontal.json',
-  }}
-/>
+<Story name="Stacked Horizontal" args={stackedHorizontal} />
+<Story name="Stacked Vertical" args={stackedVertical} />
+<Story name="Horizontal" args={horizontalExample} />
