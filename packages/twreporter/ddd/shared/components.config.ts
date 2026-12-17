@@ -3,9 +3,23 @@ import { barChartConfigSchema } from './src/components/bar-chart/types.ts'
 import { downloadAllGraphicsConfig } from './src/web-components/download-all-graphics/types.ts'
 import { fullScreenWrapperConfigSchema } from './src/components/full-screen-wrapper/types.ts'
 import { karaokeConfig } from './src/components/karaoke/types.ts'
+import { lineChartConfigSchema } from './src/components/line-chart/types.ts'
+import { scatterChartConfigSchema } from './src/components/scatter-chart/types.ts'
 import { tableConfigSchema } from './src/components/table/types.ts'
 
 export const components = {
+  'scatter-chart': {
+    entry: 'src/web-components/scatter-chart/index.ts',
+    outputDirectory: 'components/scatter-chart',
+    version: 1,
+    configSchema: scatterChartConfigSchema,
+  },
+  'line-chart': {
+    entry: 'src/web-components/line-chart/index.ts',
+    outputDirectory: 'components/line-chart',
+    version: 1,
+    configSchema: lineChartConfigSchema,
+  },
   'bar-chart': {
     entry: 'src/web-components/bar-chart/index.ts',
     outputDirectory: 'components/bar-chart',
