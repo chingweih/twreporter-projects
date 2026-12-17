@@ -5,6 +5,7 @@ const storybook =
 
 export const graphComponents = [
   { name: '表格', id: 'table' },
+  { name: '柱狀圖', id: 'barchart' },
   { name: '折線圖', id: 'linechart' },
   { name: '散布圖', id: 'scatterchart' },
   { name: '抖動散布圖', id: 'jitterchart' },
