@@ -18,6 +18,7 @@ import {
   titleId,
 } from '@rjsf/utils'
 import { z } from 'zod'
+import { csvExamples } from '../../../lib/graph-config'
 import type { jsonObjectSchema } from '../../../lib/json'
 
 const {
@@ -51,8 +52,9 @@ export const graphConfigFields = {
   ),
   StringField: (props) => {
     const { formData, registry, schema, uiSchema } = props
-    const { columns, config } = registry.formContext
-    const { column, widget, optionsFrom } = getUiOptions(uiSchema)
+    const { config } = registry.formContext
+    const options = getUiOptions(uiSchema)
+    const { widget, optionsFrom } = options
     const source = optionsFrom ? optionSource.safeParse(optionsFrom) : null
     if (source?.success) {
       const { field, valueKey } = source.data
@@ -73,13 +75,12 @@ export const graphConfigFields = {
         />
       )
     }
+    const examples = csvExamples(registry, options)
     return (
       <StringField
         {...props}
         formData={widget === 'radio' ? (formData ?? schema.default) : formData}
-        schema={
-          column && columns?.length ? { ...schema, examples: columns } : schema
-        }
+        schema={examples?.length ? { ...schema, examples } : schema}
         required={
           props.required &&
           ((schema.minLength ?? 0) > 0 || Boolean(schema.enum))
