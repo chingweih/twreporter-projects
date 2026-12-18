@@ -6,9 +6,9 @@ import type { controller } from '@keystone-6/core/fields/types/json/views'
 import type { FieldProps } from '@keystone-6/core/types'
 import Form from '@rjsf/core'
 import validator from '@rjsf/validator-ajv8'
-import Papa from 'papaparse'
 import { useMemo, useRef } from 'react'
 import { graphSourcesValueSchema } from '../../lib/contracts/graph'
+import { createCsvSuggestions } from '../../lib/csv'
 import { extractUiSchema } from '../../lib/graph-config'
 import { decodeJson, jsonObjectSchema } from '../../lib/json'
 import { ColorPicker } from './components/color-picker'
@@ -335,16 +335,9 @@ export function Field(props: FieldProps<typeof controller>) {
   useGraphicSync('config', { itemValue, onChange })
   const formRef = useRef<Form>(null)
   const sources = String(itemValue.sources ?? '')
-  const columns = useMemo(() => {
+  const csv = useMemo(() => {
     const [source] = decodeJson(sources, graphSourcesValueSchema, [])
-    if (!source) return []
-    return (
-      Papa.parse(source.data, {
-        header: true,
-        preview: 1,
-        skipEmptyLines: 'greedy',
-      }).meta.fields ?? []
-    )
+    if (source) return createCsvSuggestions(source.data)
   }, [sources])
   const schemaJson = String(itemValue.schema ?? '')
   const { schema, uiSchema } = useMemo(() => {
@@ -368,7 +361,7 @@ export function Field(props: FieldProps<typeof controller>) {
             ref={formRef}
             className={formStyles}
             formData={formData}
-            formContext={{ columns, config: formData }}
+            formContext={{ csv, config: formData }}
             readonly={!onChange}
             schema={schema}
             experimental_defaultFormStateBehavior={{
