@@ -157,6 +157,7 @@
       bind:subtitle={config.subtitle}
       wide={config.wide}
       backdrop={config.backdrop}
+      border={config.border}
       ratio={resolveShellRatio(ratio, config.ratio)}
       editable={graphic.editable}
       {error}
@@ -294,7 +295,7 @@
     border: 0;
   }
 
-  .explorer :global(.outer > .container) {
+  .explorer :global(.outer > .container.border) {
     border-block: 2px solid var(--neutral-gray-200);
   }
 

@@ -34,6 +34,7 @@
     footnotePrefix,
     wide = false,
     backdrop = true,
+    border = true,
     containerMinHeight,
     containerHeight,
     containerAspectRatio,
@@ -56,6 +57,7 @@
     topRight?: Snippet
     wide?: boolean
     backdrop?: boolean
+    border?: boolean
     containerMinHeight?: number
     containerHeight?: number
     containerAspectRatio?: number
@@ -148,7 +150,7 @@
   {@attach fixedRatio ? observeWidth : undefined}
 >
   <div
-    class={['container', { backdrop }]}
+    class={['container', { backdrop, border }]}
     style:min-height={!fixedRatio && containerMinHeight
       ? `${containerMinHeight}px`
       : undefined}
@@ -286,8 +288,10 @@
   .container {
     box-sizing: border-box;
     width: 100%;
-    border-top: 1px solid var(--neutral-gray-300);
-    border-bottom: 1px solid var(--neutral-gray-300);
+  }
+
+  .container.border {
+    border-block: 1px solid var(--neutral-gray-300);
   }
 
   .sized-content {

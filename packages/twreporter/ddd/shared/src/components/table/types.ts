@@ -41,6 +41,7 @@ const config = z.object({
   }),
   wide: shellConfigFields.wide.optional().meta({ default: false }),
   backdrop: shellConfigFields.backdrop.optional().meta({ default: true }),
+  border: shellConfigFields.border,
   ratio: shellConfigFields.ratio,
   theme: shellConfigFields.theme,
   label: z.string().optional().meta({ title: '表格上方標籤' }),
@@ -58,7 +59,7 @@ export const tableConfigSchema = defineEditor(config, {
     { title: '表格欄位', rows: ['columns'] },
     {
       title: '版面與配色',
-      rows: [['wide', 'backdrop'], ['ratio', 'mobileWidth'], 'theme'],
+      rows: [['wide', 'ratio'], ['backdrop', 'border'], 'mobileWidth', 'theme'],
     },
   ],
 })

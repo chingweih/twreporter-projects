@@ -234,7 +234,7 @@ export function interaction<Key extends string>(
 export function layout() {
   return {
     title: '版面與配色',
-    rows: [['wide', 'ratio'], ['backdrop', 'chartBackdrop'], 'theme'],
+    rows: [['wide', 'ratio'], ['backdrop', 'chartBackdrop'], 'border', 'theme'],
   } as const
 }
 

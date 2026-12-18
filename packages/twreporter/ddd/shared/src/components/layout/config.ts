@@ -55,6 +55,7 @@ export const shellConfigFields = {
     .meta({ title: '註解與資料來源' }),
   wide: z.boolean().meta({ title: '寬版' }),
   backdrop: z.boolean().meta({ title: '版面底色' }),
+  border: z.boolean().default(true).optional().meta({ title: '上下分隔線' }),
   ratio: editorField(
     z.number().positive().optional().meta({ title: '長寬比（寬 ÷ 高）' }),
     { placeholder: '自動' },
@@ -83,6 +84,10 @@ export function createShellConfigSchema(
     footnotes: shellConfigFields.footnotes.default(defaults.footnotes),
     wide: shellConfigFields.wide.default(defaults.wide),
     backdrop: shellConfigFields.backdrop.default(defaults.backdrop),
+    border:
+      defaults.border === undefined
+        ? shellConfigFields.border
+        : shellConfigFields.border.default(defaults.border).optional(),
     ratio:
       defaults.ratio === undefined
         ? shellConfigFields.ratio

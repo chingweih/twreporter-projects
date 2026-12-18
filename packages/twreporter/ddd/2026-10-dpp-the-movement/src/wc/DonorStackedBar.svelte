@@ -123,6 +123,7 @@
     bind:footnotes={config.footnotes}
     wide={config.wide}
     backdrop={config.backdrop}
+    border={config.border}
     ratio={resolveShellRatio(props.ratio, config.ratio)}
     editable={graphic.editable}
     empty={!chart.data.rows.length}

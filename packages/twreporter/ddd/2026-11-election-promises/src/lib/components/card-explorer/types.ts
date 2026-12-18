@@ -171,6 +171,7 @@ export const cardExplorerConfigSchema = z
       'footnotes',
       'wide',
       'backdrop',
+      'border',
       'ratio',
     ],
   })
