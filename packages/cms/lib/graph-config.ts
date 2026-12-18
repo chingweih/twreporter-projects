@@ -12,15 +12,6 @@ const textLayouts = {
 const titleOption = z.string().catch('')
 const titleValue = z.union([z.string(), z.number(), z.boolean()]).catch('')
 
-function itemTitle(template: string, item?: z.infer<typeof jsonObjectSchema>) {
-  return template
-    .replace(/\{\{\s*([^{}]+?)\s*\}\}/g, (_, key: string) =>
-      String(titleValue.parse(item?.[key])),
-    )
-    .trim()
-    .replace(/^[•·]\s*|\s*[•·]$/g, '')
-}
-
 export function extractUiSchema(
   schema: z.infer<typeof jsonObjectSchema>,
 ): UiSchema {
@@ -55,10 +46,15 @@ export function extractUiSchema(
     const template =
       titleOption.parse(options.titleTemplate) || (key && `{{${key}}}`)
     uiSchema.items = template
-      ? (item) => ({
-          ...itemUiSchema,
-          'ui:title': itemTitle(template, item) || undefined,
-        })
+      ? (item) => {
+          const title = template
+            .replace(/\{\{\s*([^{}]+?)\s*\}\}/g, (_, field: string) =>
+              String(titleValue.parse(item?.[field])),
+            )
+            .trim()
+            .replace(/^[•·]\s*|\s*[•·]$/g, '')
+          return { ...itemUiSchema, 'ui:title': title || undefined }
+        }
       : itemUiSchema
   }
   return uiSchema
