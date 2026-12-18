@@ -12,12 +12,17 @@ import { graphSourcesSchema } from '../lib/contracts/graph'
 import { normalizeCsv } from '../lib/csv'
 import { writeStorageFile } from '../lib/storage'
 import { getGraphPublication } from './actions/publishing'
+import { nameField } from './name-field'
 
 const g = gWithContext<Context>()
 
 export const Graph: Lists.Graph = list({
   ui: {
     label: '圖表',
+    listView: {
+      initialColumns: ['name', 'story', 'publishedAt', 'createdAt'],
+      initialSort: { field: 'createdAt', direction: 'DESC' },
+    },
   },
   access: authenticatedAccess,
   hooks: {
@@ -95,7 +100,7 @@ export const Graph: Lists.Graph = list({
       label: '基本資料',
       ui: { defaultOpen: false },
       fields: {
-        name: text({
+        name: nameField({
           validation: { isRequired: true },
           ui: {
             label: '圖表名（內部識別）',

@@ -4,10 +4,15 @@ import { authenticatedAccess } from '../access'
 import type { Lists } from '../generated/keystone/types'
 import { pathSegmentPattern } from '../lib/contracts/graph'
 import { removeIllustrationFiles } from './actions/illustration-publishing'
+import { nameField } from './name-field'
 
 export const Story: Lists.Story = list({
   ui: {
     label: '專題／題目',
+    listView: {
+      initialColumns: ['name', 'slug', 'graphs', 'illustrations', 'createdAt'],
+      initialSort: { field: 'createdAt', direction: 'DESC' },
+    },
   },
   access: authenticatedAccess,
   hooks: {
@@ -26,7 +31,7 @@ export const Story: Lists.Story = list({
     },
   },
   fields: {
-    name: text({ validation: { isRequired: true } }),
+    name: nameField({ validation: { isRequired: true } }),
     slug: text({
       validation: {
         isRequired: true,
