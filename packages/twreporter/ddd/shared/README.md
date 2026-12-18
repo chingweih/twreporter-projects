@@ -57,6 +57,27 @@ The first group opens by default. Each row takes one full-width field or two sid
 
 Conditions use the sibling's default when its value is missing. Hiding a field keeps its saved value. Configure each nested object with its own `defineEditor` call to preserve declaration order after a database round trip.
 
+### Suggest CSV values in list items
+
+`column: true` suggests CSV headers. Use `csvHints` on a list to suggest values from the selected column. For example, the jitter chart uses separate columns for colors and point styles.
+
+```ts
+defineEditor(jitterConfig, {
+  fields: {
+    seriesColors: {
+      csvHints: {
+        series: { column: 'seriesColumn', fallbackColumn: 'categoryColumn' },
+      },
+    },
+    seriesStyles: { csvHints: { series: { column: 'legendStyleColumn' } } },
+  },
+})
+```
+
+Here, `series` is a string field on each list item. `column` names a string field on the root config that holds the selected CSV header. TypeScript checks both keys.
+
+If the mapping is blank, `fallbackColumn` suggests values from another column. Use `fallbackHeader: 'valueColumn'` to suggest the header itself, as in a single-series line chart. The CMS skips blanks and duplicates, keeps the first occurrence of each value, and accepts manual entries.
+
 ### Reorder chart controls
 
 To move a group across all four charts, reorder the array returned by [`chartGroups`](src/components/chart/config.ts). The CMS opens the first group.

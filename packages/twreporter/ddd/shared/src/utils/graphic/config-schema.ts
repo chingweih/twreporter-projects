@@ -31,6 +31,11 @@ type StringKeys<Item> = {
   [Key in FieldName<Item>]-?: ForString<Item[Key], Key>
 }[FieldName<Item>]
 
+type CsvHint<Key> = { column: Key } & (
+  | { fallbackColumn?: Key; fallbackHeader?: never }
+  | { fallbackHeader?: Key; fallbackColumn?: never }
+)
+
 type ListSource<Field, Value> =
   NonNullable<Value> extends readonly (infer Item extends object)[]
     ? StringKeys<Item> extends never
@@ -64,7 +69,7 @@ type ListTitle<Value> =
 type FieldOptions<
   Value,
   Siblings = undefined,
-  Source = never,
+  Root extends z.ZodObject = never,
 > = ListTitle<Value> & {
   /** Match one sibling's value, any listed value, or a truthy field by name. */
   showWhen?: ShowWhen<Siblings>
@@ -72,7 +77,11 @@ type FieldOptions<
   placeholder?: string
   layout?: 'two-column' | 'single-column' | 'no-title'
   column?: ForString<Value, boolean>
-  optionsFrom?: ForString<Value, Source>
+  /** Map list item fields to CSV column bindings on the root config. */
+  csvHints?: NonNullable<Value> extends readonly (infer Item extends object)[]
+    ? Partial<Record<StringKeys<Item>, CsvHint<StringKeys<z.output<Root>>>>>
+    : never
+  optionsFrom?: ForString<Value, OptionsFrom<Root>>
   rows?: number
   enumNames?: string extends Value
     ? never
@@ -81,18 +90,14 @@ type FieldOptions<
 }
 
 type Editor<Config, Root extends z.ZodObject> = {
-  /** Nested editors read dropdown options from this part of the root schema. */
+  /** Nested editors read dropdown options and CSV bindings from this schema. */
   root?: Root
   /** Mix individual groups and group lists without spreading. The first group opens by default. */
   groups?: EditorGroups<FieldName<Config>>
   layout?: 'pair'
   order?: readonly (FieldName<Config> | '*')[]
   fields?: {
-    [Key in keyof Config]?: FieldOptions<
-      Config[Key],
-      Omit<Config, Key>,
-      OptionsFrom<Root>
-    >
+    [Key in keyof Config]?: FieldOptions<Config[Key], Omit<Config, Key>, Root>
   }
 }
 
@@ -103,12 +108,12 @@ export function editorField<Schema extends z.ZodType>(
   return schema.meta(fieldMetadata(options))
 }
 
-function fieldMetadata<Value, Siblings, Source>({
+function fieldMetadata<Value, Siblings, Root extends z.ZodObject>({
   showWhen,
   titleKey,
   titleTemplate,
   ...controls
-}: FieldOptions<Value, Siblings, Source>) {
+}: FieldOptions<Value, Siblings, Root>) {
   const metadata = Object.fromEntries(
     Object.entries(controls).map(([key, value]) => [`ui:${key}`, value]),
   )

@@ -36,6 +36,11 @@ const config = createChartConfigSchema('散布圖設定', {
 
 export const scatterChartConfigSchema = defineEditor(config, {
   fields: {
+    seriesColors: {
+      csvHints: {
+        series: { column: 'seriesColumn', fallbackHeader: 'yColumn' },
+      },
+    },
     tooltipTemplate: tooltipField,
     tooltipXLabel: tooltipField,
     tooltipYLabel: tooltipField,

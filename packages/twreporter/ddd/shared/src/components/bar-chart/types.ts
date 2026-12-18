@@ -158,6 +158,7 @@ const config = baseChartSchema
 
 export const barChartConfigSchema = defineEditor(config, {
   fields: {
+    seriesColors: { csvHints: { series: { column: 'seriesColumn' } } },
     orientation: {
       widget: 'radio',
       enumNames: { vertical: '直向', horizontal: '橫向' },

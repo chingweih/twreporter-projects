@@ -79,6 +79,11 @@ const config = createChartConfigSchema('折線圖設定', {
 
 export const lineChartConfigSchema = defineEditor(config, {
   fields: {
+    seriesColors: {
+      csvHints: {
+        series: { column: 'seriesColumn', fallbackHeader: 'valueColumn' },
+      },
+    },
     tooltipTemplate: tooltipField,
     gapDasharray: { showWhen: { connectGaps: true } },
     xTickCount: { showWhen: { showAllXTicks: false } },
