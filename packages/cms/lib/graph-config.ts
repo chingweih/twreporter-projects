@@ -3,19 +3,36 @@ import { z } from 'zod'
 import { jsonObjectSchema } from './json'
 
 const textLayouts = {
+  pair: 'config-pair',
   'two-column': 'config-text-two-column',
   'single-column': 'config-text-single-column',
   'no-title': 'config-text-no-title',
 } as const
 
+const titleOption = z.string().catch('')
+const titleValue = z.union([z.string(), z.number(), z.boolean()]).catch('')
+
+function itemTitle(template: string, item?: z.infer<typeof jsonObjectSchema>) {
+  return template
+    .replace(/\{\{\s*([^{}]+?)\s*\}\}/g, (_, key: string) =>
+      String(titleValue.parse(item?.[key])),
+    )
+    .trim()
+    .replace(/^[•·]\s*|\s*[•·]$/g, '')
+}
+
 export function extractUiSchema(
   schema: z.infer<typeof jsonObjectSchema>,
 ): UiSchema {
-  const uiSchema: UiSchema = {}
-  if (schema.type === 'string' && !schema.enum) uiSchema['ui:emptyValue'] = ''
-  for (const [key, value] of Object.entries(schema)) {
-    if (key.startsWith('ui:')) uiSchema[key] = value
-  }
+  const uiSchema: UiSchema = Object.fromEntries(
+    Object.entries(schema).filter(([key]) => key.startsWith('ui:')),
+  )
+  if (
+    schema.type === 'string' &&
+    !schema.enum &&
+    !('ui:emptyValue' in uiSchema)
+  )
+    uiSchema['ui:emptyValue'] = ''
   const options = getUiOptions(uiSchema)
   const layout = Object.entries(textLayouts).find(
     ([name]) => name === options.layout,
@@ -34,18 +51,14 @@ export function extractUiSchema(
   const items = jsonObjectSchema.safeParse(schema.items)
   if (items.success) {
     const itemUiSchema = extractUiSchema(items.data)
-    const titleKey = z.string().safeParse(options.titleKey)
-    uiSchema.items = titleKey.success
-      ? (itemData) => {
-          const item = jsonObjectSchema.safeParse(itemData)
-          const value = z
-            .union([z.string(), z.number(), z.boolean()])
-            .safeParse(item.success ? item.data[titleKey.data] : undefined)
-          return {
-            ...itemUiSchema,
-            'ui:title': value.success ? String(value.data) : undefined,
-          }
-        }
+    const key = titleOption.parse(options.titleKey)
+    const template =
+      titleOption.parse(options.titleTemplate) || (key && `{{${key}}}`)
+    uiSchema.items = template
+      ? (item) => ({
+          ...itemUiSchema,
+          'ui:title': itemTitle(template, item) || undefined,
+        })
       : itemUiSchema
   }
   return uiSchema

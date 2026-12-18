@@ -9,94 +9,289 @@ import { css, tokenSchema } from '@keystar/ui/style'
 import { type FormProps, getDefaultRegistry } from '@rjsf/core'
 import {
   type ArrayFieldItemTemplateProps,
+  type ArrayFieldTemplateProps,
+  buttonId,
   getUiOptions,
   type IconButtonProps,
+  isObject,
+  type ObjectFieldTemplateProps,
+  titleId,
 } from '@rjsf/utils'
+import { z } from 'zod'
+import type { jsonObjectSchema } from '../../../lib/json'
 
-const { ArrayFieldItemTemplate: DefaultArrayFieldItemTemplate } =
-  getDefaultRegistry().templates
-const { StringField: DefaultStringField } = getDefaultRegistry().fields
-if (!DefaultStringField) throw new Error('RJSF StringField is unavailable')
+const {
+  fields: { StringField, BooleanField },
+  templates,
+} = getDefaultRegistry()
+if (!StringField || !BooleanField) throw new Error('RJSF field is unavailable')
+
+const optionSource = z.object({ field: z.string(), valueKey: z.string() })
+
+function referenceValues(
+  rows: z.infer<typeof jsonObjectSchema>[string] | undefined,
+  key: string,
+) {
+  const choices = new Set<string>()
+  if (!Array.isArray(rows)) return choices
+  for (const row of rows) {
+    if (!row || typeof row !== 'object' || Array.isArray(row)) continue
+    const value = row[key]
+    if (typeof value === 'string' && value.trim()) choices.add(value)
+  }
+  return choices
+}
 
 export const graphConfigFields = {
-  StringField: (props) => (
-    <DefaultStringField
+  BooleanField: (props) => (
+    <BooleanField
       {...props}
-      required={
-        props.required &&
-        ((props.schema.minLength ?? 0) > 0 || Boolean(props.schema.enum))
-      }
+      formData={props.formData ?? props.schema.default}
     />
   ),
+  StringField: (props) => {
+    const { formData, registry, schema, uiSchema } = props
+    const { columns, config } = registry.formContext
+    const { column, widget, optionsFrom } = getUiOptions(uiSchema)
+    const source = optionsFrom ? optionSource.safeParse(optionsFrom) : null
+    if (source?.success) {
+      const { field, valueKey } = source.data
+      const choices = referenceValues(config[field], valueKey)
+      const missing = formData && !choices.has(formData)
+      if (missing) choices.add(formData)
+      return (
+        <StringField
+          {...props}
+          schema={{ ...schema, enum: [...choices] }}
+          uiSchema={{
+            ...uiSchema,
+            'ui:emptyValue': undefined,
+            'ui:enumNames': missing
+              ? { [formData]: `${formData}（找不到）` }
+              : undefined,
+          }}
+        />
+      )
+    }
+    return (
+      <StringField
+        {...props}
+        formData={widget === 'radio' ? (formData ?? schema.default) : formData}
+        schema={
+          column && columns?.length ? { ...schema, examples: columns } : schema
+        }
+        required={
+          props.required &&
+          ((schema.minLength ?? 0) > 0 || Boolean(schema.enum))
+        }
+      />
+    )
+  },
 } satisfies NonNullable<FormProps['fields']>
+
+const groupsSchema = z.array(
+  z.object({
+    title: z.string(),
+    rows: z.array(z.union([z.string(), z.tuple([z.string(), z.string()])])),
+  }),
+)
+const conditionSchema = z.tuple(
+  [z.string()],
+  z.union([z.string(), z.boolean()]),
+)
+
+function ObjectFieldTemplate(props: ObjectFieldTemplateProps) {
+  const { uiSchema, properties, fieldPathId } = props
+  const formData: z.infer<typeof jsonObjectSchema> | undefined = props.formData
+  const groups = groupsSchema.safeParse(getUiOptions(uiSchema).groups)
+  const visibleFields = properties.filter(({ name }) => {
+    const condition = getUiOptions(uiSchema?.[name]).when
+    if (!condition) return true
+    const when = conditionSchema.safeParse(condition)
+    if (!when.success) return true
+    const [key, ...matches] = when.data
+    const dependency = props.schema.properties?.[key]
+    const current =
+      formData?.[key] ?? (isObject(dependency) ? dependency.default : undefined)
+    return matches.length
+      ? matches.some((value) => value === current)
+      : Boolean(current)
+  })
+  if (!groups.success || !groups.data.length)
+    return (
+      <templates.ObjectFieldTemplate {...props} properties={visibleFields} />
+    )
+  const fields = new Map(
+    visibleFields.map(({ name, content }) => [name, content]),
+  )
+  const sections = groups.data.map(({ title, rows }, index) => {
+    const controls = rows.flatMap((row) => {
+      const names = Array.isArray(row) ? row : [row]
+      const items = names.flatMap((name) => {
+        const field = fields.get(name)
+        if (!field) return []
+        fields.delete(name)
+        return [field]
+      })
+      if (!items.length) return []
+      return (
+        <div className="config-row" key={names.join(' ')}>
+          {items}
+        </div>
+      )
+    })
+    if (!controls.length) return null
+    return (
+      <details className="config-group" key={title} open={index === 0}>
+        <summary>
+          {title}
+          <Icon src={chevronDownIcon} />
+        </summary>
+        <div className="config-fields">{controls}</div>
+      </details>
+    )
+  })
+  return (
+    <fieldset className="config-groups" id={fieldPathId.$id}>
+      {sections}
+      {Array.from(fields.values())}
+    </fieldset>
+  )
+}
+
+function ArrayFieldTemplate(props: ArrayFieldTemplateProps) {
+  const {
+    className,
+    fieldPathId,
+    items,
+    schema,
+    uiSchema,
+    registry,
+    disabled,
+    readonly,
+  } = props
+  const {
+    ArrayFieldDescriptionTemplate,
+    ButtonTemplates: { AddButton },
+  } = registry.templates
+  const options = getUiOptions(uiSchema)
+  const title = options.title || props.title
+  const label = `新增${title || '項目'}`
+  return (
+    <fieldset className={className} id={fieldPathId.$id}>
+      <legend className="config-list-header" id={titleId(fieldPathId)}>
+        <span>
+          {title}
+          {props.required && schema.default === undefined && (
+            <span className="required">*</span>
+          )}
+        </span>
+        <span className="config-count">{items.length}</span>
+        {props.optionalDataControl}
+        {props.canAdd && (
+          <AddButton
+            id={buttonId(fieldPathId, 'add')}
+            className="rjsf-array-item-add"
+            title={label}
+            aria-label={label}
+            onClick={props.onAddClick}
+            disabled={disabled || readonly}
+            uiSchema={uiSchema}
+            registry={registry}
+          />
+        )}
+      </legend>
+      <ArrayFieldDescriptionTemplate
+        fieldPathId={fieldPathId}
+        description={options.description ?? schema.description}
+        schema={schema}
+        uiSchema={uiSchema}
+        registry={registry}
+      />
+      <div className="row array-item-list">{items}</div>
+    </fieldset>
+  )
+}
 
 const arrayItemStyles = css({
   minWidth: 0,
-  '& > summary': {
+  position: 'relative',
+  '& > details > summary': {
     alignItems: 'center',
     backgroundColor: tokenSchema.color.scale.slate3,
     color: tokenSchema.color.foreground.neutral,
     cursor: 'pointer',
     display: 'flex',
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: tokenSchema.typography.fontWeight.medium,
-    gap: 10,
-    justifyContent: 'space-between',
-    lineHeight: 1.5,
+    gap: 6,
+    minHeight: 32,
     listStyle: 'none',
-    padding: '6px 10px',
+    paddingInline: '4px 8px',
     '&::-webkit-details-marker': { display: 'none' },
     '&:focus-visible': {
-      outline: `${tokenSchema.size.alias.focusRing} solid ${tokenSchema.color.alias.focusRing}`,
-      outlineOffset: tokenSchema.size.alias.focusRingGap,
+      outline: `2px solid ${tokenSchema.color.alias.focusRing}`,
     },
-    '& > svg': { flexShrink: 0, height: 16, width: 16 },
+    '& > svg': {
+      flexShrink: 0,
+      height: 14,
+      width: 14,
+      transform: 'rotate(-90deg)',
+    },
   },
-  '&[open] > summary > svg': { transform: 'rotate(180deg)' },
+  '& > details[open] > summary > svg': { transform: 'none' },
+  '&:has(> .btn-group) > details > summary': { paddingRight: 80 },
+  '& > .btn-group': {
+    position: 'absolute',
+    top: 2,
+    right: 2,
+    gap: 0,
+  },
+  '& > .btn-group button': { width: 24, height: 28 },
   '& .config-item-title': {
-    maxWidth: '100%',
-    whiteSpace: 'nowrap',
+    display: '-webkit-box',
+    WebkitBoxOrient: 'vertical',
+    WebkitLineClamp: 2,
     overflow: 'hidden',
-    display: 'flex',
-    flex: 1,
-    minWidth: 0,
-    '& > span': { overflow: 'hidden', flex: '0 1 auto' },
-    '& > span:nth-child(1)': { flexShrink: 1, textOverflow: 'ellipsis' },
-    '& > span:nth-child(2)': { minWidth: 'fit-content', flex: 1 },
+    overflowWrap: 'anywhere',
+    lineHeight: 1.5,
+    marginBlock: 5,
   },
   '& .config-array-body': {
-    display: 'grid',
-    gap: tokenSchema.size.space.medium,
-    padding: '10px',
-    '& > .btn-group': { justifyContent: 'flex-end' },
+    borderLeft: `1px solid ${tokenSchema.color.border.muted}`,
+    padding: '8px 0 8px 8px',
+  },
+  '& .config-array-body summary': {
+    backgroundColor: tokenSchema.color.scale.slate2,
   },
 })
 
 function ArrayFieldItemTemplate(props: ArrayFieldItemTemplateProps) {
-  if (getUiOptions(props.parentUiSchema).collapsible !== true) {
-    return <DefaultArrayFieldItemTemplate {...props} />
+  const { collapsible, titleKey } = getUiOptions(props.parentUiSchema)
+  if (collapsible !== true) {
+    return <templates.ArrayFieldItemTemplate {...props} />
   }
   const { ArrayFieldItemButtonsTemplate } = props.registry.templates
-  const title = `${props.schema.title ?? '項目'}-${getUiOptions(props.uiSchema).title || props.index + 1}`
-  const midpoint = Math.max(0, title.length - 12)
+  const title =
+    getUiOptions(props.uiSchema).title || props.schema.title || '項目'
+  const url = titleKey ? URL.parse(title) : null
+  const label = (url?.hostname && url.pathname.split('/').pop()) || title
   return (
-    <details className={`${props.className} ${arrayItemStyles}`}>
-      <summary aria-label={title} title={title}>
-        <span className="config-item-title" aria-hidden="true">
-          <span>{title.slice(0, midpoint)}</span>
-          <span>{title.slice(midpoint)}</span>
-        </span>
-        <Icon src={chevronDownIcon} />
-      </summary>
-      <div className="config-array-body">
-        {props.children}
-        {props.hasToolbar && (
-          <div className="btn-group">
-            <ArrayFieldItemButtonsTemplate {...props.buttonsProps} />
-          </div>
-        )}
-      </div>
-    </details>
+    <div className={`${props.className} ${arrayItemStyles}`}>
+      <details>
+        <summary title={title}>
+          <Icon src={chevronDownIcon} />
+          <span className="config-count">{props.index + 1}</span>
+          <span className="config-item-title">{label}</span>
+        </summary>
+        <div className="config-array-body">{props.children}</div>
+      </details>
+      {props.hasToolbar && (
+        <div className="btn-group">
+          <ArrayFieldItemButtonsTemplate {...props.buttonsProps} />
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -109,25 +304,42 @@ const iconButton = (src: typeof plusIcon, label: string) =>
     ...props
   }: IconButtonProps) {
     return (
-      <button {...props} aria-label={label} type="button">
+      <button {...props} aria-label={label} title={label} type="button">
         <Icon src={src} />
       </button>
     )
   }
 
 export const graphConfigTemplates = {
+  ObjectFieldTemplate,
+  ArrayFieldTemplate,
   ArrayFieldItemTemplate,
-  TitleFieldTemplate: ({ id, title, required, optionalDataControl }) => (
+  FieldTemplate: (props) => (
+    <templates.FieldTemplate
+      {...props}
+      required={props.required && props.schema.default === undefined}
+    />
+  ),
+  TitleFieldTemplate: ({
+    id,
+    title,
+    schema,
+    required,
+    optionalDataControl,
+  }) => (
     <legend id={id}>
       <span>
         {title}
-        {required && <span className="required">*</span>}
+        {required && schema.default === undefined && (
+          <span className="required">*</span>
+        )}
       </span>
       {optionalDataControl}
     </legend>
   ),
-  OptionalDataControlsTemplate: ({ id, label, onAddClick, onRemoveClick }) => {
-    if (!onAddClick && !onRemoveClick) return <em id={id}>{label}</em>
+  OptionalDataControlsTemplate: ({ id, schema, onAddClick, onRemoveClick }) => {
+    if (!onAddClick && !onRemoveClick) return <em id={id}>未設定</em>
+    const label = `${onAddClick ? '新增' : '移除'}${schema.title ?? '設定'}`
     return (
       <button
         id={id}
@@ -145,9 +357,29 @@ export const graphConfigTemplates = {
   },
   ButtonTemplates: {
     AddButton: ({ icon, iconType, registry, uiSchema, ...props }) => (
-      <button {...props} aria-label="新增項目" type="button">
+      <button
+        aria-label="新增項目"
+        {...props}
+        type="button"
+        onClick={(event) => {
+          const list = event.currentTarget
+            .closest('fieldset')
+            ?.querySelector(':scope > .array-item-list')
+          props.onClick?.(event)
+          requestAnimationFrame(() => {
+            const item = list?.lastElementChild
+            const details =
+              item?.querySelector<HTMLDetailsElement>(':scope > details')
+            if (details) details.open = true
+            item
+              ?.querySelector<HTMLElement>(
+                'input:not([type="hidden"]), textarea, select',
+              )
+              ?.focus()
+          })
+        }}
+      >
         <Icon src={plusIcon} />
-        新增
       </button>
     ),
     CopyButton: iconButton(copyIcon, '複製'),
