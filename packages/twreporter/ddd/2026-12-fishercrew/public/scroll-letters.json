@@ -60,18 +60,74 @@
       "mobile": "inline",
       "letters": [
         {
+          "letter": "l09-letter-kokotu",
+          "x": 269,
+          "y": 393,
+          "width": 381,
+          "rotate": 4.48
+        },
+        {
+          "letter": "l07-letter-sakura",
+          "x": 211,
+          "y": 603,
+          "width": 343,
+          "rotate": -4.51
+        },
+        {
+          "letter": "l06-letter-p3-back",
+          "x": 293,
+          "y": 736,
+          "width": 408,
+          "rotate": -4.76
+        },
+        {
+          "letter": "l04-letter-p2-back",
+          "x": 681,
+          "y": 726,
+          "width": 412,
+          "rotate": -9.75
+        },
+        {
+          "letter": "l08-envelope-flag",
+          "x": 374,
+          "y": 781,
+          "width": 254,
+          "rotate": -12.07
+        },
+        {
+          "letter": "l05-letter-p3-front",
+          "x": 632,
+          "y": 698,
+          "width": 399,
+          "rotate": -0.62
+        },
+        {
+          "letter": "l03-letter-p2-front",
+          "x": 521,
+          "y": 373,
+          "width": 379,
+          "rotate": 8.55
+        },
+        {
+          "letter": "l37-envelope",
+          "x": 281,
+          "y": 339,
+          "width": 250,
+          "rotate": -145.52
+        },
+        {
           "letter": "l02-letter-p1",
-          "x": 561,
-          "y": 553,
-          "width": 634,
-          "rotate": 6.7
+          "x": 641,
+          "y": 540,
+          "width": 527,
+          "rotate": -5.09
         },
         {
           "letter": "l01-envelope",
-          "x": 271,
-          "y": 664,
-          "width": 364,
-          "rotate": -6.25
+          "x": 247,
+          "y": 716,
+          "width": 302,
+          "rotate": 5.37
         }
       ]
     },

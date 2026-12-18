@@ -183,7 +183,11 @@
         class="letter"
         class:editable
         class:focused={letter.id === focused}
-        class:dimmed={highlighted && highlighted !== letter.id}
+        class:dimmed={highlighted
+          ? highlighted !== letter.id
+          : steps[index].id === 's0' &&
+            order >= 0 &&
+            order < steps[index].letters.length - 2}
         class:waving={waving && order >= 0}
         style:transform={waving && order >= 0 ? drift(placement) : undefined}
         data-letter={letter.id}
