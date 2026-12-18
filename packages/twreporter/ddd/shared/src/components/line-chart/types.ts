@@ -1,17 +1,17 @@
 import { z } from 'zod'
 import { defineEditor } from '../../utils/graphic/config-schema.ts'
-import { contentGroup } from '../layout/config.ts'
 import { lineChartDefaults as defaults } from '../chart/defaults.ts'
 import {
-  tooltipField,
-  layoutGroup,
-  hoverRow,
-  legendGroup,
-  axisRows,
-  valueAxisRows,
-  column,
+  chartGroups,
   createChartConfigSchema,
+  showXGridSchema,
   tickCount,
+  tickCountRow,
+  tooltipField,
+  valueAxisRows,
+  valueColumn,
+  xTickCountSchema,
+  xyAxisRows,
   xyFields,
 } from '../chart/config.ts'
 
@@ -29,7 +29,7 @@ export const lineChartShowTooltipValueSchema = z
   .meta({ title: '顯示 Tooltip 數值' })
 
 const config = createChartConfigSchema('折線圖設定', {
-  valueColumn: column.default(defaults.valueColumn).meta({ title: '數值' }),
+  valueColumn,
   ...xyFields,
   showArea: z
     .boolean()
@@ -43,10 +43,7 @@ const config = createChartConfigSchema('折線圖設定', {
     defaults.showTooltipValue,
   ),
   tooltipLabelTemplate: lineChartTooltipLabelTemplateSchema.optional(),
-  showXGrid: z
-    .boolean()
-    .default(defaults.showXGrid)
-    .meta({ title: '顯示垂直網格線' }),
+  showXGrid: showXGridSchema.default(defaults.showXGrid),
   gridHover: z
     .boolean()
     .default(defaults.gridHover)
@@ -75,9 +72,7 @@ const config = createChartConfigSchema('折線圖設定', {
     .boolean()
     .default(defaults.showAllXTicks)
     .meta({ title: '顯示所有 X 軸刻度' }),
-  xTickCount: tickCount
-    .default(defaults.xTickCount)
-    .meta({ title: 'X 軸刻度數量' }),
+  xTickCount: xTickCountSchema.default(defaults.xTickCount),
   mobileXTickCount: tickCount.optional().meta({ title: '手機 X 軸刻度數量' }),
   mobileYTickCount: tickCount.optional().meta({ title: '手機 Y 軸刻度數量' }),
 })
@@ -90,8 +85,9 @@ export const lineChartConfigSchema = defineEditor(config, {
     showTooltipValue: tooltipField,
     tooltipLabelTemplate: tooltipField,
   },
-  groups: [
-    {
+  groups: chartGroups({
+    data: [['xColumn', 'valueColumn'], 'seriesColumn'],
+    style: {
       title: '折線樣式',
       rows: [
         ['lineWidth', 'linePointRadius'],
@@ -100,32 +96,19 @@ export const lineChartConfigSchema = defineEditor(config, {
         'gapDasharray',
       ],
     },
-    contentGroup,
-    { title: '資料欄位', rows: [['xColumn', 'valueColumn'], 'seriesColumn'] },
-    {
-      title: '座標軸與參考線',
-      rows: [
-        ...axisRows,
-        ['xLabel', 'xSuffix'],
-        'showAllXTicks',
-        ['xTickCount', 'yTickCount'],
-        ['mobileXTickCount', 'mobileYTickCount'],
-        ...valueAxisRows,
-      ],
-    },
-    legendGroup,
-    {
-      title: '互動與 Tooltip',
-      rows: [
-        hoverRow,
-        'gridHover',
-        ['showTooltip', 'showTooltipValue'],
-        'tooltipLabelTemplate',
-        'tooltipTemplate',
-      ],
-    },
-    layoutGroup,
-  ],
+    axes: [
+      ...xyAxisRows,
+      'showAllXTicks',
+      tickCountRow,
+      ['mobileXTickCount', 'mobileYTickCount'],
+      ...valueAxisRows,
+    ],
+    interaction: [
+      'gridHover',
+      ['showTooltip', 'showTooltipValue'],
+      'tooltipLabelTemplate',
+    ],
+  }),
 })
 
 export type LineChartConfigInput = z.input<typeof lineChartConfigSchema>

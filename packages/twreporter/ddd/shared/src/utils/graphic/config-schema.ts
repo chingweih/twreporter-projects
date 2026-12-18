@@ -14,7 +14,8 @@ export function configJsonSchema(schema: z.ZodType) {
 }
 
 type FieldName<Config> = keyof Config & string
-type Row<Key> = Key | readonly [Key, Key]
+export type EditorRows<Key> = readonly (Key | readonly [Key, Key])[]
+export type EditorGroup<Key> = { title: string; rows: EditorRows<Key> }
 type Match<Value> = Value | readonly [Value, ...Value[]]
 
 type ForString<Value, Option> = [Value] extends [null | undefined]
@@ -80,10 +81,7 @@ type Editor<Config, Root extends z.ZodObject> = {
   /** Nested editors read dropdown options from this part of the root schema. */
   root?: Root
   /** The first group opens by default. Use a pair of keys for a two-column row. */
-  groups?: readonly {
-    title: string
-    rows: readonly Row<FieldName<Config>>[]
-  }[]
+  groups?: readonly EditorGroup<FieldName<Config>>[]
   layout?: 'pair'
   order?: readonly (FieldName<Config> | '*')[]
   fields?: {

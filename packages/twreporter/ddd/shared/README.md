@@ -57,6 +57,24 @@ The first group opens by default. Each row takes one full-width field or two sid
 
 Conditions use the sibling's default when its value is missing. Hiding a field keeps its saved value. Configure each nested object with its own `defineEditor` call to preserve declaration order after a database round trip.
 
+### Reorder chart controls
+
+To move a group across all four charts, reorder the array returned by [`chartGroups`](src/components/chart/config.ts). The CMS opens the first group.
+
+To change one chart, edit its `groups: chartGroups({ ... })` in `types.ts`. For example, the [line chart](src/components/line-chart/types.ts) pairs the X and value columns and puts the series on the next row.
+
+```ts
+data: [['xColumn', 'valueColumn'], 'seriesColumn']
+```
+
+Each chart supplies `data`, `style` and `axes`. Three options cover the other groups.
+
+- `labels` adds a separate 數值標籤 group, as in the [bar chart](src/components/bar-chart/types.ts).
+- `legend` replaces the default legend. The [jitter chart](src/components/jitter-chart/types.ts) keeps the shared controls with `rows: [...legendRows, 'seriesStyles']`.
+- `interaction` inserts rows between the hover controls and the Tooltip template.
+
+Add shared fields to `baseChartSchema` and chart-specific fields to the chart's Zod schema. Keep `chartGroups` inside `defineEditor` so TypeScript can suggest the chart's field names.
+
 ### Use a list as a dropdown
 
 Set `optionsFrom` in `defineEditor`. It infers `field` from the schema's lists and `valueKey` from the selected list's string properties. A standalone `editorField` has no source schema.

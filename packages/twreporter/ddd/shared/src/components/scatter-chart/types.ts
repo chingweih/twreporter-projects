@@ -1,18 +1,17 @@
 import { z } from 'zod'
 import { defineEditor } from '../../utils/graphic/config-schema.ts'
-import { contentGroup } from '../layout/config.ts'
 import { scatterChartDefaults as defaults } from '../chart/defaults.ts'
 import {
-  tooltipField,
-  layoutGroup,
-  hoverRow,
-  legendGroup,
-  axisRows,
-  valueAxisRows,
+  chartGroups,
   column,
   createChartConfigSchema,
   pointFields,
-  tickCount,
+  pointStyleRow,
+  tickCountRow,
+  tooltipField,
+  valueAxisRows,
+  xTickCountSchema,
+  xyAxisRows,
   xyFields,
 } from '../chart/config.ts'
 
@@ -22,9 +21,7 @@ const config = createChartConfigSchema('散布圖設定', {
   ...pointFields,
   xMin: z.number().optional().meta({ title: 'X 軸最小值' }),
   xMax: z.number().optional().meta({ title: 'X 軸最大值' }),
-  xTickCount: tickCount
-    .default(defaults.xTickCount)
-    .meta({ title: 'X 軸刻度數量' }),
+  xTickCount: xTickCountSchema.default(defaults.xTickCount),
   showTrendLine: z
     .boolean()
     .default(defaults.showTrendLine)
@@ -44,41 +41,21 @@ export const scatterChartConfigSchema = defineEditor(config, {
     tooltipYLabel: tooltipField,
     tooltipSwatch: tooltipField,
   },
-  groups: [
-    {
+  groups: chartGroups({
+    data: [
+      ['xColumn', 'yColumn'],
+      ['seriesColumn', 'labelColumn'],
+    ],
+    style: {
       title: '散布點與趨勢線',
-      rows: [['pointRadius', 'pointOpacity'], 'showTrendLine'],
+      rows: [pointStyleRow, 'showTrendLine'],
     },
-    contentGroup,
-    {
-      title: '資料欄位',
-      rows: [
-        ['xColumn', 'yColumn'],
-        ['seriesColumn', 'labelColumn'],
-      ],
-    },
-    {
-      title: '座標軸與參考線',
-      rows: [
-        ...axisRows,
-        ['xLabel', 'xSuffix'],
-        ['xMin', 'xMax'],
-        ['xTickCount', 'yTickCount'],
-        ...valueAxisRows,
-      ],
-    },
-    legendGroup,
-    {
-      title: '互動與 Tooltip',
-      rows: [
-        hoverRow,
-        ['showTooltip', 'tooltipSwatch'],
-        ['tooltipXLabel', 'tooltipYLabel'],
-        'tooltipTemplate',
-      ],
-    },
-    layoutGroup,
-  ],
+    axes: [...xyAxisRows, ['xMin', 'xMax'], tickCountRow, ...valueAxisRows],
+    interaction: [
+      ['showTooltip', 'tooltipSwatch'],
+      ['tooltipXLabel', 'tooltipYLabel'],
+    ],
+  }),
 })
 
 export type ScatterChartConfigInput = z.input<typeof scatterChartConfigSchema>

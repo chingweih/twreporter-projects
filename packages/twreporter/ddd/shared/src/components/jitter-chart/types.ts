@@ -1,20 +1,21 @@
 import { z } from 'zod'
 import { defineEditor, editorField } from '../../utils/graphic/config-schema.ts'
-import { contentGroup } from '../layout/config.ts'
 import { jitterChartDefaults as defaults } from '../chart/defaults.ts'
 import {
-  tooltipField,
-  layoutGroup,
-  hoverRow,
-  legendGroup,
-  axisRows,
-  valueAxisRows,
   annotationLineSchema,
-  seriesStyleSchema,
+  axisRows,
+  chartGroups,
   column,
-  optionalColumn,
   createChartConfigSchema,
+  groupColumn,
+  legendRows,
+  optionalColumn,
   pointFields,
+  pointStyleRow,
+  seriesStyleSchema,
+  tooltipField,
+  valueAxisRows,
+  valueColumn,
 } from '../chart/config.ts'
 
 export const jitterAnnotationSchema = z.discriminatedUnion('type', [
@@ -45,8 +46,8 @@ const config = createChartConfigSchema(
     categoryColumn: column
       .default(defaults.categoryColumn)
       .meta({ title: '類別' }),
-    groupColumn: optionalColumn.meta({ title: '分組' }),
-    valueColumn: column.default(defaults.valueColumn).meta({ title: '數值' }),
+    groupColumn,
+    valueColumn,
     seriesColumn: optionalColumn.meta({
       title: '配色',
     }),
@@ -87,31 +88,20 @@ export const jitterChartConfigSchema = defineEditor(config, {
     valueScale: { widget: 'radio', enumNames: { linear: '線性', log: '對數' } },
     annotations: { titleKey: 'label' },
   },
-  groups: [
-    {
+  groups: chartGroups({
+    data: [
+      ['categoryColumn', 'valueColumn'],
+      ['groupColumn', 'labelColumn'],
+      ['seriesColumn', 'legendStyleColumn'],
+    ],
+    style: {
       title: '圓點與排列',
-      rows: [['pointRadius', 'pointOpacity'], 'stackVertically', 'valueScale'],
+      rows: [pointStyleRow, 'stackVertically', 'valueScale'],
     },
-    contentGroup,
-    {
-      title: '資料欄位',
-      rows: [
-        ['categoryColumn', 'valueColumn'],
-        ['groupColumn', 'labelColumn'],
-        ['seriesColumn', 'legendStyleColumn'],
-      ],
-    },
-    {
-      title: '座標軸與參考線',
-      rows: [...axisRows, 'yTickCount', ...valueAxisRows],
-    },
-    { title: '圖例與系列樣式', rows: [...legendGroup.rows, 'seriesStyles'] },
-    {
-      title: '互動與 Tooltip',
-      rows: [hoverRow, 'showTooltip', 'tooltipTemplate'],
-    },
-    layoutGroup,
-  ],
+    legend: { title: '圖例與系列樣式', rows: [...legendRows, 'seriesStyles'] },
+    axes: [...axisRows, 'yTickCount', ...valueAxisRows],
+    interaction: ['showTooltip'],
+  }),
 })
 
 export type JitterChartConfigInput = z.input<typeof jitterChartConfigSchema>

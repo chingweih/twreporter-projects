@@ -1,20 +1,16 @@
 import { z } from 'zod'
 import { defineEditor, editorField } from '../../utils/graphic/config-schema.ts'
-import { contentGroup, createShellConfigSchema } from '../layout/config.ts'
 import { barChartDefaults as defaults } from '../chart/defaults.ts'
 import {
-  layoutGroup,
-  hoverRow,
-  legendGroup,
-  column,
-  optionalColumn,
   annotations,
   type AnnotationLineConfig,
-  chartBackdropSchema,
-  showXAxisSchema,
-  seriesColors,
-  hoverFields,
-  tooltipTemplateSchema,
+  baseChartSchema,
+  chartGroups,
+  column,
+  groupColumn,
+  optionalColumn,
+  valueColumn,
+  valueSuffix,
 } from '../chart/config.ts'
 
 export const barChartModeSchema = z.enum([
@@ -133,26 +129,18 @@ const valueLabelSchema = defineEditor(
   },
 )
 
-const config = createShellConfigSchema(defaults)
+const config = baseChartSchema
   .extend({
     seriesColumn: column.default(defaults.seriesColumn).meta({ title: '系列' }),
-    valueColumn: column.default(defaults.valueColumn).meta({ title: '數值' }),
-    groupColumn: optionalColumn.meta({ title: '分組' }),
+    valueColumn,
+    groupColumn,
     labelColumn: optionalColumn.meta({ title: '長條標籤' }),
-    tooltipTemplate: tooltipTemplateSchema,
     mode: barChartModeSchema.default(defaults.mode).meta({ title: '呈現方式' }),
     orientation: barChartOrientationSchema
       .default(defaults.orientation)
       .meta({ title: '方向' }),
-    showLegend: z
-      .boolean()
-      .default(defaults.showLegend)
-      .meta({ title: '顯示圖例' }),
-    chartBackdrop: chartBackdropSchema.default(defaults.chartBackdrop),
     barGap: barChartGapSchema.default(defaults.barGap),
     groupGap: barChartGroupGapSchema.default(defaults.groupGap),
-    showXAxis: showXAxisSchema.default(defaults.showXAxis),
-    ...hoverFields,
     showValues: barChartShowValuesSchema.default(defaults.showValues),
     showTotals: barChartShowTotalsSchema.default(defaults.showTotals),
     valuePosition: barChartValuePositionSchema,
@@ -163,8 +151,7 @@ const config = createShellConfigSchema(defaults)
     xAxisFontSize: barChartAxisFontSizeSchema.meta({ title: 'X 軸字級（px）' }),
     yAxisFontSize: barChartAxisFontSizeSchema.meta({ title: 'Y 軸字級（px）' }),
     axisLabel: z.string().optional().meta({ title: '數值軸標籤' }),
-    valueSuffix: z.string().optional().meta({ title: '數值後綴' }),
-    seriesColors,
+    valueSuffix,
     annotations,
   })
   .meta({ title: '長條圖設定' })
@@ -190,36 +177,23 @@ export const barChartConfigSchema = defineEditor(config, {
     xAxisFontSize: { placeholder: '自動' },
     yAxisFontSize: { placeholder: '自動' },
   },
-  groups: [
-    {
+  groups: chartGroups({
+    data: [
+      ['seriesColumn', 'valueColumn'],
+      ['groupColumn', 'labelColumn'],
+    ],
+    style: {
       title: '長條樣式',
       rows: ['orientation', 'mode', ['barGap', 'groupGap']],
     },
-    contentGroup,
-    {
-      title: '資料欄位',
-      rows: [
-        ['seriesColumn', 'valueColumn'],
-        ['groupColumn', 'labelColumn'],
-      ],
-    },
-    {
-      title: '數值標籤',
-      rows: [['showValues', 'showTotals'], 'valuePosition', 'valueLabels'],
-    },
-    {
-      title: '座標軸與參考線',
-      rows: [
-        'showXAxis',
-        ['axisLabel', 'valueSuffix'],
-        ['xAxisFontSize', 'yAxisFontSize'],
-        'annotations',
-      ],
-    },
-    legendGroup,
-    { title: '互動與 Tooltip', rows: [hoverRow, 'tooltipTemplate'] },
-    layoutGroup,
-  ],
+    labels: [['showValues', 'showTotals'], 'valuePosition', 'valueLabels'],
+    axes: [
+      'showXAxis',
+      ['axisLabel', 'valueSuffix'],
+      ['xAxisFontSize', 'yAxisFontSize'],
+      'annotations',
+    ],
+  }),
 })
 
 export type BarChartConfigInput = z.input<typeof barChartConfigSchema>
