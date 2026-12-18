@@ -4,7 +4,6 @@ import { authenticatedAccess } from '../access'
 import type { Lists } from '../generated/keystone/types'
 import { pathSegmentPattern } from '../lib/contracts/graph'
 import { removeIllustrationFiles } from './actions/illustration-publishing'
-import { nameField } from './name-field'
 
 export const Story: Lists.Story = list({
   ui: {
@@ -31,7 +30,10 @@ export const Story: Lists.Story = list({
     },
   },
   fields: {
-    name: nameField({ validation: { isRequired: true } }),
+    name: (meta) => ({
+      ...text<Lists.Story.TypeInfo>({ validation: { isRequired: true } })(meta),
+      views: './lists/views/name',
+    }),
     slug: text({
       validation: {
         isRequired: true,
