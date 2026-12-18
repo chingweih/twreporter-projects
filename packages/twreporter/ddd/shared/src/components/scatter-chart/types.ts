@@ -1,22 +1,27 @@
 import { z } from 'zod'
+import { defineEditor } from '../../utils/graphic/config-schema.ts'
 import { scatterChartDefaults as defaults } from '../chart/defaults.ts'
 import {
+  chartGroups,
   column,
   createChartConfigSchema,
   pointFields,
-  tickCount,
+  pointStyleRow,
+  tickCountRow,
+  tooltipField,
+  valueAxisRows,
+  xTickCountSchema,
+  xyAxisRows,
   xyFields,
 } from '../chart/config.ts'
 
-export const scatterChartConfigSchema = createChartConfigSchema('散布圖設定', {
-  yColumn: column.default(defaults.yColumn).meta({ title: 'Y 軸欄位' }),
+const config = createChartConfigSchema('散布圖設定', {
+  yColumn: column.default(defaults.yColumn).meta({ title: 'Y 軸' }),
   ...xyFields,
   ...pointFields,
   xMin: z.number().optional().meta({ title: 'X 軸最小值' }),
   xMax: z.number().optional().meta({ title: 'X 軸最大值' }),
-  xTickCount: tickCount
-    .default(defaults.xTickCount)
-    .meta({ title: 'X 軸刻度數量' }),
+  xTickCount: xTickCountSchema.default(defaults.xTickCount),
   showTrendLine: z
     .boolean()
     .default(defaults.showTrendLine)
@@ -28,5 +33,30 @@ export const scatterChartConfigSchema = createChartConfigSchema('散布圖設定
     .default(defaults.tooltipSwatch)
     .meta({ title: '顯示 Tooltip 色塊' }),
 })
+
+export const scatterChartConfigSchema = defineEditor(config, {
+  fields: {
+    tooltipTemplate: tooltipField,
+    tooltipXLabel: tooltipField,
+    tooltipYLabel: tooltipField,
+    tooltipSwatch: tooltipField,
+  },
+  groups: chartGroups({
+    data: [
+      ['xColumn', 'yColumn'],
+      ['seriesColumn', 'labelColumn'],
+    ],
+    style: {
+      title: '散布點與趨勢線',
+      rows: [pointStyleRow, 'showTrendLine'],
+    },
+    axes: [...xyAxisRows, ['xMin', 'xMax'], tickCountRow, ...valueAxisRows],
+    interaction: [
+      ['showTooltip', 'tooltipSwatch'],
+      ['tooltipXLabel', 'tooltipYLabel'],
+    ],
+  }),
+})
+
 export type ScatterChartConfigInput = z.input<typeof scatterChartConfigSchema>
 export type ScatterChartConfig = z.infer<typeof scatterChartConfigSchema>

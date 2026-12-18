@@ -1,56 +1,64 @@
 import { z } from 'zod'
 import { theme } from '../../../config/theme.ts'
+import { defineEditor, editorField } from '../../utils/graphic/config-schema.ts'
 
-export const colorSchema = z
-  .string()
-  .regex(/^#[0-9a-fA-F]{6}$/)
-  .meta({ title: '顏色', 'ui:widget': 'color' })
+export const contentGroup = {
+  title: '標題與註解',
+  rows: ['title', 'subtitle', 'footnotes'],
+} as const
+
+export const colorSchema = editorField(
+  z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .meta({ title: '顏色' }),
+  { widget: 'color' },
+)
 
 export type Color = z.infer<typeof colorSchema>
 
-export const themeConfigSchema = z
-  .object({
-    background: colorSchema
-      .optional()
-      .meta({ title: '背景色', default: theme.background }),
-    backgroundHover: colorSchema
-      .optional()
-      .meta({ title: '懸停底色', default: theme.backgroundHover }),
-    textPrimary: colorSchema
-      .optional()
-      .meta({ title: '主要文字', default: theme.textPrimary }),
-    textSecondary: colorSchema
-      .optional()
-      .meta({ title: '次要文字', default: theme.textSecondary }),
-    textMuted: colorSchema
-      .optional()
-      .meta({ title: '淡化文字', default: theme.textMuted }),
-    textSubtle: colorSchema
-      .optional()
-      .meta({ title: '微弱文字', default: theme.textSubtle }),
-    textError: colorSchema
-      .optional()
-      .meta({ title: '錯誤文字', default: theme.textError }),
-  })
-  .meta({ title: '配色' })
+function themeColor(title: string, value: string) {
+  return colorSchema.optional().meta({ title, default: value })
+}
+
+export const themeConfigSchema = defineEditor(
+  z
+    .object({
+      background: themeColor('背景色', theme.background),
+      backgroundHover: themeColor('滑過時的底色', theme.backgroundHover),
+      textPrimary: themeColor('主要文字', theme.textPrimary),
+      textSecondary: themeColor('次要文字', theme.textSecondary),
+      textMuted: themeColor('淡化文字', theme.textMuted),
+      textSubtle: themeColor('微弱文字', theme.textSubtle),
+      textError: themeColor('錯誤文字', theme.textError),
+    })
+    .meta({ title: '自訂配色' }),
+  { layout: 'pair' },
+)
 
 export type ThemeConfig = z.infer<typeof themeConfigSchema>
 
 export const shellConfigFields = {
-  title: z.string().meta({ title: '標題', 'ui:widget': 'textarea' }),
-  subtitle: z
-    .string()
-    .optional()
-    .meta({ title: '副標題', 'ui:widget': 'textarea' }),
-  footnotes: z
-    .array(z.string().meta({ title: '註解', 'ui:widget': 'textarea' }))
-    .meta({ title: '註解與資料來源' }),
-  wide: z.boolean().meta({ title: '使用寬版版面' }),
-  backdrop: z.boolean().meta({ title: '顯示底色' }),
-  ratio: z.number().positive().optional().meta({
-    title: '固定長寬比（寬 ÷ 高）',
-    description: '以 700px 寬排版，再縮放至可用寬度。留空則使用響應式版面。',
+  title: editorField(z.string().meta({ title: '標題' }), {
+    widget: 'textarea',
   }),
+  subtitle: editorField(z.string().optional().meta({ title: '副標題' }), {
+    widget: 'textarea',
+  }),
+  footnotes: z
+    .array(
+      editorField(z.string().meta({ title: '註解' }), {
+        widget: 'textarea',
+        rows: 1,
+      }),
+    )
+    .meta({ title: '註解與資料來源' }),
+  wide: z.boolean().meta({ title: '寬版' }),
+  backdrop: z.boolean().meta({ title: '版面底色' }),
+  ratio: editorField(
+    z.number().positive().optional().meta({ title: '長寬比（寬 ÷ 高）' }),
+    { placeholder: '自動' },
+  ),
   theme: themeConfigSchema.optional(),
 }
 

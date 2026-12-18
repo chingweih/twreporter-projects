@@ -1,4 +1,4 @@
-const common = {
+export const chartDefaults = {
   title: '',
   footnotes: [],
   wide: false,
@@ -15,7 +15,7 @@ const common = {
 }
 
 export const barChartDefaults = {
-  ...common,
+  ...chartDefaults,
   seriesColumn: 'series',
   orientation: 'vertical' as const,
   mode: 'grouped' as const,
@@ -26,7 +26,7 @@ export const barChartDefaults = {
 }
 
 export const axisDefaults = {
-  ...common,
+  ...chartDefaults,
   xColumn: 'x',
   showYAxis: true,
   showYGrid: true,

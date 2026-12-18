@@ -1,49 +1,64 @@
 import { z } from 'zod'
-import { axisDefaults as defaults, pointDefaults } from './defaults.ts'
+import {
+  defineEditor,
+  editorField,
+  type EditorGroup,
+  type EditorRows,
+} from '../../utils/graphic/config-schema.ts'
+import { axisDefaults, chartDefaults, pointDefaults } from './defaults.ts'
 import {
   colorSchema,
+  contentGroup,
   createShellConfigSchema,
   type shellConfigSchema,
 } from '../layout/config.ts'
 
-export const tooltipTemplateSchema = z.string().trim().optional().meta({
-  title: 'Tooltip 內容',
-  description: '用 {{欄位名稱}} 帶入同一列的資料，可換行。留空時顯示預設內容。',
-  'ui:widget': 'textarea',
-})
+export const tooltipTemplateSchema = editorField(
+  z.string().trim().optional().meta({
+    title: 'Tooltip 內容',
+    description: '用 {{欄位名稱}} 帶入同一列的資料',
+  }),
+  { widget: 'textarea' },
+)
 
 export const showXAxisSchema = z.boolean().meta({ title: '顯示 X 軸' })
 
-export const chartBackdropSchema = z.boolean().meta({
-  title: '圖表底色與內距',
-  description: '關閉後，移除圖表區域的背景色與 padding。',
-})
+export const chartBackdropSchema = z
+  .boolean()
+  .meta({ title: '繪圖區底色與內距' })
 
 const seriesName = z.string().trim().min(1).meta({ title: '系列名稱' })
-export const seriesColorSchema = z
-  .object({
+export const seriesColorSchema = defineEditor(
+  z.object({
     series: seriesName,
     color: colorSchema,
-  })
-  .meta({ 'ui:order': ['series', 'color'] })
+  }),
+  { layout: 'pair' },
+)
 
-export const seriesStyleSchema = z
-  .object({
+export const seriesStyleSchema = defineEditor(
+  z.object({
     series: seriesName,
-    type: z.enum(['solid-circle', 'hollow-circle']).meta({
-      title: '樣式',
-      'ui:enumNames': ['實心圓', '空心圓'],
-    }),
-  })
-  .meta({ 'ui:order': ['series', 'type'] })
+    type: z.enum(['solid-circle', 'hollow-circle']).meta({ title: '樣式' }),
+  }),
+  {
+    fields: {
+      type: {
+        widget: 'radio',
+        enumNames: { 'solid-circle': '實心圓', 'hollow-circle': '空心圓' },
+      },
+    },
+  },
+)
 export type PointStyle = z.infer<typeof seriesStyleSchema>['type']
 
-export const annotationLineSchema = z
-  .object({
+export const annotationLineSchema = defineEditor(
+  z.object({
     value: z.number().meta({ title: '數值' }),
     label: z.string().trim().min(1).meta({ title: '標籤' }),
-  })
-  .meta({ 'ui:order': ['value', 'label'] })
+  }),
+  { layout: 'pair' },
+)
 
 export type AnnotationLineConfig = z.infer<typeof annotationLineSchema>
 
@@ -51,32 +66,60 @@ export type ChartConfig = z.infer<typeof shellConfigSchema> & {
   seriesColors: z.infer<typeof seriesColorSchema>[]
 }
 
-export const column = z.string().trim().min(1)
-const labelColumn = z
-  .string()
-  .trim()
-  .optional()
-  .meta({ title: '資料點標籤欄位' })
+export const column = editorField(z.string().trim().min(1), { column: true })
+export const optionalColumn = editorField(z.string().trim().optional(), {
+  column: true,
+})
+export const groupColumn = optionalColumn.meta({ title: '分組' })
+export const valueColumn = column
+  .default(chartDefaults.valueColumn)
+  .meta({ title: '數值' })
+export const valueSuffix = z.string().optional().meta({ title: '數值後綴' })
 export const tickCount = z.number().int().min(1).max(20)
+export const xTickCountSchema = tickCount.meta({ title: 'X 軸刻度數量' })
+export const showXGridSchema = z.boolean().meta({ title: '顯示垂直網格線' })
+
+export const annotations = editorField(
+  z
+    .array(annotationLineSchema)
+    .default(chartDefaults.annotations)
+    .meta({ title: '參考線' }),
+  { titleKey: 'label' },
+)
+
+export const baseChartSchema = createShellConfigSchema(chartDefaults).extend({
+  showXAxis: showXAxisSchema.default(chartDefaults.showXAxis),
+  showLegend: z
+    .boolean()
+    .default(chartDefaults.showLegend)
+    .meta({ title: '顯示圖例' }),
+  seriesColors: z
+    .array(seriesColorSchema)
+    .default(chartDefaults.seriesColors)
+    .meta({ title: '系列配色' }),
+  chartBackdrop: chartBackdropSchema.default(chartDefaults.chartBackdrop),
+  tooltipTemplate: tooltipTemplateSchema,
+  hoverFocusXAxis: z
+    .boolean()
+    .default(chartDefaults.hoverFocusXAxis)
+    .meta({ title: '滑過時標示 X 軸' }),
+  hoverFocusYAxis: z
+    .boolean()
+    .default(chartDefaults.hoverFocusYAxis)
+    .meta({ title: '滑過時標示 Y 軸' }),
+})
+
 export const xyFields = {
-  seriesColumn: z.string().trim().optional().meta({ title: '系列欄位' }),
-  xColumn: column.default(defaults.xColumn).meta({ title: 'X 軸欄位' }),
+  seriesColumn: optionalColumn.meta({ title: '系列' }),
+  xColumn: column.default(axisDefaults.xColumn).meta({ title: 'X 軸' }),
   xLabel: z.string().optional().meta({ title: 'X 軸標題' }),
   xSuffix: z.string().optional().meta({ title: 'X 軸數值後綴' }),
-  annotations: z
-    .array(annotationLineSchema)
-    .default(defaults.annotations)
-    .meta({
-      title: '參考線',
-      'ui:options': { titleKey: 'label', collapsible: true },
-    }),
+  annotations,
 }
+
 export const pointFields = {
-  labelColumn,
-  showXGrid: z
-    .boolean()
-    .default(pointDefaults.showXGrid)
-    .meta({ title: '顯示垂直網格線' }),
+  labelColumn: optionalColumn.meta({ title: '資料點標籤' }),
+  showXGrid: showXGridSchema.default(pointDefaults.showXGrid),
   pointRadius: z
     .number()
     .positive()
@@ -88,19 +131,25 @@ export const pointFields = {
     .min(0)
     .max(1)
     .default(pointDefaults.pointOpacity)
-    .meta({ title: '圓點不透明度' }),
+    .meta({ title: '不透明度（0–1）' }),
 }
 
-const commonFields = (valueAxis: string) => ({
+const axisFields = (valueAxis: string) => ({
   yLabel: z
     .string()
     .optional()
     .meta({ title: `${valueAxis}標題` }),
   yLabelHorizontalTexts: z
-    .array(column)
-    .default(defaults.yLabelHorizontalTexts)
-    .meta({ title: `${valueAxis}標題橫排文字` }),
-  valueSuffix: z.string().optional().meta({ title: '數值後綴' }),
+    .array(z.string().trim().min(1))
+    .default(axisDefaults.yLabelHorizontalTexts)
+    .meta({
+      title: `${valueAxis}標題橫排文字`,
+      description: '輸入標題中要保持橫排的字詞',
+    }),
+  valueSuffix:
+    valueAxis === 'Y 軸'
+      ? valueSuffix.meta({ title: 'Y 軸數值後綴' })
+      : valueSuffix,
   yMin: z
     .number()
     .optional()
@@ -110,63 +159,105 @@ const commonFields = (valueAxis: string) => ({
     .optional()
     .meta({ title: `${valueAxis}最大值` }),
   yTickCount: tickCount
-    .default(defaults.yTickCount)
+    .default(axisDefaults.yTickCount)
     .meta({ title: `${valueAxis}刻度數量` }),
-  showXAxis: showXAxisSchema.default(defaults.showXAxis),
   showYAxis: z
     .boolean()
-    .default(defaults.showYAxis)
+    .default(axisDefaults.showYAxis)
     .meta({ title: '顯示 Y 軸' }),
   showYGrid: z
     .boolean()
-    .default(defaults.showYGrid)
+    .default(axisDefaults.showYGrid)
     .meta({ title: '顯示水平網格線' }),
-  hoverFocusXAxis: z
-    .boolean()
-    .default(defaults.hoverFocusXAxis)
-    .meta({ title: 'Hover 聚焦 X 軸刻度' }),
-  hoverFocusYAxis: z
-    .boolean()
-    .default(defaults.hoverFocusYAxis)
-    .meta({ title: 'Hover 聚焦 Y 軸刻度' }),
   showTooltip: z
     .boolean()
-    .default(defaults.showTooltip)
+    .default(chartDefaults.showTooltip)
     .meta({ title: '顯示 Tooltip' }),
-  tooltipTemplate: tooltipTemplateSchema,
-  showLegend: z
-    .boolean()
-    .default(defaults.showLegend)
-    .meta({ title: '顯示圖例' }),
-  chartBackdrop: chartBackdropSchema.default(defaults.chartBackdrop),
-  seriesColors: z
-    .array(seriesColorSchema)
-    .default(defaults.seriesColors)
-    .meta({
-      title: '系列配色',
-      'ui:options': { titleKey: 'series', collapsible: true },
-    }),
 })
 
 export function createChartConfigSchema<
   Fields extends Record<string, z.ZodType>,
 >(title: string, fields: Fields, valueAxis = 'Y 軸') {
-  const common = commonFields(valueAxis)
-  return createShellConfigSchema(defaults)
-    .extend(common)
+  return baseChartSchema
+    .extend(axisFields(valueAxis))
     .extend(fields)
-    .meta({
-      title,
-      'ui:order': [
-        'title',
-        'subtitle',
-        ...Object.keys(fields),
-        ...Object.keys(common),
-        'footnotes',
-        'wide',
-        'backdrop',
-        'ratio',
-        'theme',
-      ],
-    })
+    .meta({ title })
+}
+
+export const legendRows = ['showLegend', 'seriesColors'] as const
+export const pointStyleRow = ['pointRadius', 'pointOpacity'] as const
+
+export const axisRows = [
+  ['showXAxis', 'showYAxis'],
+  ['showXGrid', 'showYGrid'],
+] as const
+
+export const xyAxisRows = [...axisRows, ['xLabel', 'xSuffix']] as const
+export const tickCountRow = ['xTickCount', 'yTickCount'] as const
+
+export const valueAxisRows = [
+  ['yLabel', 'valueSuffix'],
+  ['yMin', 'yMax'],
+  'yLabelHorizontalTexts',
+  'annotations',
+] as const
+
+export const tooltipField = { showWhen: { showTooltip: true } } as const
+
+/** NoInfer keeps field suggestions tied to the schema passed to defineEditor. */
+type RowGroup = <Key extends string>(
+  rows: NoInfer<EditorRows<Key>>,
+) => EditorGroup<Key>
+
+export const content = () => contentGroup
+export const data: RowGroup = (rows) => ({ title: '資料欄位', rows })
+export const labels: RowGroup = (rows) => ({ title: '數值標籤', rows })
+export const legend = () => ({ title: '圖例與系列配色', rows: legendRows })
+export const axes: RowGroup = (rows) => ({ title: '座標軸與參考線', rows })
+
+export function style<Key extends string>(
+  title: string,
+  rows: NoInfer<EditorRows<Key>>,
+): EditorGroup<Key> {
+  return { title, rows }
+}
+
+export function interaction<Key extends string>(
+  rows: NoInfer<EditorRows<Key>> = [],
+) {
+  return {
+    title: '互動與 Tooltip',
+    rows: [['hoverFocusXAxis', 'hoverFocusYAxis'], ...rows, 'tooltipTemplate'],
+  } as const
+}
+
+export function layout() {
+  return {
+    title: '版面與配色',
+    rows: [['wide', 'ratio'], ['backdrop', 'chartBackdrop'], 'theme'],
+  } as const
+}
+
+export function chartGroups<Key extends string>(
+  options: NoInfer<{
+    data: EditorRows<Key>
+    style: EditorGroup<Key>
+    labels?: EditorRows<Key>
+    /** Replaces the default legend. Spread legendRows to keep the shared controls. */
+    legend?: EditorGroup<Key>
+    axes: EditorRows<Key>
+    /** Extra rows between the hover controls and the tooltip template. */
+    interaction?: EditorRows<Key>
+  }>,
+) {
+  return [
+    content(),
+    data<Key>(options.data),
+    style<Key>(options.style.title, options.style.rows),
+    ...(options.labels ? [labels<Key>(options.labels)] : []),
+    options.legend ?? legend(),
+    axes<Key>(options.axes),
+    interaction<Key>(options.interaction),
+    layout(),
+  ] as const
 }
