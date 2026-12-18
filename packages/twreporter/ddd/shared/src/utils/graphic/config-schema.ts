@@ -16,6 +16,9 @@ export function configJsonSchema(schema: z.ZodType) {
 type FieldName<Config> = keyof Config & string
 export type EditorRows<Key> = readonly (Key | readonly [Key, Key])[]
 export type EditorGroup<Key> = { title: string; rows: EditorRows<Key> }
+type EditorGroups<Key> = readonly (
+  EditorGroup<Key> | readonly EditorGroup<Key>[]
+)[]
 type Match<Value> = Value | readonly [Value, ...Value[]]
 
 type ForString<Value, Option> = [Value] extends [null | undefined]
@@ -80,8 +83,8 @@ type FieldOptions<
 type Editor<Config, Root extends z.ZodObject> = {
   /** Nested editors read dropdown options from this part of the root schema. */
   root?: Root
-  /** The first group opens by default. Use a pair of keys for a two-column row. */
-  groups?: readonly EditorGroup<FieldName<Config>>[]
+  /** Mix individual groups and group lists without spreading. The first group opens by default. */
+  groups?: EditorGroups<FieldName<Config>>
   layout?: 'pair'
   order?: readonly (FieldName<Config> | '*')[]
   fields?: {
@@ -140,7 +143,7 @@ export function defineEditor<
   // Database JSON can reorder keys. Keep nested fields in declaration order.
   return schema.clone({ ...schema.def, shape: properties }).meta({
     ...schema.meta(),
-    'ui:groups': groups,
+    'ui:groups': groups?.flat(),
     'ui:order':
       order ?? (groups ? undefined : [...Object.keys(properties), '*']),
     'ui:layout': layout,

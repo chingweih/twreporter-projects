@@ -205,41 +205,59 @@ export const valueAxisRows = [
 export const tooltipField = { showWhen: { showTooltip: true } } as const
 
 /** NoInfer keeps field suggestions tied to the schema passed to defineEditor. */
-export function chartGroups<Key extends string>({
-  data,
-  style,
-  labels,
-  legend,
-  axes,
-  interaction = [],
-}: NoInfer<{
-  data: EditorRows<Key>
-  style: EditorGroup<Key>
-  labels?: EditorRows<Key>
-  /** Replaces the default legend. Spread legendRows to keep the shared controls. */
-  legend?: EditorGroup<Key>
-  axes: EditorRows<Key>
-  /** Extra rows between the hover controls and the tooltip template. */
-  interaction?: EditorRows<Key>
-}>) {
+type RowGroup = <Key extends string>(
+  rows: NoInfer<EditorRows<Key>>,
+) => EditorGroup<Key>
+
+export const content = () => contentGroup
+export const data: RowGroup = (rows) => ({ title: '資料欄位', rows })
+export const labels: RowGroup = (rows) => ({ title: '數值標籤', rows })
+export const legend = () => ({ title: '圖例與系列配色', rows: legendRows })
+export const axes: RowGroup = (rows) => ({ title: '座標軸與參考線', rows })
+
+export function style<Key extends string>(
+  title: string,
+  rows: NoInfer<EditorRows<Key>>,
+): EditorGroup<Key> {
+  return { title, rows }
+}
+
+export function interaction<Key extends string>(
+  rows: NoInfer<EditorRows<Key>> = [],
+) {
+  return {
+    title: '互動與 Tooltip',
+    rows: [['hoverFocusXAxis', 'hoverFocusYAxis'], ...rows, 'tooltipTemplate'],
+  } as const
+}
+
+export function layout() {
+  return {
+    title: '版面與配色',
+    rows: [['wide', 'ratio'], ['backdrop', 'chartBackdrop'], 'theme'],
+  } as const
+}
+
+export function chartGroups<Key extends string>(
+  options: NoInfer<{
+    data: EditorRows<Key>
+    style: EditorGroup<Key>
+    labels?: EditorRows<Key>
+    /** Replaces the default legend. Spread legendRows to keep the shared controls. */
+    legend?: EditorGroup<Key>
+    axes: EditorRows<Key>
+    /** Extra rows between the hover controls and the tooltip template. */
+    interaction?: EditorRows<Key>
+  }>,
+) {
   return [
-    contentGroup,
-    { title: '資料欄位', rows: data },
-    style,
-    ...(labels ? [{ title: '數值標籤', rows: labels }] : []),
-    legend ?? { title: '圖例與系列配色', rows: legendRows },
-    { title: '座標軸與參考線', rows: axes },
-    {
-      title: '互動與 Tooltip',
-      rows: [
-        ['hoverFocusXAxis', 'hoverFocusYAxis'],
-        ...interaction,
-        'tooltipTemplate',
-      ],
-    },
-    {
-      title: '版面與配色',
-      rows: [['wide', 'ratio'], ['backdrop', 'chartBackdrop'], 'theme'],
-    },
+    content(),
+    data<Key>(options.data),
+    style<Key>(options.style.title, options.style.rows),
+    ...(options.labels ? [labels<Key>(options.labels)] : []),
+    options.legend ?? legend(),
+    axes<Key>(options.axes),
+    interaction<Key>(options.interaction),
+    layout(),
   ] as const
 }

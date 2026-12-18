@@ -61,19 +61,75 @@ Conditions use the sibling's default when its value is missing. Hiding a field k
 
 To move a group across all four charts, reorder the array returned by [`chartGroups`](src/components/chart/config.ts). The CMS opens the first group.
 
-To change one chart, edit its `groups: chartGroups({ ... })` in `types.ts`. For example, the [line chart](src/components/line-chart/types.ts) pairs the X and value columns and puts the series on the next row.
+To change one chart, edit its `groups: chartGroups({ ... })` in `types.ts`. Add fields shared by all charts to `baseChartSchema` and chart-specific fields to the chart's Zod schema.
+
+To put a custom group before or after the shared groups, put `chartGroups(...)` directly in the array. Omit the spread (`...`) so TypeScript can suggest field names from the schema. This example moves the [bar chart](src/components/bar-chart/types.ts) spacing controls into their own group at the end.
 
 ```ts
-data: [['xColumn', 'valueColumn'], 'seriesColumn']
+import { barChartConfigSchema } from '@lab-reporter/ddd-shared/components/bar-chart/types.ts'
+import { chartGroups } from '@lab-reporter/ddd-shared/components/chart/config.ts'
+
+const bars = defineEditor(barChartConfigSchema, {
+  groups: [
+    chartGroups({
+      data: [
+        ['seriesColumn', 'valueColumn'],
+        ['groupColumn', 'labelColumn'],
+      ],
+      style: { title: '長條樣式', rows: ['orientation', 'mode'] },
+      labels: [['showValues', 'showTotals'], 'valuePosition', 'valueLabels'],
+      axes: [
+        'showXAxis',
+        ['axisLabel', 'valueSuffix'],
+        ['xAxisFontSize', 'yAxisFontSize'],
+        'annotations',
+      ],
+    }),
+    { title: '間距', rows: [['barGap', 'groupGap']] },
+  ],
+})
 ```
 
-Each chart supplies `data`, `style` and `axes`. Three options cover the other groups.
+### Choose a custom group order
 
-- `labels` adds a separate 數值標籤 group, as in the [bar chart](src/components/bar-chart/types.ts).
-- `legend` replaces the default legend. The [jitter chart](src/components/jitter-chart/types.ts) keeps the shared controls with `rows: [...legendRows, 'seriesStyles']`.
-- `interaction` inserts rows between the hover controls and the Tooltip template.
+Use the individual helpers when a chart needs its own order. Here the data group opens first and the spacing controls follow the style group.
 
-Add shared fields to `baseChartSchema` and chart-specific fields to the chart's Zod schema. Keep `chartGroups` inside `defineEditor` so TypeScript can suggest the chart's field names.
+```ts
+import {
+  axes,
+  content,
+  data,
+  interaction,
+  labels,
+  layout,
+  legend,
+  style,
+} from '@lab-reporter/ddd-shared/components/chart/config.ts'
+
+const customBars = defineEditor(barChartConfigSchema, {
+  groups: [
+    data([
+      ['seriesColumn', 'valueColumn'],
+      ['groupColumn', 'labelColumn'],
+    ]),
+    content(),
+    style('長條樣式', ['orientation', 'mode']),
+    { title: '間距', rows: [['barGap', 'groupGap']] },
+    labels([['showValues', 'showTotals'], 'valuePosition', 'valueLabels']),
+    legend(),
+    axes([
+      'showXAxis',
+      ['axisLabel', 'valueSuffix'],
+      ['xAxisFontSize', 'yAxisFontSize'],
+      'annotations',
+    ]),
+    interaction(),
+    layout(),
+  ],
+})
+```
+
+`interaction(rows)` inserts extra rows between the hover controls and the Tooltip template. To extend the default legend, use `{ title: '圖例與系列樣式', rows: [...legendRows, 'seriesStyles'] }` as in the [jitter chart](src/components/jitter-chart/types.ts).
 
 ### Use a list as a dropdown
 
