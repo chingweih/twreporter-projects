@@ -84,7 +84,16 @@ export const jitterChartConfigSchema = defineEditor(config, {
     tooltipTemplate: tooltipField,
     seriesColumn: { placeholder: '依類別' },
     legendStyleColumn: { placeholder: '全用實心圓' },
-    seriesStyles: { showWhen: 'legendStyleColumn', titleKey: 'series' },
+    seriesColors: {
+      csvHints: {
+        series: { column: 'seriesColumn', fallbackColumn: 'categoryColumn' },
+      },
+    },
+    seriesStyles: {
+      showWhen: 'legendStyleColumn',
+      titleKey: 'series',
+      csvHints: { series: { column: 'legendStyleColumn' } },
+    },
     valueScale: { widget: 'radio', enumNames: { linear: '線性', log: '對數' } },
     annotations: { titleKey: 'label' },
   },
