@@ -3,6 +3,7 @@
   import { SvelteSet } from 'svelte/reactivity'
   import { createGraphic } from '../../utils/graphic/graphic-data.svelte.ts'
   import { resolveShellRatio } from '../../utils/graphic/shell-ratio.ts'
+  import Button from '../controls/Button.svelte'
   import Shell from '../layout/Shell.svelte'
   import type { ComponentProps } from '../types.ts'
   import { layeredPhotosConfig, type LayeredPhotosConfig } from './types.ts'
@@ -34,19 +35,18 @@
   {#snippet photos(frame?: Snippet)}
     <div class="photos" class:fixed={ratio !== undefined} class:inner={!!frame}>
       {#if config.showAllLabel}
-        <button
-          type="button"
+        <Button
           aria-pressed={selected === 'all'}
           onclick={() => (selected = selected === 'all' ? undefined : 'all')}
-          >{config.showAllLabel}</button
         >
+          {config.showAllLabel}
+        </Button>
       {/if}
       <div class="controls" role="group" aria-label="圖層">
         {#each group.layers as layer, index}
-          <button
-            type="button"
+          <Button
             aria-pressed={focused === layer}
-            class:dim={focused && focused !== layer}
+            dim={focused && focused !== layer}
             disabled={failed.has(layer.src) &&
               !(layer.onFocus && !failed.has(layer.onFocus))}
             onclick={() => (selected = focused === layer ? undefined : index)}
@@ -61,12 +61,17 @@
           >
             {#if layer.legend && !failed.has(layer.legend)}
               {@const legend = layer.legend}
-              <img src={legend} alt="" onerror={() => failed.add(legend)} />
+              <img
+                class="swatch"
+                src={legend}
+                alt=""
+                onerror={() => failed.add(legend)}
+              />
             {:else if layer.color}
               <span class="swatch" style:background={layer.color}></span>
             {/if}
             <span>{layer.name}</span>
-          </button>
+          </Button>
         {/each}
       </div>
       <div class="image">
@@ -120,17 +125,16 @@
       {#if config.groups.length > 1}
         <div class="controls groups" role="group" aria-label="圖片群組">
           {#each config.groups as item, index}
-            <button
-              type="button"
+            <Button
               aria-pressed={group === item}
-              class:dim={group !== item}
+              dim={group !== item}
               onclick={() => {
                 groupIndex = index
                 selected = undefined
               }}
             >
               {item.name || `第 ${index + 1} 組`}
-            </button>
+            </Button>
           {/each}
         </div>
       {/if}
@@ -159,51 +163,23 @@
     display: flex;
     flex-direction: column;
     gap: 5px;
-    color: var(--ddd-text-primary);
     font-size: clamp(12px, 3.2cqi, var(--text-xs));
   }
   .controls {
     display: flex;
     gap: 5px;
   }
-  button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: clamp(3px, 1cqi, 6px);
-    border: 0;
-    border-radius: 3px;
-    background: var(--ddd-background);
-    font: inherit;
-    font-weight: 500;
-    line-height: 1.4;
-    color: inherit;
-    padding: 6px 4px;
-    cursor: pointer;
-    overflow-wrap: anywhere;
-  }
-  .controls button {
+  .controls > :global(button) {
     flex: 1 1 0;
     min-width: 0;
   }
-  .groups button[aria-pressed='true'] {
+  .groups > :global(button[aria-pressed='true']) {
     font-weight: 600;
   }
-  button.dim,
-  button:disabled {
-    opacity: 0.5;
-  }
-  button:disabled {
-    cursor: not-allowed;
-  }
-  button:enabled:hover {
-    background: var(--ddd-background-hover);
-  }
-  .photos > button[aria-pressed='true'] {
+  .photos > :global(button[aria-pressed='true']) {
     box-shadow: inset 0 -2px currentColor;
   }
   .swatch,
-  button img,
   .legends img {
     width: 1em;
     height: 1em;
@@ -252,6 +228,7 @@
     padding: 10px;
     border-radius: 5px;
     background: var(--ddd-background);
+    color: var(--ddd-text-primary);
   }
   .inner .legends {
     bottom: 50%;
