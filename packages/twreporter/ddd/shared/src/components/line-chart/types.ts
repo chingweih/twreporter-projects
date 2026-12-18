@@ -1,6 +1,14 @@
 import { z } from 'zod'
+import { defineEditor } from '../../utils/graphic/config-schema.ts'
+import { contentGroup } from '../layout/config.ts'
 import { lineChartDefaults as defaults } from '../chart/defaults.ts'
 import {
+  tooltipField,
+  layoutGroup,
+  hoverRow,
+  legendGroup,
+  axisRows,
+  valueAxisRows,
   column,
   createChartConfigSchema,
   tickCount,
@@ -13,17 +21,15 @@ export const lineChartTooltipLabelTemplateSchema = z
   .min(1)
   .meta({
     title: 'Tooltip 標籤格式',
-    description: '輸入 {{name}} 帶入原本的標籤。',
+    description: '用 {{name}} 帶入原標籤',
   })
 
 export const lineChartShowTooltipValueSchema = z
   .boolean()
   .meta({ title: '顯示 Tooltip 數值' })
 
-export const lineChartConfigSchema = createChartConfigSchema('折線圖設定', {
-  valueColumn: column
-    .default(defaults.valueColumn)
-    .meta({ title: '數值欄位', description: '數值留空時，折線會在該處中斷。' }),
+const config = createChartConfigSchema('折線圖設定', {
+  valueColumn: column.default(defaults.valueColumn).meta({ title: '數值' }),
   ...xyFields,
   showArea: z
     .boolean()
@@ -48,7 +54,7 @@ export const lineChartConfigSchema = createChartConfigSchema('折線圖設定', 
   connectGaps: z
     .boolean()
     .default(defaults.connectGaps)
-    .meta({ title: '用虛線連接缺資料的區段' }),
+    .meta({ title: '用虛線連接缺值區段' }),
   gapDasharray: z
     .string()
     .trim()
@@ -72,12 +78,55 @@ export const lineChartConfigSchema = createChartConfigSchema('折線圖設定', 
   xTickCount: tickCount
     .default(defaults.xTickCount)
     .meta({ title: 'X 軸刻度數量' }),
-  mobileXTickCount: tickCount
-    .optional()
-    .meta({ title: '手機 X 軸刻度數量', viewport: 'mobile' }),
-  mobileYTickCount: tickCount
-    .optional()
-    .meta({ title: '手機 Y 軸刻度數量', viewport: 'mobile' }),
+  mobileXTickCount: tickCount.optional().meta({ title: '手機 X 軸刻度數量' }),
+  mobileYTickCount: tickCount.optional().meta({ title: '手機 Y 軸刻度數量' }),
 })
+
+export const lineChartConfigSchema = defineEditor(config, {
+  fields: {
+    tooltipTemplate: tooltipField,
+    gapDasharray: { showWhen: { connectGaps: true } },
+    xTickCount: { showWhen: { showAllXTicks: false } },
+    showTooltipValue: tooltipField,
+    tooltipLabelTemplate: tooltipField,
+  },
+  groups: [
+    {
+      title: '折線樣式',
+      rows: [
+        ['lineWidth', 'linePointRadius'],
+        ['showArea', 'showValue'],
+        'connectGaps',
+        'gapDasharray',
+      ],
+    },
+    contentGroup,
+    { title: '資料欄位', rows: [['xColumn', 'valueColumn'], 'seriesColumn'] },
+    {
+      title: '座標軸與參考線',
+      rows: [
+        ...axisRows,
+        ['xLabel', 'xSuffix'],
+        'showAllXTicks',
+        ['xTickCount', 'yTickCount'],
+        ['mobileXTickCount', 'mobileYTickCount'],
+        ...valueAxisRows,
+      ],
+    },
+    legendGroup,
+    {
+      title: '互動與 Tooltip',
+      rows: [
+        hoverRow,
+        'gridHover',
+        ['showTooltip', 'showTooltipValue'],
+        'tooltipLabelTemplate',
+        'tooltipTemplate',
+      ],
+    },
+    layoutGroup,
+  ],
+})
+
 export type LineChartConfigInput = z.input<typeof lineChartConfigSchema>
 export type LineChartConfig = z.infer<typeof lineChartConfigSchema>
