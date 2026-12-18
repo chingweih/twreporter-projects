@@ -18,6 +18,10 @@ const g = gWithContext<Context>()
 export const Graph: Lists.Graph = list({
   ui: {
     label: '圖表',
+    listView: {
+      initialColumns: ['name', 'story', 'publishedAt', 'createdAt'],
+      initialSort: { field: 'createdAt', direction: 'DESC' },
+    },
   },
   access: authenticatedAccess,
   hooks: {
@@ -95,14 +99,15 @@ export const Graph: Lists.Graph = list({
       label: '基本資料',
       ui: { defaultOpen: false },
       fields: {
-        name: text({
-          validation: { isRequired: true },
-          ui: {
-            label: '圖表名（內部識別）',
-            itemView: {
-              fieldMode: 'edit',
+        name: (meta) => ({
+          ...text<Lists.Graph.TypeInfo>({
+            validation: { isRequired: true },
+            ui: {
+              label: '圖表名（內部識別）',
+              itemView: { fieldMode: 'edit' },
             },
-          },
+          })(meta),
+          views: './lists/views/name',
         }),
         story: relationship({
           ref: 'Story.graphs',
