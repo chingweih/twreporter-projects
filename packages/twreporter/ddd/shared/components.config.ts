@@ -4,6 +4,7 @@ import { downloadAllGraphicsConfig } from './src/web-components/download-all-gra
 import { fullScreenWrapperConfigSchema } from './src/components/full-screen-wrapper/types.ts'
 import { jitterChartConfigSchema } from './src/components/jitter-chart/types.ts'
 import { karaokeConfig } from './src/components/karaoke/types.ts'
+import { layeredPhotosConfig } from './src/components/layered-photos/types.ts'
 import { lineChartConfigSchema } from './src/components/line-chart/types.ts'
 import { scatterChartConfigSchema } from './src/components/scatter-chart/types.ts'
 import { tableConfigSchema } from './src/components/table/types.ts'
@@ -51,5 +52,10 @@ export const components = {
     entry: 'src/web-components/karaoke/index.ts',
     outputDirectory: 'components/karaoke',
     ...karaokeConfig,
+  },
+  'layered-photos': {
+    entry: 'src/web-components/layered-photos/index.ts',
+    outputDirectory: 'components/layered-photos',
+    ...layeredPhotosConfig,
   },
 } satisfies Record<string, ComponentConfig>

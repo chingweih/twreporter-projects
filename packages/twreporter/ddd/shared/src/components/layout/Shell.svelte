@@ -26,6 +26,7 @@
     title = $bindable(''),
     subtitle = $bindable(),
     children,
+    wrapFrame,
     beforeHeader,
     heading,
     topRight,
@@ -52,6 +53,7 @@
     readOnlyFootnotes?: readonly string[]
     footnotePrefix?: (index: number) => string
     children?: Snippet
+    wrapFrame?: Snippet<[Snippet]>
     beforeHeader?: Snippet
     heading?: Snippet
     topRight?: Snippet
@@ -149,19 +151,7 @@
   style:--shell-scale={fixedRatio ? availableWidth / ratioWidth : undefined}
   {@attach fixedRatio ? observeWidth : undefined}
 >
-  <div
-    class={['container', { backdrop, border }]}
-    style:min-height={!fixedRatio && containerMinHeight
-      ? `${containerMinHeight}px`
-      : undefined}
-    style:height={!fixedRatio && containerHeight
-      ? `${containerHeight}px`
-      : undefined}
-    style:aspect-ratio={ratio ??
-      (containerHeight ? undefined : containerAspectRatio)}
-    bind:this={container}
-    {@attach offerExport}
-  >
+  {#snippet frame()}
     <Frame {beforeHeader} {topRight}>
       {#snippet topLeft()}
         <div class="header">
@@ -184,7 +174,7 @@
         <p class="status" role="status">資料載入中……</p>
       {:else if empty}
         <p class="status" role="status">{emptyMessage}</p>
-      {:else if fixedRatio || containerHeight || containerAspectRatio}
+      {:else if wrapFrame || fixedRatio || containerHeight || containerAspectRatio}
         <div class="sized-content">{@render children?.()}</div>
       {:else}
         {@render children?.()}
@@ -208,6 +198,26 @@
         <Logo />
       {/snippet}
     </Frame>
+  {/snippet}
+
+  <div
+    class={['container', { backdrop, border, overlay: !!wrapFrame }]}
+    style:min-height={!fixedRatio && containerMinHeight
+      ? `${containerMinHeight}px`
+      : undefined}
+    style:height={!fixedRatio && containerHeight
+      ? `${containerHeight}px`
+      : undefined}
+    style:aspect-ratio={ratio ??
+      (containerHeight ? undefined : containerAspectRatio)}
+    bind:this={container}
+    {@attach offerExport}
+  >
+    {#if wrapFrame}
+      {@render wrapFrame(frame)}
+    {:else}
+      {@render frame()}
+    {/if}
   </div>
 
   {#if showDownload}
@@ -371,6 +381,25 @@
     :where(.outer:not(.fixed-ratio)) .container :global(.logo) {
       width: 31px;
       height: 32px;
+    }
+  }
+
+  .overlay .header h1 {
+    font-size: 5cqi;
+    line-height: 1.25;
+  }
+
+  .overlay .footnotes p {
+    color: var(--ddd-text-primary);
+    font-size: clamp(11px, 3.2cqi, var(--text-xs));
+  }
+
+  @container (max-width: 520px) {
+    .container.overlay :global(.frame) {
+      --top: 3cqi;
+      --left: 4cqi;
+      --right: 4cqi;
+      --bottom: 3cqi;
     }
   }
 
