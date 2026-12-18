@@ -80,6 +80,7 @@ export const inner = {
     background: '#B8C3CE',
     backgroundHover: '#B8C3CE',
     textPrimary: '#404040',
+    footnoteColor: '#404040',
   },
 } satisfies LayeredPhotosConfig
 

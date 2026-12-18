@@ -101,6 +101,7 @@ export const theme = {
   textMuted: neutral['neutral-gray-400'],
   textSubtle: neutral['neutral-gray-300'],
   textError: brand['brand-dark'],
+  footnoteColor: neutral['neutral-gray-600'],
 } as const
 
 export type ThemeOverrides = Partial<Record<keyof typeof theme, string>>

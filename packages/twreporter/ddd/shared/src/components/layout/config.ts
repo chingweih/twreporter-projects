@@ -31,6 +31,7 @@ export const themeConfigSchema = defineEditor(
       textMuted: themeColor('淡化文字', theme.textMuted),
       textSubtle: themeColor('微弱文字', theme.textSubtle),
       textError: themeColor('錯誤文字', theme.textError),
+      footnoteColor: themeColor('註解與資料來源文字', theme.footnoteColor),
     })
     .meta({ title: '自訂配色' }),
   { layout: 'pair' },

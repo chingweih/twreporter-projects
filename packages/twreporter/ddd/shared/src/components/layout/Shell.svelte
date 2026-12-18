@@ -350,7 +350,7 @@
 
   .footnotes p {
     margin: 0;
-    color: var(--neutral-gray-600);
+    color: var(--ddd-footnote-color);
     font-size: var(--text-xs);
     line-height: 1.5;
     white-space: pre-wrap;
@@ -390,7 +390,6 @@
   }
 
   .overlay .footnotes p {
-    color: var(--ddd-text-primary);
     font-size: clamp(11px, 3.2cqi, var(--text-xs));
   }
 
