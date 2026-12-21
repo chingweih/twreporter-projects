@@ -3,7 +3,7 @@ export const chartDefaults = {
   footnotes: [],
   wide: false,
   backdrop: true,
-  chartBackdrop: true,
+  chartBackdrop: false,
   seriesColors: [],
   annotations: [],
   showLegend: true,
