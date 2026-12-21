@@ -245,9 +245,25 @@
         ) + tickLabelGap
       : 0,
   )
+  const valueTickEdgeGutter = $derived(
+    horizontal && showXAxis
+      ? Math.ceil(
+          estimatedLabelWidth(
+            valueTicks?.map((tick) => tick.label) ??
+              valueDomainScale
+                .ticks(layout.tickCount)
+                .map((tick) => formatValue(tick)),
+            xAxisFontSize,
+          ) / 2,
+        )
+      : 0,
+  )
   const leftGutter = $derived(
     horizontal
-      ? groupLabelGutter + barLabelGutter + negativeValueGutter
+      ? Math.max(
+          groupLabelGutter + barLabelGutter + negativeValueGutter,
+          valueTickEdgeGutter,
+        )
       : estimatedLabelWidth(
           valueTicks?.map((tick) => tick.label) ??
             valueDomainScale
@@ -257,23 +273,26 @@
         ) + tickLabelGap,
   )
   const rightGutter = $derived(
-    horizontal &&
-      ((stacked && showTotals) ||
-        (showValues &&
-          bars.some((bar) =>
-            labelsFor(bar).some((label) => label.position === 'outside'),
-          )))
-      ? estimatedLabelWidth([
-          ...values
-            .filter((value) => value >= 0)
-            .map((value) => formatValue(value)),
-          ...bars.flatMap((bar) =>
-            labelsFor(bar)
-              .filter((label) => label.position === 'outside')
-              .map((label) => label.text),
-          ),
-        ]) + tickLabelGap
-      : 0,
+    Math.max(
+      valueTickEdgeGutter,
+      horizontal &&
+        ((stacked && showTotals) ||
+          (showValues &&
+            bars.some((bar) =>
+              labelsFor(bar).some((label) => label.position === 'outside'),
+            )))
+        ? estimatedLabelWidth([
+            ...values
+              .filter((value) => value >= 0)
+              .map((value) => formatValue(value)),
+            ...bars.flatMap((bar) =>
+              labelsFor(bar)
+                .filter((label) => label.position === 'outside')
+                .map((label) => label.text),
+            ),
+          ]) + tickLabelGap
+        : 0,
+    ),
   )
   const categoryEdgeGutter = $derived(
     horizontal && (hasGroupLabels || hasBarLabels || showValues)
