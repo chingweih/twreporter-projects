@@ -62,12 +62,17 @@ export function rowTooltip(row: CSVData['rows'][number], template?: string) {
 }
 
 export function tooltipRowColumns(
-  rows?: readonly { leftColumn?: string; rightColumn?: string }[],
+  rows?: readonly {
+    leftColumn?: string
+    rightColumn?: string
+    leftText?: string
+    rightText?: string
+  }[],
 ) {
   return (
-    rows?.flatMap(({ leftColumn, rightColumn }) => [
-      leftColumn ?? '',
-      rightColumn ?? '',
+    rows?.flatMap(({ leftColumn, rightColumn, leftText, rightText }) => [
+      leftText?.trim() ? '' : (leftColumn ?? ''),
+      rightText?.trim() ? '' : (rightColumn ?? ''),
     ]) ?? []
   )
 }
