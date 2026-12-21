@@ -1052,12 +1052,17 @@
       </div>
     </div>
     {#if showTooltip && hovered}
-      <TooltipOverlay x={hovered.x} y={hovered.y} title={hovered.labels}>
+      <TooltipOverlay
+        x={hovered.x}
+        y={hovered.y}
+        title={hovered.labels.replace(/\r\n|\r|\n/g, '')}
+      >
         <TooltipRows
           rows={hovered.rows.map((item) => ({
-            label:
+            label: (
               item.tooltip ??
-              [item.label, item.series].filter(Boolean).join(' · '),
+              [item.label, item.series].filter(Boolean).join(' · ')
+            ).replace(/\r\n|\r|\n/g, ''),
             value: item.tooltip ? undefined : formatValue(item.value),
             color: seriesColor(item.series),
           }))}
