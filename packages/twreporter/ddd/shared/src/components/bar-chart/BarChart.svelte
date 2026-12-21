@@ -278,13 +278,18 @@
   )
   const barLabelGutter = $derived(
     horizontal && hasBarLabels
-      ? estimatedLabelWidth(barLabels, yAxisFontSize) + tickLabelGap
+      ? estimatedLabelWidth(
+          barLabels.flatMap((label) => label.split(/\r\n|\r|\n/)),
+          yAxisFontSize,
+        ) + tickLabelGap
       : 0,
   )
   const groupLabelGutter = $derived(
     horizontal && hasGroupLabels
       ? estimatedLabelWidth(
-          nonemptyGroups.flatMap((group) => (group.label ?? '').split('\n')),
+          nonemptyGroups.flatMap((group) =>
+            (group.label ?? '').split(/\r\n|\r|\n/),
+          ),
           yAxisFontSize,
         ) + tickLabelGap
       : 0,
@@ -759,6 +764,7 @@
                     />
                     {#if !stacked && horizontal}
                       {#if bar.label && categoryTickVisible(groupIndex, plottedGroups.length) && categoryTickVisible(barIndex, group.bars.length)}
+                        {@const lines = bar.label.split(/\r\n|\r|\n/)}
                         <text
                           class="category"
                           class:axis-focus-disabled={!(horizontal
@@ -770,9 +776,16 @@
                             : undefined}
                           x={-tickLabelGap - negativeValueGutter}
                           y={center}
-                          dy={`${layout.categoryBaselineEm}em`}
-                          text-anchor="end">{bar.label}</text
+                          text-anchor="end"
                         >
+                          {#each lines as line, index}
+                            <tspan
+                              x={-tickLabelGap - negativeValueGutter}
+                              dy={`${index === 0 ? layout.categoryBaselineEm - ((lines.length - 1) * chartLayout.labelLineHeightEm) / 2 : chartLayout.labelLineHeightEm}em`}
+                              >{line}</tspan
+                            >
+                          {/each}
+                        </text>
                       {/if}
                     {:else if !stacked}
                       {#if bar.label && showXAxis && categoryTickVisible(groupIndex, plottedGroups.length) && categoryTickVisible(barIndex, group.bars.length)}
@@ -785,7 +798,8 @@
                             : undefined}
                           x={center}
                           y={categoryLabelY}
-                          text-anchor="middle">{bar.label}</text
+                          text-anchor="middle"
+                          >{bar.label.replace(/\r\n|\r|\n/g, '')}</text
                         >
                       {/if}
                     {/if}
@@ -809,6 +823,9 @@
                   >
                 {/if}
                 {#if groupedStacks && group.stackLabel && (horizontal || showXAxis) && categoryTickVisible(groupIndex, plottedGroups.length)}
+                  {@const lines = horizontal
+                    ? group.stackLabel.split(/\r\n|\r|\n/)
+                    : [group.stackLabel.replace(/\r\n|\r|\n/g, '')]}
                   <text
                     class="category"
                     style:font-size={(
@@ -820,12 +837,19 @@
                       ? -tickLabelGap - negativeValueGutter
                       : group.center}
                     y={horizontal ? group.center : categoryLabelY}
-                    dy={horizontal
-                      ? `${layout.categoryBaselineEm}em`
-                      : undefined}
                     text-anchor={horizontal ? 'end' : 'middle'}
-                    >{group.stackLabel}</text
                   >
+                    {#each lines as line, index}
+                      <tspan
+                        x={horizontal
+                          ? -tickLabelGap - negativeValueGutter
+                          : group.center}
+                        dy={horizontal
+                          ? `${index === 0 ? layout.categoryBaselineEm - ((lines.length - 1) * chartLayout.labelLineHeightEm) / 2 : chartLayout.labelLineHeightEm}em`
+                          : undefined}>{line}</tspan
+                      >
+                    {/each}
+                  </text>
                 {/if}
                 {#if group.label && (horizontal || showXAxis) && (!groupedStacks || groupIndex === 0 || plottedGroups[groupIndex - 1].outerIndex !== group.outerIndex) && categoryTickVisible(groupIndex, plottedGroups.length)}
                   {@const groupCenter = groupedStacks
@@ -837,7 +861,7 @@
                       2
                     : group.center}
                   {#if horizontal}
-                    {@const lines = group.label.split('\n')}
+                    {@const lines = group.label.split(/\r\n|\r|\n/)}
                     {@const firstBaseline =
                       layout.categoryBaselineEm -
                       ((lines.length - 1) * chartLayout.labelLineHeightEm) / 2}
@@ -880,7 +904,8 @@
                         (hasBarLabels
                           ? categoryFontSize + layout.groupLabelGap
                           : 0)}
-                      text-anchor="middle">{group.label}</text
+                      text-anchor="middle"
+                      >{group.label.replace(/\r\n|\r|\n/g, '')}</text
                     >
                   {/if}
                 {/if}
