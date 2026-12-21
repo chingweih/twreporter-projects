@@ -37,11 +37,4 @@
 <Story name="Stacked Horizontal" args={stackedHorizontal} />
 <Story name="Stacked Vertical" args={stackedVertical} />
 <Story name="Grouped Stacked" args={groupedStacked} />
-<Story
-  name="Grouped Stacked Data as Grouped"
-  args={{
-    ...groupedStacked,
-    config: { ...groupedStacked.config, mode: 'grouped' },
-  }}
-/>
 <Story name="Horizontal" args={horizontalExample} />

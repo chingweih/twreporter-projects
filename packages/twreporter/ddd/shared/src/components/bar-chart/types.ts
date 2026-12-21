@@ -64,6 +64,7 @@ export type BarChartBar = {
   axisValue?: number
   series: string
   tooltip?: string
+  totalLabel?: string
   value: number
   valueLabel?: string
   valuePosition?: 'left' | 'right' | 'center' | 'outside'
@@ -158,6 +159,10 @@ const config = baseChartSchema
     groupGap: barChartGroupGapSchema.default(defaults.groupGap),
     showValues: barChartShowValuesSchema.default(defaults.showValues),
     showTotals: barChartShowTotalsSchema.default(defaults.showTotals),
+    totalLabelColumn: optionalColumn.meta({
+      title: '堆疊總值資料欄位',
+      description: '選填；同一長條的資料列請填入相同總值，留空則顯示計算結果。',
+    }),
     valuePosition: barChartValuePositionSchema,
     valueLabels: z.array(valueLabelSchema).max(2).optional().meta({
       title: '自訂數值標籤',
@@ -191,6 +196,7 @@ export const barChartConfigSchema = defineEditor(config, {
       },
     },
     showTotals: { showWhen: { mode: ['stacked', 'stacked-percent'] } },
+    totalLabelColumn: { showWhen: { mode: ['stacked', 'stacked-percent'] } },
     valuePosition: { showWhen: { showValues: true } },
     valueLabels: { showWhen: { showValues: true }, titleKey: 'column' },
     xAxisFontSize: { placeholder: '自動' },
@@ -210,7 +216,12 @@ export const barChartConfigSchema = defineEditor(config, {
         ['barGap', 'groupGap'],
       ],
     },
-    labels: [['showValues', 'showTotals'], 'valuePosition', 'valueLabels'],
+    labels: [
+      ['showValues', 'showTotals'],
+      'totalLabelColumn',
+      'valuePosition',
+      'valueLabels',
+    ],
     axes: [
       'showXAxis',
       ['axisLabel', 'valueSuffix'],

@@ -328,6 +328,9 @@
             ...values
               .filter((value) => value >= 0)
               .map((value) => formatValue(value)),
+            ...(stacked && showTotals
+              ? bars.flatMap((bar) => (bar.totalLabel ? [bar.totalLabel] : []))
+              : []),
             ...bars.flatMap((bar) =>
               labelsFor(bar)
                 .filter((label) => label.position === 'outside')
@@ -498,6 +501,7 @@
         bars: plottedBars,
         positive,
         negative,
+        totalLabel: group.bars.find((bar) => bar.totalLabel)?.totalLabel,
       }
     })
   })
@@ -787,7 +791,7 @@
                       : valueScale(group.positive) - layout.outsideValueGap}
                     text-anchor={horizontal ? 'start' : 'middle'}
                     dominant-baseline={horizontal ? 'middle' : undefined}
-                    >{formatValue(group.positive)}</text
+                    >{group.totalLabel ?? formatValue(group.positive)}</text
                   >
                 {/if}
                 {#if groupedStacks && group.stackLabel && (horizontal || showXAxis) && categoryTickVisible(groupIndex, plottedGroups.length)}
