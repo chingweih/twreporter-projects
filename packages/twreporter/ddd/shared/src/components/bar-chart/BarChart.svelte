@@ -516,361 +516,368 @@
         }}
       />
     {/if}
-    {#if axisLabel && !horizontal}
-      <p class="axis-label">{axisLabel}</p>
-    {/if}
-    <div class="plot" bind:clientWidth={width} bind:clientHeight={height}>
-      {#if width}
-        <svg
-          viewBox="0 0 {width} {height}"
-          role="img"
-          aria-label={label}
-          aria-describedby={descriptionId}
-        >
-          <desc id={descriptionId}>{description}</desc>
-          <g transform="translate({leftGutter}, {topGutter})">
-            {#each horizontal && !showXAxis ? [] : ticks as tick (tick)}
-              {@const position = valueScale(tick)}
-              {#if !horizontal || showXGrid}<line
-                  class="grid"
-                  {...axisLine(position)}
-                />{/if}
-              <text
-                class="tick"
-                class:axis-focus-disabled={!(horizontal
-                  ? hoverFocusXAxis
-                  : hoverFocusYAxis)}
-                class:axis-focused={tick === focusedTick}
-                style:font-size={horizontal
-                  ? xAxisFontSize
-                    ? `${xAxisFontSize}px`
-                    : undefined
-                  : yAxisFontSize
-                    ? `${yAxisFontSize}px`
-                    : undefined}
-                x={horizontal ? position : -tickLabelGap}
-                y={horizontal
-                  ? xAxisPosition === 'top'
-                    ? -tickLabelGap
-                    : plotHeight +
-                      Math.max(
-                        baseFontSize + layout.categoryPadding,
-                        xAxisFontSize ?? baseFontSize,
-                      )
-                  : position}
-                text-anchor={horizontal ? 'middle' : 'end'}
-                dominant-baseline={horizontal ? undefined : 'middle'}
-                >{valueTicks?.find((item) => item.value === tick)?.label ??
-                  formatValue(tick)}</text
-              >
-            {/each}
-            {#each plottedGroups as group, groupIndex}
-              {#if group.separatorAfter && plottedGroups[groupIndex + 1]}
-                {@const separator =
-                  ((group.bars.at(-1)?.offset ?? 0) +
-                    band +
-                    (plottedGroups[groupIndex + 1].bars[0]?.offset ?? 0)) /
-                  2}
-                <line
-                  class="group-separator"
-                  x1={horizontal ? -leftGutter : separator}
-                  x2={horizontal ? plotWidth : separator}
-                  y1={horizontal ? separator : 0}
-                  y2={horizontal ? separator : plotHeight}
-                />
-              {/if}
-              {#if stacked}
-                <defs>
-                  <clipPath id="{descriptionId}-stack-{groupIndex}">
-                    <rect
-                      x={horizontal
-                        ? valueScale(group.negative)
-                        : group.center - band / 2}
-                      y={horizontal
-                        ? group.center - band / 2
-                        : valueScale(group.positive)}
-                      width={horizontal
-                        ? valueScale(group.positive) -
-                          valueScale(group.negative)
-                        : band}
-                      height={horizontal
-                        ? band
-                        : valueScale(group.negative) -
-                          valueScale(group.positive)}
-                      rx={layout.cornerRadius}
-                    />
-                  </clipPath>
-                </defs>
-              {/if}
-              {#each group.bars as bar, barIndex}
-                {@const { center, visibleStart, visibleLength } = bar}
-                <g
-                  role="button"
-                  tabindex="0"
-                  aria-label={bar.tooltip ??
-                    `${group.label ?? bar.label ?? ''} ${bar.series} ${formatValue(bar.value)}`}
-                  onclick={(event) =>
-                    hoverBar(
-                      { clientX: event.clientX, clientY: event.clientY },
-                      bar,
-                      group,
-                    )}
-                  onkeydown={(event) => {
-                    if (event.key === 'Escape') hideTooltip()
-                    if (event.key === 'Enter' || event.key === ' ') {
-                      event.preventDefault()
-                      const bounds = event.currentTarget.getBoundingClientRect()
-                      hoverBar(
-                        {
-                          clientX: bounds.x + bounds.width / 2,
-                          clientY: bounds.y + bounds.height / 2,
-                        },
-                        bar,
-                        group,
-                      )
-                    }
-                  }}
-                  onpointerenter={(event) => hoverBar(event, bar, group)}
-                  onpointermove={(event) => hoverBar(event, bar, group)}
-                  onpointerleave={(event) => {
-                    if (event.pointerType !== 'touch') hideTooltip()
-                  }}
-                  onpointercancel={hideTooltip}
-                >
-                  <rect
-                    x={horizontal ? visibleStart : bar.offset}
-                    y={horizontal ? bar.offset : visibleStart}
-                    width={horizontal ? visibleLength : band}
-                    height={horizontal ? band : visibleLength}
-                    fill={seriesColor(bar.series)}
-                    opacity={isDimmed(bar) ? 0.5 : 1}
-                    clip-path={stacked
-                      ? `url(#${descriptionId}-stack-${groupIndex})`
-                      : undefined}
-                    rx={stacked ? undefined : layout.cornerRadius}
-                  />
-                  {#if !stacked && horizontal}
-                    {#if bar.label && categoryTickVisible(groupIndex, plottedGroups.length) && categoryTickVisible(barIndex, group.bars.length)}
-                      <text
-                        class="category"
-                        class:axis-focus-disabled={!(horizontal
-                          ? hoverFocusYAxis
-                          : hoverFocusXAxis)}
-                        class:axis-focused={hovered?.bar === bar}
-                        style:font-size={yAxisFontSize
-                          ? `${yAxisFontSize}px`
-                          : undefined}
-                        x={-tickLabelGap - negativeValueGutter}
-                        y={center}
-                        dy={`${layout.categoryBaselineEm}em`}
-                        text-anchor="end">{bar.label}</text
-                      >
-                    {/if}
-                  {:else if !stacked}
-                    {#if bar.label && showXAxis && categoryTickVisible(groupIndex, plottedGroups.length) && categoryTickVisible(barIndex, group.bars.length)}
-                      <text
-                        class="category bar-label"
-                        class:axis-focus-disabled={!hoverFocusXAxis}
-                        class:axis-focused={hovered?.bar === bar}
-                        style:font-size={xAxisFontSize
-                          ? `${xAxisFontSize}px`
-                          : undefined}
-                        x={center}
-                        y={categoryLabelY}
-                        text-anchor="middle">{bar.label}</text
-                      >
-                    {/if}
-                  {/if}
-                </g>
-              {/each}
-              {#if stacked && showTotals && group.negative === 0}
+    <div class="plot-body">
+      {#if axisLabel && !horizontal}
+        <p class="axis-label y-label">{axisLabel}</p>
+      {/if}
+      <div class="plot" bind:clientWidth={width} bind:clientHeight={height}>
+        {#if width}
+          <svg
+            viewBox="0 0 {width} {height}"
+            role="img"
+            aria-label={label}
+            aria-describedby={descriptionId}
+          >
+            <desc id={descriptionId}>{description}</desc>
+            <g transform="translate({leftGutter}, {topGutter})">
+              {#each horizontal && !showXAxis ? [] : ticks as tick (tick)}
+                {@const position = valueScale(tick)}
+                {#if !horizontal || showXGrid}<line
+                    class="grid"
+                    {...axisLine(position)}
+                  />{/if}
                 <text
-                  class="value"
-                  x={horizontal
-                    ? valueScale(group.positive) + layout.outsideValueGap
-                    : group.center}
-                  y={horizontal
-                    ? group.center
-                    : valueScale(group.positive) - layout.outsideValueGap}
-                  text-anchor={horizontal ? 'start' : 'middle'}
-                  dominant-baseline={horizontal ? 'middle' : undefined}
-                  >{formatValue(group.positive)}</text
-                >
-              {/if}
-              {#if group.label && (horizontal || showXAxis) && categoryTickVisible(groupIndex, plottedGroups.length)}
-                {#if horizontal}
-                  {@const lines = group.label.split('\n')}
-                  {@const firstBaseline =
-                    layout.categoryBaselineEm -
-                    ((lines.length - 1) * chartLayout.labelLineHeightEm) / 2}
-                  <text
-                    class="category"
-                    class:emphasized={group.emphasized}
-                    class:axis-focus-disabled={!(horizontal
-                      ? hoverFocusYAxis
-                      : hoverFocusXAxis)}
-                    class:axis-focused={hovered?.labels === group.label}
-                    style:font-size={yAxisFontSize
+                  class="tick"
+                  class:axis-focus-disabled={!(horizontal
+                    ? hoverFocusXAxis
+                    : hoverFocusYAxis)}
+                  class:axis-focused={tick === focusedTick}
+                  style:font-size={horizontal
+                    ? xAxisFontSize
+                      ? `${xAxisFontSize}px`
+                      : undefined
+                    : yAxisFontSize
                       ? `${yAxisFontSize}px`
                       : undefined}
-                    x={-tickLabelGap - barLabelGutter - negativeValueGutter}
-                    y={group.center}
-                    text-anchor="end"
+                  x={horizontal ? position : -tickLabelGap}
+                  y={horizontal
+                    ? xAxisPosition === 'top'
+                      ? -tickLabelGap
+                      : plotHeight +
+                        Math.max(
+                          baseFontSize + layout.categoryPadding,
+                          xAxisFontSize ?? baseFontSize,
+                        )
+                    : position}
+                  text-anchor={horizontal ? 'middle' : 'end'}
+                  dominant-baseline={horizontal ? undefined : 'middle'}
+                  >{valueTicks?.find((item) => item.value === tick)?.label ??
+                    formatValue(tick)}</text
+                >
+              {/each}
+              {#each plottedGroups as group, groupIndex}
+                {#if group.separatorAfter && plottedGroups[groupIndex + 1]}
+                  {@const separator =
+                    ((group.bars.at(-1)?.offset ?? 0) +
+                      band +
+                      (plottedGroups[groupIndex + 1].bars[0]?.offset ?? 0)) /
+                    2}
+                  <line
+                    class="group-separator"
+                    x1={horizontal ? -leftGutter : separator}
+                    x2={horizontal ? plotWidth : separator}
+                    y1={horizontal ? separator : 0}
+                    y2={horizontal ? separator : plotHeight}
+                  />
+                {/if}
+                {#if stacked}
+                  <defs>
+                    <clipPath id="{descriptionId}-stack-{groupIndex}">
+                      <rect
+                        x={horizontal
+                          ? valueScale(group.negative)
+                          : group.center - band / 2}
+                        y={horizontal
+                          ? group.center - band / 2
+                          : valueScale(group.positive)}
+                        width={horizontal
+                          ? valueScale(group.positive) -
+                            valueScale(group.negative)
+                          : band}
+                        height={horizontal
+                          ? band
+                          : valueScale(group.negative) -
+                            valueScale(group.positive)}
+                        rx={layout.cornerRadius}
+                      />
+                    </clipPath>
+                  </defs>
+                {/if}
+                {#each group.bars as bar, barIndex}
+                  {@const { center, visibleStart, visibleLength } = bar}
+                  <g
+                    role="button"
+                    tabindex="0"
+                    aria-label={bar.tooltip ??
+                      `${group.label ?? bar.label ?? ''} ${bar.series} ${formatValue(bar.value)}`}
+                    onclick={(event) =>
+                      hoverBar(
+                        { clientX: event.clientX, clientY: event.clientY },
+                        bar,
+                        group,
+                      )}
+                    onkeydown={(event) => {
+                      if (event.key === 'Escape') hideTooltip()
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault()
+                        const bounds =
+                          event.currentTarget.getBoundingClientRect()
+                        hoverBar(
+                          {
+                            clientX: bounds.x + bounds.width / 2,
+                            clientY: bounds.y + bounds.height / 2,
+                          },
+                          bar,
+                          group,
+                        )
+                      }
+                    }}
+                    onpointerenter={(event) => hoverBar(event, bar, group)}
+                    onpointermove={(event) => hoverBar(event, bar, group)}
+                    onpointerleave={(event) => {
+                      if (event.pointerType !== 'touch') hideTooltip()
+                    }}
+                    onpointercancel={hideTooltip}
                   >
-                    {#each lines as line, index}
-                      <tspan
-                        x={-tickLabelGap - barLabelGutter - negativeValueGutter}
-                        dy={`${index === 0 ? firstBaseline : chartLayout.labelLineHeightEm}em`}
-                        >{line}</tspan
-                      >
-                    {/each}
-                  </text>
-                {:else}
+                    <rect
+                      x={horizontal ? visibleStart : bar.offset}
+                      y={horizontal ? bar.offset : visibleStart}
+                      width={horizontal ? visibleLength : band}
+                      height={horizontal ? band : visibleLength}
+                      fill={seriesColor(bar.series)}
+                      opacity={isDimmed(bar) ? 0.5 : 1}
+                      clip-path={stacked
+                        ? `url(#${descriptionId}-stack-${groupIndex})`
+                        : undefined}
+                      rx={stacked ? undefined : layout.cornerRadius}
+                    />
+                    {#if !stacked && horizontal}
+                      {#if bar.label && categoryTickVisible(groupIndex, plottedGroups.length) && categoryTickVisible(barIndex, group.bars.length)}
+                        <text
+                          class="category"
+                          class:axis-focus-disabled={!(horizontal
+                            ? hoverFocusYAxis
+                            : hoverFocusXAxis)}
+                          class:axis-focused={hovered?.bar === bar}
+                          style:font-size={yAxisFontSize
+                            ? `${yAxisFontSize}px`
+                            : undefined}
+                          x={-tickLabelGap - negativeValueGutter}
+                          y={center}
+                          dy={`${layout.categoryBaselineEm}em`}
+                          text-anchor="end">{bar.label}</text
+                        >
+                      {/if}
+                    {:else if !stacked}
+                      {#if bar.label && showXAxis && categoryTickVisible(groupIndex, plottedGroups.length) && categoryTickVisible(barIndex, group.bars.length)}
+                        <text
+                          class="category bar-label"
+                          class:axis-focus-disabled={!hoverFocusXAxis}
+                          class:axis-focused={hovered?.bar === bar}
+                          style:font-size={xAxisFontSize
+                            ? `${xAxisFontSize}px`
+                            : undefined}
+                          x={center}
+                          y={categoryLabelY}
+                          text-anchor="middle">{bar.label}</text
+                        >
+                      {/if}
+                    {/if}
+                  </g>
+                {/each}
+                {#if stacked && showTotals && group.negative === 0}
                   <text
-                    class="category"
-                    class:axis-focus-disabled={!(horizontal
-                      ? hoverFocusYAxis
-                      : hoverFocusXAxis)}
-                    class:axis-focused={hovered?.labels === group.label}
-                    style:font-size={xAxisFontSize
-                      ? `${xAxisFontSize}px`
-                      : undefined}
-                    x={group.center}
-                    y={categoryLabelY +
-                      (hasBarLabels
-                        ? categoryFontSize + layout.groupLabelGap
-                        : 0)}
-                    text-anchor="middle">{group.label}</text
+                    class="value"
+                    x={horizontal
+                      ? valueScale(group.positive) + layout.outsideValueGap
+                      : group.center}
+                    y={horizontal
+                      ? group.center
+                      : valueScale(group.positive) - layout.outsideValueGap}
+                    text-anchor={horizontal ? 'start' : 'middle'}
+                    dominant-baseline={horizontal ? 'middle' : undefined}
+                    >{formatValue(group.positive)}</text
                   >
                 {/if}
-              {/if}
-            {/each}
-            {#if !horizontal || showXAxis}<line
-                class="baseline"
-                {...axisLine(baseline)}
-              />{/if}
-            {#each annotations as annotation, index}
-              {@const position = valueScale(annotation.value)}
-              {#if horizontal}
-                {@const lane = annotation.label
-                  ? annotations.slice(0, index).filter((item) => item.label)
-                      .length *
-                      layout.annotationStep +
-                    themeFontSize -
-                    topGutter
-                  : 0}
-                <AnnotationLine
-                  label={annotation.label}
-                  x1={position}
-                  x2={position}
-                  y1={lane}
-                  y2={plotHeight}
-                  alignEnd={position > plotWidth / 2}
-                />
-              {:else}
-                <AnnotationLine
-                  label={annotation.label}
-                  x1={0}
-                  x2={plotWidth}
-                  y1={position}
-                />
-              {/if}
-            {/each}
-            <g class="value-layer" pointer-events="none">
-              {#each plottedGroups as group}
-                {@const topBars =
-                  valueTopN === undefined
-                    ? undefined
-                    : [...group.bars]
-                        .sort((a, b) => b.value - a.value)
-                        .slice(0, valueTopN)}
-                {#each group.bars as bar}
-                  {@const showValue =
-                    showValues &&
-                    bar.value !== 0 &&
-                    ((topBars === undefined && !valueSeries.length) ||
-                      valueSeries.includes(bar.series) ||
-                      topBars?.includes(bar) ||
-                      hovered?.bar === bar ||
-                      hoveredSeries === bar.series)}
-                  {@const { center, visibleStart, visibleLength } = bar}
-                  {#each labelsFor(bar) as valueLabel}
-                    {@const position =
-                      valueLabel.position === 'stretch'
-                        ? !stacked
-                          ? 'center'
-                          : bar === group.bars.find((item) => item.value !== 0)
-                            ? 'left'
+                {#if group.label && (horizontal || showXAxis) && categoryTickVisible(groupIndex, plottedGroups.length)}
+                  {#if horizontal}
+                    {@const lines = group.label.split('\n')}
+                    {@const firstBaseline =
+                      layout.categoryBaselineEm -
+                      ((lines.length - 1) * chartLayout.labelLineHeightEm) / 2}
+                    <text
+                      class="category"
+                      class:emphasized={group.emphasized}
+                      class:axis-focus-disabled={!(horizontal
+                        ? hoverFocusYAxis
+                        : hoverFocusXAxis)}
+                      class:axis-focused={hovered?.labels === group.label}
+                      style:font-size={yAxisFontSize
+                        ? `${yAxisFontSize}px`
+                        : undefined}
+                      x={-tickLabelGap - barLabelGutter - negativeValueGutter}
+                      y={group.center}
+                      text-anchor="end"
+                    >
+                      {#each lines as line, index}
+                        <tspan
+                          x={-tickLabelGap -
+                            barLabelGutter -
+                            negativeValueGutter}
+                          dy={`${index === 0 ? firstBaseline : chartLayout.labelLineHeightEm}em`}
+                          >{line}</tspan
+                        >
+                      {/each}
+                    </text>
+                  {:else}
+                    <text
+                      class="category"
+                      class:axis-focus-disabled={!(horizontal
+                        ? hoverFocusYAxis
+                        : hoverFocusXAxis)}
+                      class:axis-focused={hovered?.labels === group.label}
+                      style:font-size={xAxisFontSize
+                        ? `${xAxisFontSize}px`
+                        : undefined}
+                      x={group.center}
+                      y={categoryLabelY +
+                        (hasBarLabels
+                          ? categoryFontSize + layout.groupLabelGap
+                          : 0)}
+                      text-anchor="middle">{group.label}</text
+                    >
+                  {/if}
+                {/if}
+              {/each}
+              {#if !horizontal || showXAxis}<line
+                  class="baseline"
+                  {...axisLine(baseline)}
+                />{/if}
+              {#each annotations as annotation, index}
+                {@const position = valueScale(annotation.value)}
+                {#if horizontal}
+                  {@const lane = annotation.label
+                    ? annotations.slice(0, index).filter((item) => item.label)
+                        .length *
+                        layout.annotationStep +
+                      themeFontSize -
+                      topGutter
+                    : 0}
+                  <AnnotationLine
+                    label={annotation.label}
+                    x1={position}
+                    x2={position}
+                    y1={lane}
+                    y2={plotHeight}
+                    alignEnd={position > plotWidth / 2}
+                  />
+                {:else}
+                  <AnnotationLine
+                    label={annotation.label}
+                    x1={0}
+                    x2={plotWidth}
+                    y1={position}
+                  />
+                {/if}
+              {/each}
+              <g class="value-layer" pointer-events="none">
+                {#each plottedGroups as group}
+                  {@const topBars =
+                    valueTopN === undefined
+                      ? undefined
+                      : [...group.bars]
+                          .sort((a, b) => b.value - a.value)
+                          .slice(0, valueTopN)}
+                  {#each group.bars as bar}
+                    {@const showValue =
+                      showValues &&
+                      bar.value !== 0 &&
+                      ((topBars === undefined && !valueSeries.length) ||
+                        valueSeries.includes(bar.series) ||
+                        topBars?.includes(bar) ||
+                        hovered?.bar === bar ||
+                        hoveredSeries === bar.series)}
+                    {@const { center, visibleStart, visibleLength } = bar}
+                    {#each labelsFor(bar) as valueLabel}
+                      {@const position =
+                        valueLabel.position === 'stretch'
+                          ? !stacked
+                            ? 'center'
                             : bar ===
-                                [...group.bars]
-                                  .reverse()
-                                  .find((item) => item.value !== 0)
-                              ? 'right'
-                              : 'center'
-                        : valueLabel.position}
-                    {@const fits =
-                      position === 'outside' ||
-                      ((horizontal ? visibleLength : band) >
-                        estimatedLabelWidth([valueLabel.text]) +
-                          layout.horizontalLabelInset &&
-                        (horizontal ? band : visibleLength) >
-                          layout.minValueHeight)}
-                    {#if showValue && valueLabel.text && fits}
-                      <text
-                        class="value"
-                        style:stroke-opacity={isDimmed(bar) ? 0 : 0.8}
-                        style:stroke={position === 'outside'
-                          ? undefined
-                          : seriesColor(bar.series)}
-                        use:contrastText={position === 'outside'
-                          ? undefined
-                          : seriesColor(bar.series)}
-                        opacity={isDimmed(bar) ? 0.15 : 1}
-                        x={horizontal
-                          ? position === 'outside'
-                            ? bar.end +
-                              Math.sign(bar.value) * layout.outsideValueGap
+                                group.bars.find((item) => item.value !== 0)
+                              ? 'left'
+                              : bar ===
+                                  [...group.bars]
+                                    .reverse()
+                                    .find((item) => item.value !== 0)
+                                ? 'right'
+                                : 'center'
+                          : valueLabel.position}
+                      {@const fits =
+                        position === 'outside' ||
+                        ((horizontal ? visibleLength : band) >
+                          estimatedLabelWidth([valueLabel.text]) +
+                            layout.horizontalLabelInset &&
+                          (horizontal ? band : visibleLength) >
+                            layout.minValueHeight)}
+                      {#if showValue && valueLabel.text && fits}
+                        <text
+                          class="value"
+                          style:stroke-opacity={isDimmed(bar) ? 0 : 0.8}
+                          style:stroke={position === 'outside'
+                            ? undefined
+                            : seriesColor(bar.series)}
+                          use:contrastText={position === 'outside'
+                            ? undefined
+                            : seriesColor(bar.series)}
+                          opacity={isDimmed(bar) ? 0.15 : 1}
+                          x={horizontal
+                            ? position === 'outside'
+                              ? bar.end +
+                                Math.sign(bar.value) * layout.outsideValueGap
+                              : position === 'left'
+                                ? visibleStart + layout.horizontalLabelInset
+                                : position === 'right'
+                                  ? visibleStart +
+                                    visibleLength -
+                                    layout.horizontalLabelInset
+                                  : (bar.start + bar.end) / 2
                             : position === 'left'
-                              ? visibleStart + layout.horizontalLabelInset
+                              ? bar.offset + layout.verticalLabelInset
                               : position === 'right'
-                                ? visibleStart +
-                                  visibleLength -
-                                  layout.horizontalLabelInset
-                                : (bar.start + bar.end) / 2
-                          : position === 'left'
-                            ? bar.offset + layout.verticalLabelInset
+                                ? bar.offset + band - layout.verticalLabelInset
+                                : center}
+                          y={horizontal
+                            ? center
+                            : position === 'outside'
+                              ? bar.end +
+                                (bar.value < 0
+                                  ? layout.negativeValueOffset
+                                  : -layout.outsideValueGap)
+                              : (bar.start + bar.end) / 2}
+                          text-anchor={position === 'left'
+                            ? 'start'
                             : position === 'right'
-                              ? bar.offset + band - layout.verticalLabelInset
-                              : center}
-                        y={horizontal
-                          ? center
-                          : position === 'outside'
-                            ? bar.end +
-                              (bar.value < 0
-                                ? layout.negativeValueOffset
-                                : -layout.outsideValueGap)
-                            : (bar.start + bar.end) / 2}
-                        text-anchor={position === 'left'
-                          ? 'start'
-                          : position === 'right'
-                            ? 'end'
-                            : horizontal && position === 'outside'
-                              ? bar.value < 0
-                                ? 'end'
-                                : 'start'
-                              : 'middle'}
-                        dominant-baseline={!horizontal && position === 'outside'
-                          ? undefined
-                          : 'middle'}>{valueLabel.text}</text
-                      >
-                    {/if}
+                              ? 'end'
+                              : horizontal && position === 'outside'
+                                ? bar.value < 0
+                                  ? 'end'
+                                  : 'start'
+                                : 'middle'}
+                          dominant-baseline={!horizontal &&
+                          position === 'outside'
+                            ? undefined
+                            : 'middle'}>{valueLabel.text}</text
+                        >
+                      {/if}
+                    {/each}
                   {/each}
                 {/each}
-              {/each}
+              </g>
             </g>
-          </g>
-        </svg>
-      {/if}
+          </svg>
+        {/if}
+      </div>
     </div>
     {#if showTooltip && hovered}
       <TooltipOverlay x={hovered.x} y={hovered.y} title={hovered.labels}>
@@ -924,10 +931,26 @@
     margin: 0;
     text-align: center;
   }
+  .plot-body {
+    display: flex;
+    align-items: center;
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+  }
+  .y-label {
+    flex-shrink: 0;
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    white-space: nowrap;
+    letter-spacing: 0.05em;
+  }
   .plot {
     position: relative;
     flex: 1 1 auto;
+    align-self: stretch;
     width: 100%;
+    min-width: 0;
     min-height: 0;
     aspect-ratio: var(--bar-chart-aspect-ratio, 4 / 3);
   }
