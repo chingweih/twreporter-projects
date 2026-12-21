@@ -63,6 +63,7 @@
     sortOrder = 'original',
     sortBy,
     orientation = defaults.orientation,
+    mobileOrientation = 'default',
     mode = defaults.mode,
     chartBackdrop = defaults.chartBackdrop,
     barGap = defaults.barGap,
@@ -95,6 +96,7 @@
   }: BarChartProps = $props()
 
   let width = $state(0)
+  let chartWidth = $state(0)
   let height = $state(0)
   let chartElement = $state<HTMLDivElement>()
   let measureContext = $state.raw<CanvasRenderingContext2D | null>(null)
@@ -175,7 +177,11 @@
     bar: BarChartBar
     rows: readonly BarChartBar[]
   }>()
-  const horizontal = $derived(orientation === 'horizontal')
+  const horizontal = $derived(
+    (useMobileTicks(chartWidth) && mobileOrientation !== 'default'
+      ? mobileOrientation
+      : orientation) === 'horizontal',
+  )
   const nonemptyGroups = $derived(groups.filter((group) => group.bars.length))
   const bars = $derived(nonemptyGroups.flatMap((group) => group.bars))
   const { items, color: seriesColor } = $derived(
@@ -520,6 +526,7 @@
     class:plain={!chartBackdrop}
     class:axis-hovered={hovered !== undefined}
     bind:this={chartElement}
+    bind:clientWidth={chartWidth}
   >
     {#if showLegend}
       <Legend

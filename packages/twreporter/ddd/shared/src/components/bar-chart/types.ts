@@ -92,6 +92,7 @@ export type BarChartProps = {
   label: string
   groups: readonly BarChartGroup[]
   orientation?: BarChartOrientation
+  mobileOrientation?: BarChartOrientation | 'default'
   mode?: BarChartMode
   chartBackdrop?: boolean
   barGap?: number
@@ -139,6 +140,10 @@ const config = baseChartSchema
     orientation: barChartOrientationSchema
       .default(defaults.orientation)
       .meta({ title: '方向' }),
+    mobileOrientation: z
+      .enum(['default', 'vertical', 'horizontal'])
+      .default('default')
+      .meta({ title: '手機版方向' }),
     barGap: barChartGapSchema.default(defaults.barGap),
     groupGap: barChartGroupGapSchema.default(defaults.groupGap),
     showValues: barChartShowValuesSchema.default(defaults.showValues),
@@ -163,6 +168,10 @@ export const barChartConfigSchema = defineEditor(config, {
       widget: 'radio',
       enumNames: { vertical: '直向', horizontal: '橫向' },
     },
+    mobileOrientation: {
+      widget: 'radio',
+      enumNames: { default: '跟隨預設', vertical: '直向', horizontal: '橫向' },
+    },
     mode: {
       widget: 'radio',
       enumNames: {
@@ -185,7 +194,12 @@ export const barChartConfigSchema = defineEditor(config, {
     ],
     style: {
       title: '長條樣式',
-      rows: ['orientation', 'mode', ['barGap', 'groupGap']],
+      rows: [
+        'orientation',
+        'mobileOrientation',
+        'mode',
+        ['barGap', 'groupGap'],
+      ],
     },
     labels: [['showValues', 'showTotals'], 'valuePosition', 'valueLabels'],
     axes: [
