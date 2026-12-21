@@ -25,15 +25,18 @@ export const barChartGroupGapSchema = z
   .meta({ title: '組間距（px）' })
 export const barChartValuePositionSchema = editorField(
   z
-    .enum(['left', 'center', 'outside', 'stretch'])
-    .optional()
+    .enum(['auto', 'left', 'center', 'right', 'outside', 'stretch'])
+    .default('auto')
     .meta({ title: '數值位置' }),
   {
+    widget: 'radio',
     enumNames: {
-      left: '靠左',
+      auto: '自動',
+      left: '左／上',
       center: '置中',
+      right: '右／下',
       outside: '外側',
-      stretch: '兩端對齊（中間置中）',
+      stretch: '兩端',
     },
     placeholder: '自動',
   },
@@ -102,7 +105,7 @@ export type BarChartProps = {
   valueSeries?: readonly string[]
   valueTopN?: number
   showTotals?: boolean
-  valuePosition?: 'left' | 'center' | 'outside' | 'stretch'
+  valuePosition?: 'auto' | 'left' | 'right' | 'center' | 'outside' | 'stretch'
   xAxisFontSize?: number
   yAxisFontSize?: number
   mobileXTickCount?: number
@@ -118,13 +121,20 @@ export type BarChartProps = {
 const valueLabelSchema = defineEditor(
   z.object({
     column: column.meta({ title: '資料欄位' }),
-    position: z.enum(['left', 'center', 'outside']).meta({ title: '位置' }),
+    position: z
+      .enum(['left', 'center', 'right', 'outside'])
+      .meta({ title: '位置' }),
   }),
   {
     fields: {
       position: {
         widget: 'radio',
-        enumNames: { left: '靠左', center: '置中', outside: '外側' },
+        enumNames: {
+          left: '左／上',
+          center: '置中',
+          right: '右／下',
+          outside: '外側',
+        },
       },
     },
   },

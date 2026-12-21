@@ -51,3 +51,5 @@
   name="Stacked horizontal"
   args={{ mode: 'stacked', orientation: 'horizontal' }}
 />
+<Story name="Vertical value top" args={{ valuePosition: 'left' }} />
+<Story name="Vertical value bottom" args={{ valuePosition: 'right' }} />

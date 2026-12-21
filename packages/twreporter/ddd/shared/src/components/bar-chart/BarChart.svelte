@@ -184,7 +184,11 @@
       : stackGroups,
   )
   const labelPosition = $derived(
-    valuePosition ?? (stacked ? 'center' : 'outside'),
+    !valuePosition || valuePosition === 'auto'
+      ? stacked
+        ? 'center'
+        : 'outside'
+      : valuePosition,
   )
   function labelsFor(bar: BarChartBar) {
     return (
@@ -933,7 +937,13 @@
                           estimatedLabelWidth([valueLabel.text]) +
                             layout.horizontalLabelInset &&
                           (horizontal ? band : visibleLength) >
-                            layout.minValueHeight)}
+                            (!horizontal &&
+                            (position === 'left' || position === 'right')
+                              ? Math.max(
+                                  layout.minValueHeight,
+                                  themeFontSize + 2 * layout.verticalLabelInset,
+                                )
+                              : layout.minValueHeight))}
                       {#if showValue && valueLabel.text && fits}
                         <text
                           class="value"
@@ -956,11 +966,7 @@
                                     visibleLength -
                                     layout.horizontalLabelInset
                                   : (bar.start + bar.end) / 2
-                            : position === 'left'
-                              ? bar.offset + layout.verticalLabelInset
-                              : position === 'right'
-                                ? bar.offset + band - layout.verticalLabelInset
-                                : center}
+                            : center}
                           y={horizontal
                             ? center
                             : position === 'outside'
@@ -968,10 +974,19 @@
                                 (bar.value < 0
                                   ? layout.negativeValueOffset
                                   : -layout.outsideValueGap)
-                              : (bar.start + bar.end) / 2}
-                          text-anchor={position === 'left'
+                              : position === 'left'
+                                ? visibleStart +
+                                  themeFontSize / 2 +
+                                  layout.verticalLabelInset
+                                : position === 'right'
+                                  ? visibleStart +
+                                    visibleLength -
+                                    themeFontSize / 2 -
+                                    layout.verticalLabelInset
+                                  : (bar.start + bar.end) / 2}
+                          text-anchor={horizontal && position === 'left'
                             ? 'start'
-                            : position === 'right'
+                            : horizontal && position === 'right'
                               ? 'end'
                               : horizontal && position === 'outside'
                                 ? bar.value < 0
