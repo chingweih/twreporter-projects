@@ -33,9 +33,9 @@ export const barChartValuePositionSchema = editorField(
     widget: 'radio',
     enumNames: {
       auto: '自動',
-      left: '左／上',
+      left: '左／下',
       center: '置中',
-      right: '右／下',
+      right: '右／上',
       outside: '外側',
       stretch: '兩端',
     },
@@ -133,9 +133,9 @@ const valueLabelSchema = defineEditor(
       position: {
         widget: 'radio',
         enumNames: {
-          left: '左／上',
+          left: '左／下',
           center: '置中',
-          right: '右／下',
+          right: '右／上',
           outside: '外側',
         },
       },

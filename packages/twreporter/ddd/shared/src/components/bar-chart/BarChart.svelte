@@ -1017,11 +1017,11 @@
                                 (bar.value < 0
                                   ? layout.negativeValueOffset
                                   : -layout.outsideValueGap)
-                              : position === 'left'
+                              : position === 'right'
                                 ? visibleStart +
                                   themeFontSize / 2 +
                                   layout.verticalLabelInset
-                                : position === 'right'
+                                : position === 'left'
                                   ? visibleStart +
                                     visibleLength -
                                     themeFontSize / 2 -
