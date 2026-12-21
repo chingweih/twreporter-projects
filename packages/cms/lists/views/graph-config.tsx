@@ -69,6 +69,7 @@ const formStyles = css({
       },
       '& > svg': { height: 16, width: 16, transform: 'rotate(-90deg)' },
     },
+    '&:not([open]) > summary > span': { opacity: 0.5 },
     '&[open] > summary > svg': { transform: 'none' },
   },
   '& .config-fields': {

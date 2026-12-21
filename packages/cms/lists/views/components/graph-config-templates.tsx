@@ -145,7 +145,7 @@ function ObjectFieldTemplate(props: ObjectFieldTemplateProps) {
     return (
       <details className="config-group" key={title} open={index === 0}>
         <summary>
-          {title}
+          <span>{title}</span>
           <Icon src={chevronDownIcon} />
         </summary>
         <div className="config-fields">{controls}</div>
