@@ -6,7 +6,6 @@
     numericCell,
     requiredCell,
     rowTooltipContent,
-    tooltipRowColumns,
     type CSVData,
   } from '../../utils/graphic/fetchers.ts'
   import ChartGraphic from '../../components/chart/ChartGraphic.svelte'
@@ -31,7 +30,8 @@
       legendStyleColumn,
       labelColumn,
       tooltipTemplate,
-      tooltipRows,
+      tooltipLeftText,
+      tooltipRightText,
       valueColumn,
       valueScale,
       yMin,
@@ -46,7 +46,6 @@
       legendStyleColumn ?? '',
       labelColumn ?? '',
       valueColumn,
-      ...tooltipRowColumns(tooltipRows),
     ])
     if (yMin !== undefined && yMax !== undefined && yMin >= yMax)
       throw new Error('數值軸最大值須大於最小值。')
@@ -73,7 +72,11 @@
           ? requiredCell(row, legendStyleColumn, index)
           : undefined,
         label: labelColumn ? row[labelColumn].trim() || undefined : undefined,
-        ...rowTooltipContent(row, { tooltipTemplate, tooltipRows }),
+        ...rowTooltipContent(row, {
+          tooltipTemplate,
+          tooltipLeftText,
+          tooltipRightText,
+        }),
         value,
       }
     })

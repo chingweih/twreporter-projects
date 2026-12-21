@@ -6,7 +6,6 @@
     numericCell,
     requiredCell,
     rowTooltipContent,
-    tooltipRowColumns,
     type CSVData,
   } from '../../utils/graphic/fetchers.ts'
   import ChartGraphic from '../../components/chart/ChartGraphic.svelte'
@@ -28,21 +27,21 @@
       xColumn,
       valueColumn,
       tooltipTemplate,
-      tooltipRows,
+      tooltipLeftText,
+      tooltipRightText,
     }: LineChartConfig,
   ) {
-    requireCsvColumns(csv, [
-      seriesColumn ?? '',
-      xColumn,
-      valueColumn,
-      ...tooltipRowColumns(tooltipRows),
-    ])
+    requireCsvColumns(csv, [seriesColumn ?? '', xColumn, valueColumn])
     return csv.rows.map((row, index) => ({
       series: seriesColumn
         ? requiredCell(row, seriesColumn, index)
         : valueColumn,
       x: numericCell(row, xColumn, index),
-      ...rowTooltipContent(row, { tooltipTemplate, tooltipRows }),
+      ...rowTooltipContent(row, {
+        tooltipTemplate,
+        tooltipLeftText,
+        tooltipRightText,
+      }),
       value: row[valueColumn].trim()
         ? numericCell(row, valueColumn, index)
         : null,

@@ -71,36 +71,10 @@ export const optionalColumn = editorField(z.string().trim().optional(), {
   column: true,
 })
 export const groupColumn = optionalColumn.meta({ title: '分組' })
-const tooltipRowSchema = defineEditor(
-  z.object({
-    leftColumn: optionalColumn.meta({ title: '左側欄位' }),
-    rightColumn: optionalColumn.meta({ title: '右側欄位' }),
-    leftText: z.string().optional().meta({
-      title: '左側自訂文字',
-      description: '可用 {{欄位名稱}} 帶入資料。',
-    }),
-    rightText: z.string().optional().meta({
-      title: '右側自訂文字',
-      description: '可用 {{欄位名稱}} 帶入資料。',
-    }),
-  }),
-  {
-    layout: 'pair',
-    fields: {
-      leftColumn: { widget: 'hidden' },
-      rightColumn: { widget: 'hidden' },
-    },
-  },
-)
-export type TooltipRowConfig = z.infer<typeof tooltipRowSchema>
 export type TooltipRow = { label: string; value?: string }
-export const tooltipRowsSchema = editorField(
-  z.array(tooltipRowSchema).optional().meta({
-    title: 'Tooltip 資料列',
-    description: '每列可設定左右文字，也可只填其中一側。',
-  }),
-  { titleKey: 'leftText' },
-)
+const tooltipSideText = z.string().optional().meta({
+  description: '可用 {{欄位名稱}} 帶入資料。',
+})
 export const valueColumn = column
   .default(chartDefaults.valueColumn)
   .meta({ title: '數值' })
@@ -129,7 +103,8 @@ export const baseChartSchema = createShellConfigSchema(chartDefaults).extend({
     .meta({ title: '系列配色' }),
   chartBackdrop: chartBackdropSchema.default(chartDefaults.chartBackdrop),
   tooltipTemplate: tooltipTemplateSchema,
-  tooltipRows: tooltipRowsSchema,
+  tooltipLeftText: tooltipSideText.meta({ title: '左側自訂文字' }),
+  tooltipRightText: tooltipSideText.meta({ title: '右側自訂文字' }),
   hoverFocusXAxis: z
     .boolean()
     .default(chartDefaults.hoverFocusXAxis)
@@ -262,7 +237,7 @@ export function interaction<Key extends string>(
       ['hoverFocusXAxis', 'hoverFocusYAxis'],
       ...rows,
       'tooltipTemplate',
-      'tooltipRows',
+      ['tooltipLeftText', 'tooltipRightText'],
     ],
   } as const
 }

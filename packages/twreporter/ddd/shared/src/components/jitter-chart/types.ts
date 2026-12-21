@@ -82,7 +82,8 @@ const config = createChartConfigSchema(
 export const jitterChartConfigSchema = defineEditor(config, {
   fields: {
     tooltipTemplate: tooltipField,
-    tooltipRows: tooltipField,
+    tooltipLeftText: tooltipField,
+    tooltipRightText: tooltipField,
     seriesColumn: { placeholder: '依類別' },
     legendStyleColumn: { placeholder: '全用實心圓' },
     seriesColors: {
