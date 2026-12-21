@@ -42,6 +42,7 @@ export const scatterChartConfigSchema = defineEditor(config, {
       },
     },
     tooltipTemplate: tooltipField,
+    tooltipRows: tooltipField,
     tooltipXLabel: tooltipField,
     tooltipYLabel: tooltipField,
     tooltipSwatch: tooltipField,

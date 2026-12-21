@@ -232,16 +232,20 @@
     boundary={chart}
   >
     <TooltipRows
-      rows={hovered.tooltip
-        ? [{ label: hovered.tooltip }]
-        : [
+      entries={[
+        {
+          tooltip: hovered.tooltip,
+          tooltipRows: hovered.tooltipRows,
+          fallbackRows: [
             {
               label: pointLabel(hovered),
               color: color(seriesOf(hovered)),
               symbol: styleOf(hovered.styleSeries),
               value: formatNumber(hovered.value) + valueSuffix,
             },
-          ]}
+          ],
+        },
+      ]}
     />
   </TooltipOverlay>
 {/if}

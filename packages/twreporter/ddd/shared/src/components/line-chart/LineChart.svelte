@@ -17,7 +17,7 @@
   import { max } from 'd3-array'
   import { scaleLinear } from 'd3-scale'
   import AnnotationLine from '../chart/AnnotationLine.svelte'
-  import type { AnnotationLineConfig } from '../chart/config.ts'
+  import type { AnnotationLineConfig, TooltipRow } from '../chart/config.ts'
   import Legend from '../chart/Legend.svelte'
   import TooltipOverlay, {
     type TooltipPosition,
@@ -47,6 +47,7 @@
     value: number | null
     valueLabel?: string
     tooltip?: string
+    tooltipRows?: readonly TooltipRow[]
   }
   type PlottedPoint = LinePoint & { value: number }
 
@@ -553,7 +554,7 @@
                 </g>
                 {#each lineSegmentStyle && segment.length > 1 ? segment
                       .slice(1)
-                      .map( (point, index) => [segment[index], point], ) : [segment] as part}
+                      .map( (point, index) => [segment[index], point] ) : [segment] as part}
                   {@const style = lineSegmentStyle?.(
                     group.label,
                     part[0].x,
@@ -695,19 +696,25 @@
   {@const pointX = hovered.x}
   <TooltipOverlay {...hovered.position} boundary={chart} title={formatX(pointX)}
     ><TooltipRows
-      rows={(hovered.rows ?? [hovered]).map((row) => {
+      entries={(hovered.rows ?? [hovered]).map((row) => {
         const color = seriesColor(row.series)
-        if (row.tooltip) return { label: row.tooltip, color }
         const name = tooltipLabel
           ? tooltipLabel(row.series, pointX)
           : row.series
         return {
-          label:
-            tooltipLabelTemplate && name
-              ? textReplace(tooltipLabelTemplate, { name })
-              : (name ?? row.series),
-          value: showTooltipValue ? labelFor(row) : undefined,
+          tooltip: row.tooltip,
+          tooltipRows: row.tooltipRows,
           color,
+          fallbackRows: [
+            {
+              label:
+                tooltipLabelTemplate && name
+                  ? textReplace(tooltipLabelTemplate, { name })
+                  : (name ?? row.series),
+              value: showTooltipValue ? labelFor(row) : undefined,
+              color,
+            },
+          ],
         }
       })}
     /></TooltipOverlay

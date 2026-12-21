@@ -61,6 +61,58 @@ export function rowTooltip(row: CSVData['rows'][number], template?: string) {
   return template ? textReplace(template, row) || undefined : undefined
 }
 
+export function tooltipRowColumns(
+  rows?: readonly { leftColumn?: string; rightColumn?: string }[],
+) {
+  return (
+    rows?.flatMap(({ leftColumn, rightColumn }) => [
+      leftColumn ?? '',
+      rightColumn ?? '',
+    ]) ?? []
+  )
+}
+
+export function rowTooltipRows(
+  row: CSVData['rows'][number],
+  rows?: readonly {
+    leftColumn?: string
+    rightColumn?: string
+    leftText?: string
+    rightText?: string
+  }[],
+) {
+  const selected = rows?.filter(
+    ({ leftColumn, rightColumn, leftText, rightText }) =>
+      leftColumn || rightColumn || leftText?.trim() || rightText?.trim(),
+  )
+  if (!selected?.length) return undefined
+  return selected.map(({ leftColumn, rightColumn, leftText, rightText }) => ({
+    label: leftText?.trim()
+      ? textReplace(leftText, row)
+      : leftColumn
+        ? row[leftColumn]
+        : '',
+    value: rightText?.trim()
+      ? textReplace(rightText, row)
+      : rightColumn
+        ? row[rightColumn]
+        : undefined,
+  }))
+}
+
+export function rowTooltipContent(
+  row: CSVData['rows'][number],
+  options: {
+    tooltipTemplate?: string
+    tooltipRows?: Parameters<typeof rowTooltipRows>[1]
+  },
+) {
+  return {
+    tooltip: rowTooltip(row, options.tooltipTemplate),
+    tooltipRows: rowTooltipRows(row, options.tooltipRows),
+  }
+}
+
 export function requireCsvColumns(csv: CSVData, columns: string[]): void {
   const missing = [
     ...new Set(

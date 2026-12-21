@@ -1058,13 +1058,18 @@
         title={hovered.labels.replace(/\r\n|\r|\n/g, '')}
       >
         <TooltipRows
-          rows={hovered.rows.map((item) => ({
-            label: (
-              item.tooltip ??
-              [item.label, item.series].filter(Boolean).join(' · ')
-            ).replace(/\r\n|\r|\n/g, ''),
-            value: item.tooltip ? undefined : formatValue(item.value),
+          removeLineBreaks
+          entries={hovered.rows.map((item) => ({
+            tooltip: item.tooltip,
+            tooltipRows: item.tooltipRows,
             color: seriesColor(item.series),
+            fallbackRows: [
+              {
+                label: [item.label, item.series].filter(Boolean).join(' · '),
+                value: formatValue(item.value),
+                color: seriesColor(item.series),
+              },
+            ],
           }))}
         />
       </TooltipOverlay>

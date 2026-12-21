@@ -2,7 +2,8 @@ import {
   numericCell,
   requiredCell,
   requireCsvColumns,
-  rowTooltip,
+  rowTooltipContent,
+  tooltipRowColumns,
   type CSVData,
 } from '../../utils/graphic/fetchers.ts'
 import type {
@@ -19,6 +20,7 @@ export function parseBarChartCsv(
     groupColumn,
     labelColumn,
     tooltipTemplate,
+    tooltipRows,
     valueLabels,
     totalLabelColumn,
     mode,
@@ -29,6 +31,7 @@ export function parseBarChartCsv(
     | 'groupColumn'
     | 'labelColumn'
     | 'tooltipTemplate'
+    | 'tooltipRows'
     | 'valueLabels'
     | 'totalLabelColumn'
     | 'mode'
@@ -40,6 +43,7 @@ export function parseBarChartCsv(
     groupColumn ?? '',
     labelColumn ?? '',
     totalLabelColumn ?? '',
+    ...tooltipRowColumns(tooltipRows),
     ...(valueLabels ?? []).map((label) => label.column),
   ])
 
@@ -66,7 +70,7 @@ export function parseBarChartCsv(
       value,
       label: label || undefined,
       totalLabel: totalLabel || undefined,
-      tooltip: rowTooltip(row, tooltipTemplate),
+      ...rowTooltipContent(row, { tooltipTemplate, tooltipRows }),
       ...(valueLabels?.length
         ? {
             valueLabels: valueLabels.map(({ column, position }) => ({

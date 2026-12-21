@@ -4,6 +4,7 @@ import { barChartDefaults as defaults } from '../chart/defaults.ts'
 import {
   annotations,
   type AnnotationLineConfig,
+  type TooltipRow,
   baseChartSchema,
   chartGroups,
   column,
@@ -64,6 +65,7 @@ export type BarChartBar = {
   axisValue?: number
   series: string
   tooltip?: string
+  tooltipRows?: readonly TooltipRow[]
   totalLabel?: string
   value: number
   valueLabel?: string

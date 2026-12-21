@@ -1,22 +1,50 @@
 <script lang="ts">
   import ChartSwatch from './ChartSwatch.svelte'
-  import type { PointStyle } from './config.ts'
+  import type { PointStyle, TooltipRow } from './config.ts'
+
+  type DisplayRow = TooltipRow & { color?: string; symbol?: PointStyle }
+  type Entry = {
+    tooltip?: string
+    tooltipRows?: readonly TooltipRow[]
+    fallbackRows: readonly DisplayRow[]
+    color?: string
+  }
 
   const {
-    rows,
+    rows = [],
+    entries,
+    removeLineBreaks = false,
   }: {
-    rows: readonly {
-      label: string
-      value?: string
-      color?: string
-      symbol?: PointStyle
-    }[]
+    rows?: readonly DisplayRow[]
+    entries?: readonly Entry[]
+    removeLineBreaks?: boolean
   } = $props()
-  const hasValues = $derived(rows.some((row) => row.value !== undefined))
+  const displayRows = $derived.by(() => {
+    const resolved: readonly DisplayRow[] = entries
+      ? entries.flatMap((entry) =>
+          entry.tooltip || entry.tooltipRows?.length
+            ? [
+                ...(entry.tooltip
+                  ? [{ label: entry.tooltip, color: entry.color }]
+                  : []),
+                ...(entry.tooltipRows ?? []),
+              ]
+            : entry.fallbackRows,
+        )
+      : rows
+    return removeLineBreaks
+      ? resolved.map((row) => ({
+          ...row,
+          label: row.label.replace(/\r\n|\r|\n/g, ''),
+          value: row.value?.replace(/\r\n|\r|\n/g, ''),
+        }))
+      : resolved
+  })
+  const hasValues = $derived(displayRows.some((row) => row.value !== undefined))
 </script>
 
 <div class="tooltip-rows" class:with-values={hasValues}>
-  {#each rows as row}
+  {#each displayRows as row}
     <div class="legend">
       {#if row.color}
         <ChartSwatch color={row.color} symbol={row.symbol} />
@@ -60,5 +88,7 @@
     border-left: 1px solid var(--neutral-gray-200, #ddd);
     text-align: right;
     font-variant-numeric: tabular-nums;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 </style>

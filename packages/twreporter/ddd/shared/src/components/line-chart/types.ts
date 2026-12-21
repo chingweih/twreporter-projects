@@ -85,6 +85,7 @@ export const lineChartConfigSchema = defineEditor(config, {
       },
     },
     tooltipTemplate: tooltipField,
+    tooltipRows: tooltipField,
     gapDasharray: { showWhen: { connectGaps: true } },
     xTickCount: { showWhen: { showAllXTicks: false } },
     showTooltipValue: tooltipField,

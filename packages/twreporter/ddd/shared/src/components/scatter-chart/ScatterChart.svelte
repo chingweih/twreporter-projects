@@ -41,6 +41,7 @@
     y: number
     label?: string
     tooltip?: string
+    tooltipRows?: readonly import('../chart/config.ts').TooltipRow[]
   }
   let {
     label,
@@ -322,9 +323,11 @@
     boundary={chart}
   >
     <TooltipRows
-      rows={hovered.tooltip
-        ? [{ label: hovered.tooltip }]
-        : [
+      entries={[
+        {
+          tooltip: hovered.tooltip,
+          tooltipRows: hovered.tooltipRows,
+          fallbackRows: [
             {
               label: tooltipXLabel ?? xLabel ?? 'X',
               value: formatX(hovered.x),
@@ -334,7 +337,9 @@
               value: formatY(hovered.y),
               color: tooltipSwatch ? color(hovered.series) : undefined,
             },
-          ]}
+          ],
+        },
+      ]}
     />
   </TooltipOverlay>{/if}
 
