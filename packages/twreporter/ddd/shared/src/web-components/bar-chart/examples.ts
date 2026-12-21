@@ -109,3 +109,29 @@ export const stackedVertical = {
   ...stackedHorizontal,
   config: { ...stackedHorizontal.config, orientation: 'vertical' },
 } satisfies Example
+
+export const groupedStacked = {
+  src: Papa.unparse([
+    { group: '偵審自白減刑', label: '台籍', series: '獲減刑', value: 28 },
+    { group: '偵審自白減刑', label: '台籍', series: '未適用', value: 17 },
+    { group: '偵審自白減刑', label: '外籍', series: '獲減刑', value: 40 },
+    { group: '偵審自白減刑', label: '外籍', series: '未適用', value: 64 },
+    { group: '供出上游且查獲', label: '台籍', series: '獲減刑', value: 6 },
+    { group: '供出上游且查獲', label: '台籍', series: '未適用', value: 39 },
+    { group: '供出上游且查獲', label: '外籍', series: '獲減刑', value: 0 },
+    { group: '供出上游且查獲', label: '外籍', series: '未適用', value: 104 },
+  ]),
+  config: {
+    title: '減刑人數與比例',
+    mode: 'stacked-percent',
+    orientation: 'horizontal',
+    groupColumn: 'group',
+    labelColumn: 'label',
+    groupGap: 32,
+    showTotals: false,
+    seriesColors: [
+      { series: '獲減刑', color: '#e43438' },
+      { series: '未適用', color: '#dedede' },
+    ],
+  },
+} satisfies Example

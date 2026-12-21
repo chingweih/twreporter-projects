@@ -180,7 +180,6 @@ export const barChartConfigSchema = defineEditor(config, {
         'stacked-percent': '百分比堆疊',
       },
     },
-    groupGap: { showWhen: { mode: 'grouped' } },
     showTotals: { showWhen: { mode: ['stacked', 'stacked-percent'] } },
     valuePosition: { showWhen: { showValues: true } },
     valueLabels: { showWhen: { showValues: true }, titleKey: 'column' },

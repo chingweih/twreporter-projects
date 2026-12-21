@@ -137,9 +137,38 @@
     )
   })
   const stacked = $derived(mode !== 'grouped')
+  const groupedStacks = $derived(
+    stacked &&
+      sourceGroups.some((group) => group.bars.some((bar) => bar.label)),
+  )
+  const stackGroups = $derived.by(() => {
+    if (!groupedStacks)
+      return sourceGroups.map((group, outerIndex) => ({
+        ...group,
+        outerIndex,
+        stackLabel: undefined as string | undefined,
+      }))
+    return sourceGroups.flatMap((group, outerIndex) => {
+      const stacks = new Map<string, BarChartBar[]>()
+      for (const bar of group.bars) {
+        const key = bar.label ?? ''
+        const existing = stacks.get(key)
+        if (existing) existing.push(bar)
+        else stacks.set(key, [bar])
+      }
+      return [...stacks].map(([stackLabel, bars], index) => ({
+        ...group,
+        bars,
+        outerIndex,
+        stackLabel: stackLabel || undefined,
+        gapAfter: index === stacks.size - 1 ? group.gapAfter : undefined,
+        separatorAfter: index === stacks.size - 1 && group.separatorAfter,
+      }))
+    })
+  })
   const groups = $derived(
     mode === 'stacked-percent'
-      ? sourceGroups.map((group) => {
+      ? stackGroups.map((group) => {
           const total = group.bars.reduce(
             (sum, bar) => sum + Math.abs(bar.value),
             0,
@@ -152,7 +181,7 @@
             })),
           }
         })
-      : sourceGroups,
+      : stackGroups,
   )
   const labelPosition = $derived(
     valuePosition ?? (stacked ? 'center' : 'outside'),
@@ -193,9 +222,19 @@
   )
   const hasGroupLabels = $derived(nonemptyGroups.some((group) => group.label))
   const barLabels = $derived(bars.map((bar) => bar.label ?? ''))
-  const hasBarLabels = $derived(!stacked && barLabels.some(Boolean))
+  const hasBarLabels = $derived(
+    (!stacked || groupedStacks) && barLabels.some(Boolean),
+  )
   const gapWidth = $derived(
-    (stacked ? 0 : groupGap * Math.max(0, nonemptyGroups.length - 1)) +
+    (stacked
+      ? groupedStacks
+        ? groupGap *
+          Math.max(
+            0,
+            new Set(nonemptyGroups.map((group) => group.outerIndex)).size - 1,
+          )
+        : 0
+      : groupGap * Math.max(0, nonemptyGroups.length - 1)) +
       nonemptyGroups
         .slice(0, -1)
         .reduce((sum, group) => sum + (group.gapAfter ?? 0), 0),
@@ -439,8 +478,16 @@
         (stacked ? 0 : ((plottedBars.length - 1) * categoryScale.step()) / 2) +
         band / 2
       extraGap += group.gapAfter ?? 0
+      if (
+        groupedStacks &&
+        nonemptyGroups[groupIndex + 1]?.outerIndex !== undefined &&
+        nonemptyGroups[groupIndex + 1].outerIndex !== group.outerIndex
+      )
+        extraGap += groupGap
       return {
         label: group.label,
+        stackLabel: group.stackLabel,
+        outerIndex: group.outerIndex,
         emphasized: group.emphasized,
         separatorAfter: group.separatorAfter,
         center,
@@ -739,7 +786,34 @@
                     >{formatValue(group.positive)}</text
                   >
                 {/if}
-                {#if group.label && (horizontal || showXAxis) && categoryTickVisible(groupIndex, plottedGroups.length)}
+                {#if groupedStacks && group.stackLabel && (horizontal || showXAxis) && categoryTickVisible(groupIndex, plottedGroups.length)}
+                  <text
+                    class="category"
+                    style:font-size={(
+                      horizontal ? yAxisFontSize : xAxisFontSize
+                    )
+                      ? `${horizontal ? yAxisFontSize : xAxisFontSize}px`
+                      : undefined}
+                    x={horizontal
+                      ? -tickLabelGap - negativeValueGutter
+                      : group.center}
+                    y={horizontal ? group.center : categoryLabelY}
+                    dy={horizontal
+                      ? `${layout.categoryBaselineEm}em`
+                      : undefined}
+                    text-anchor={horizontal ? 'end' : 'middle'}
+                    >{group.stackLabel}</text
+                  >
+                {/if}
+                {#if group.label && (horizontal || showXAxis) && (!groupedStacks || groupIndex === 0 || plottedGroups[groupIndex - 1].outerIndex !== group.outerIndex) && categoryTickVisible(groupIndex, plottedGroups.length)}
+                  {@const groupCenter = groupedStacks
+                    ? (group.center +
+                        ([...plottedGroups]
+                          .reverse()
+                          .find((item) => item.outerIndex === group.outerIndex)
+                          ?.center ?? group.center)) /
+                      2
+                    : group.center}
                   {#if horizontal}
                     {@const lines = group.label.split('\n')}
                     {@const firstBaseline =
@@ -756,7 +830,7 @@
                         ? `${yAxisFontSize}px`
                         : undefined}
                       x={-tickLabelGap - barLabelGutter - negativeValueGutter}
-                      y={group.center}
+                      y={groupCenter}
                       text-anchor="end"
                     >
                       {#each lines as line, index}
@@ -779,7 +853,7 @@
                       style:font-size={xAxisFontSize
                         ? `${xAxisFontSize}px`
                         : undefined}
-                      x={group.center}
+                      x={groupCenter}
                       y={categoryLabelY +
                         (hasBarLabels
                           ? categoryFontSize + layout.groupLabelGap
