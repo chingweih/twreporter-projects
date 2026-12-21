@@ -26,7 +26,6 @@
     groupLabelGap: 6,
     negativeLabelMinOffset: 38,
     topPadding: 24,
-    categoryAxisPadding: 24,
     estimatedCharWidth: 8.5,
     glyphPadding: 4,
     horizontalLabelInset: 8,
@@ -291,7 +290,22 @@
   )
   const bottomGutter = $derived.by(() => {
     if (!showXAxis) return 0
-    if (!horizontal) return 2 * categoryFontSize + layout.categoryAxisPadding
+    if (!horizontal) {
+      const labelBaseline = Math.max(
+        minValue < 0 ? layout.negativeLabelMinOffset : 0,
+        categoryFontSize + layout.categoryPadding,
+      )
+      const secondRow =
+        hasBarLabels && hasGroupLabels
+          ? categoryFontSize + layout.groupLabelGap
+          : 0
+      return (
+        labelBaseline +
+        secondRow +
+        Math.ceil(categoryFontSize * 0.35) +
+        layout.categoryPadding
+      )
+    }
     return xAxisPosition === 'top' ? 0 : valueAxisHeight
   })
   const plotWidth = $derived(Math.max(0, width - leftGutter - rightGutter))
