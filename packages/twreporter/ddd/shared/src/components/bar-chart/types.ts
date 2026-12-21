@@ -161,7 +161,7 @@ const config = baseChartSchema
     showTotals: barChartShowTotalsSchema.default(defaults.showTotals),
     totalLabelColumn: optionalColumn.meta({
       title: '堆疊總值資料欄位',
-      description: '選填；同一長條的資料列請填入相同總值，留空則顯示計算結果。',
+      description: '選填；同一長條的資料列請填入相同總值，留空則加總原始數值。',
     }),
     valuePosition: barChartValuePositionSchema,
     valueLabels: z.array(valueLabelSchema).max(2).optional().meta({

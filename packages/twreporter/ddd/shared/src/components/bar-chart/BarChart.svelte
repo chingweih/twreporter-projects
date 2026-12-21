@@ -167,21 +167,22 @@
     })
   })
   const groups = $derived(
-    mode === 'stacked-percent'
-      ? stackGroups.map((group) => {
-          const total = group.bars.reduce(
-            (sum, bar) => sum + Math.abs(bar.value),
-            0,
-          )
-          return {
-            ...group,
-            bars: group.bars.map((bar) => ({
-              ...bar,
-              value: total ? (bar.value / total) * 100 : 0,
-            })),
-          }
-        })
-      : stackGroups,
+    stackGroups.map((group) => {
+      const rawTotal = group.bars.reduce((sum, bar) => sum + bar.value, 0)
+      if (mode !== 'stacked-percent') return { ...group, rawTotal }
+      const total = group.bars.reduce(
+        (sum, bar) => sum + Math.abs(bar.value),
+        0,
+      )
+      return {
+        ...group,
+        rawTotal,
+        bars: group.bars.map((bar) => ({
+          ...bar,
+          value: total ? (bar.value / total) * 100 : 0,
+        })),
+      }
+    }),
   )
   const labelPosition = $derived(
     !valuePosition || valuePosition === 'auto'
@@ -329,7 +330,16 @@
               .filter((value) => value >= 0)
               .map((value) => formatValue(value)),
             ...(stacked && showTotals
-              ? bars.flatMap((bar) => (bar.totalLabel ? [bar.totalLabel] : []))
+              ? [
+                  ...bars.flatMap((bar) =>
+                    bar.totalLabel ? [bar.totalLabel] : [],
+                  ),
+                  ...(mode === 'stacked-percent'
+                    ? nonemptyGroups.map((group) =>
+                        formatNumber(group.rawTotal),
+                      )
+                    : []),
+                ]
               : []),
             ...bars.flatMap((bar) =>
               labelsFor(bar)
@@ -502,6 +512,7 @@
         positive,
         negative,
         totalLabel: group.bars.find((bar) => bar.totalLabel)?.totalLabel,
+        rawTotal: group.rawTotal,
       }
     })
   })
@@ -791,7 +802,10 @@
                       : valueScale(group.positive) - layout.outsideValueGap}
                     text-anchor={horizontal ? 'start' : 'middle'}
                     dominant-baseline={horizontal ? 'middle' : undefined}
-                    >{group.totalLabel ?? formatValue(group.positive)}</text
+                    >{group.totalLabel ??
+                      (mode === 'stacked-percent'
+                        ? formatNumber(group.rawTotal)
+                        : formatValue(group.positive))}</text
                   >
                 {/if}
                 {#if groupedStacks && group.stackLabel && (horizontal || showXAxis) && categoryTickVisible(groupIndex, plottedGroups.length)}
