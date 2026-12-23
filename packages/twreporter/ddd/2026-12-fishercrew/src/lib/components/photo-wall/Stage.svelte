@@ -312,7 +312,7 @@
 
   .tile {
     height: var(--tile);
-    background: var(--texture, none) center / auto 100% repeat-x;
+    background: var(--texture, none) center / cover no-repeat;
 
     &:nth-child(even) {
       transform: scaleY(-1);
