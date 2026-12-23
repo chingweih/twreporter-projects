@@ -7,7 +7,7 @@
   import { SvelteMap } from 'svelte/reactivity'
   import Controls from './Controls.svelte'
   import StageText from './StageText.svelte'
-  import type { PhotoWallConfig } from './types.ts'
+  import type { PhotoWallConfig, Layer } from './types.ts'
 
   const {
     config,
@@ -30,21 +30,69 @@
       ? (config.mobileHeight ?? config.desktopHeight)
       : config.desktopHeight,
   )
-  const masks = new SvelteMap<string, ImageMask & { aspectRatio: number }>()
-  const items = $derived([...config.images, ...config.texts])
+  // Configs without reference widths use the original fixed-height layout with text wrapping.
+  const referenceWidth = $derived(
+    mobile ? config.mobileWidth : config.desktopWidth,
+  )
+  const designWidth = $derived(referenceWidth ?? stageWidth)
+  const scale = $derived(
+    referenceWidth
+      ? Math.min(
+          stageWidth,
+          mobile ? breakpoints.largeMobile : referenceWidth,
+        ) / referenceWidth
+      : 1,
+  )
+  const canvasWidth = $derived(designWidth * scale)
+  const offset = $derived((stageWidth - canvasWidth) / 2)
+  const photos = new SvelteMap<
+    string,
+    { mask?: ImageMask; aspectRatio: number }
+  >()
+  const tablet = $derived(
+    !mobile && referenceWidth && stageWidth < breakpoints.desktop,
+  )
+  const items: Layer[] = $derived([...config.images, ...config.texts])
+
   const layers = $derived(
     items.map((item) => {
-      const position = mobile ? (item.mobile ?? item.desktop) : item.desktop
-      const mask = 'src' in item ? masks.get(item.src) : undefined
+      const tabletPosition =
+        tablet && 'content' in item ? item.tablet : undefined
+      const position = mobile
+        ? (item.mobile ?? item.desktop)
+        : (tabletPosition ?? item.desktop)
+      const photo = 'src' in item ? photos.get(item.src) : undefined
       const box = {
-        x: (position.x * stageWidth) / 100,
-        y: position.y,
+        x: offset + (position.x * canvasWidth) / 100,
+        y: position.y * scale,
         width:
           'height' in position
-            ? position.height * (mask?.aspectRatio ?? 0)
-            : (position.width * stageWidth) / 100,
+            ? position.height * scale * (photo?.aspectRatio ?? 0)
+            : (position.width * canvasWidth) / 100,
       }
-      return { item, position, box, mask }
+      if (referenceWidth && 'content' in item) {
+        const align = mobile ? (item.mobileAlign ?? item.align) : item.align
+        const size =
+          (mobile
+            ? (item.mobileFontSize ?? item.desktopFontSize)
+            : item.desktopFontSize) * scale
+        const leading = mobile
+          ? (item.mobileLineHeight ?? 1.8)
+          : (item.lineHeight ?? 2.1)
+        const fontSize = Math.max(
+          mobile ? Math.min(16, Math.max(14, canvasWidth / 24)) : 16,
+          size,
+        )
+        const lineHeight = Math.max(fontSize * 1.35, size * leading)
+        // Expand the box around its alignment anchor when the font hits its minimum.
+        const widthScale = fontSize / size
+        const extra = box.width * (widthScale - 1)
+        if (align === 'right') box.x -= extra
+        if (align === 'center') box.x -= extra / 2
+        box.width += extra
+        return { item, position, box, fontSize, lineHeight, align, widthScale }
+      }
+      return { item, position, box, mask: photo?.mask }
     }),
   )
   const obstacles = $derived(
@@ -89,7 +137,7 @@
         </option>
       {/each}
     </select>
-    {#if mobile}
+    {#if mobile && !referenceWidth}
       <button
         type="button"
         disabled={!items[selected]?.mobile}
@@ -107,14 +155,26 @@
 <div
   class="stage"
   class:editable
+  class:composed={!!referenceWidth}
   bind:clientWidth={stageWidth}
-  style:height="{stageHeight}px"
+  style:height="{stageHeight * scale}px"
+  style:--tile="{canvasWidth}px"
+  style:--fade="{(mobile ? 135 : 372) * scale}px"
+  style:--top={config.topFade ? `url("${config.topFade}")` : undefined}
+  style:--bottom={config.bottomFade ? `url("${config.bottomFade}")` : undefined}
   style:--texture={config.background
     ? `url("${config.background}")`
     : undefined}
 >
   {#if stageWidth}
-    {#each layers as { item, position, box }, i (i)}
+    {#if referenceWidth}
+      <div class="water" aria-hidden="true">
+        {#each Array(Math.ceil(stageHeight / designWidth)) as _, index (index)}
+          <div class="tile"></div>
+        {/each}
+      </div>
+    {/if}
+    {#each layers as { item, position, box, fontSize, lineHeight, align, widthScale }, i (item)}
       <div
         class="layer"
         class:photo={'src' in item}
@@ -124,18 +184,21 @@
         style:top="{box.y}px"
         style:width="{box.width}px"
         style:--wave-x={position.x / 100}
+        style:--amplitude={'height' in position && position.amplitude != null
+          ? `${position.amplitude}px`
+          : undefined}
       >
         {#if 'src' in item}
           <img
-            crossorigin="anonymous"
+            crossorigin={referenceWidth ? undefined : 'anonymous'}
             src={item.src}
             alt={item.alt ?? ''}
             draggable="false"
             onload={(event) => {
               const image = event.currentTarget
               if (image instanceof HTMLImageElement)
-                masks.set(item.src, {
-                  ...sampleImage(image),
+                photos.set(item.src, {
+                  mask: referenceWidth ? undefined : sampleImage(image),
                   aspectRatio: image.naturalWidth / image.naturalHeight,
                 })
             }}
@@ -147,6 +210,14 @@
               }
             }}
           />
+        {:else if referenceWidth}
+          <p
+            style:font-size="{fontSize}px"
+            style:line-height="{lineHeight}px"
+            style:text-align={align ?? 'left'}
+          >
+            {item.content}
+          </p>
         {:else}
           <StageText
             block={item}
@@ -161,13 +232,22 @@
         {#if editable}
           <Controls
             {position}
-            {stageWidth}
+            stageWidth={designWidth}
+            {scale}
+            {widthScale}
             handleInset={Math.max(0, box.x + box.width - stageWidth)}
             label={'src' in item ? item.alt || `圖片 ${i + 1}` : item.content}
             active={selected === i}
             onselect={() => (selected = i)}
             onchange={(next) => {
               if (mobile) item.mobile = next
+              else if (
+                tablet &&
+                'content' in item &&
+                item.tablet &&
+                'width' in next
+              )
+                item.tablet = next
               else item.desktop = next
             }}
           />
@@ -190,7 +270,7 @@
       margin-inline: 0;
     }
 
-    &::before {
+    &:not(.composed)::before {
       content: '';
       position: fixed;
       z-index: -1;
@@ -205,6 +285,48 @@
         linear-gradient(to left, #08192d, #000812);
       background-blend-mode: overlay;
     }
+  }
+
+  .composed {
+    background: linear-gradient(#08192d, #000812);
+    isolation: isolate;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        var(--top, none) center top / 100% var(--fade) no-repeat,
+        var(--bottom, none) center bottom / 100% var(--fade) no-repeat;
+      z-index: -1;
+    }
+  }
+
+  .water {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    mix-blend-mode: overlay;
+  }
+
+  .tile {
+    height: var(--tile);
+    background: var(--texture, none) center / auto 100% repeat-x;
+
+    &:nth-child(even) {
+      transform: scaleY(-1);
+    }
+  }
+
+  p {
+    margin: 0;
+    color: #cdcdcd;
+    font-family: 'Noto Sans TC', sans-serif;
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    white-space: pre-wrap;
+    width: calc(100% + 0.1em);
   }
 
   .layer {

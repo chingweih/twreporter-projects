@@ -15,6 +15,11 @@ const photoPosition = defineEditor(
   z.object({
     ...coordinates,
     height: z.number().int().positive().meta({ title: '高度（px）' }),
+    amplitude: z
+      .number()
+      .nonnegative()
+      .optional()
+      .meta({ title: '浮動幅度（px）' }),
   }),
   { fields: coordinateFields },
 )
@@ -46,6 +51,12 @@ const image = defineEditor(
   { fields: { alt: { widget: 'textarea', rows: 1 } } },
 )
 
+const alignment = z.enum(['left', 'center', 'right']).optional()
+const alignControl = {
+  widget: 'radio',
+  enumNames: { left: '靠左', center: '置中', right: '靠右' },
+} as const
+
 const text = defineEditor(
   z.object({
     content: z.string().meta({ title: '文字' }),
@@ -55,10 +66,21 @@ const text = defineEditor(
       .positive()
       .optional()
       .meta({ title: '手機字級（px）' }),
-    align: z
-      .enum(['left', 'center', 'right'])
+    lineHeight: z
+      .number()
+      .positive()
       .optional()
-      .meta({ title: '對齊方式' }),
+      .meta({ title: '桌機行高（倍）' }),
+    mobileLineHeight: z
+      .number()
+      .positive()
+      .optional()
+      .meta({ title: '手機行高（倍）' }),
+    align: alignment.meta({ title: '桌機對齊方式' }),
+    mobileAlign: alignment.meta({ title: '手機對齊方式' }),
+    tablet: textPosition
+      .optional()
+      .meta({ title: '平板位置（768 至 1023px）' }),
     ...placements(textPosition),
   }),
   {
@@ -66,10 +88,10 @@ const text = defineEditor(
       content: { widget: 'textarea', rows: 3 },
       desktopFontSize: { layout: 'two-column' },
       mobileFontSize: { layout: 'two-column', placeholder: '同桌機' },
-      align: {
-        widget: 'radio',
-        enumNames: { left: '靠左', center: '置中', right: '靠右' },
-      },
+      lineHeight: { layout: 'two-column', placeholder: '2.1' },
+      mobileLineHeight: { layout: 'two-column', placeholder: '1.8' },
+      align: alignControl,
+      mobileAlign: alignControl,
     },
   },
 )
@@ -77,6 +99,18 @@ const text = defineEditor(
 export const photoWallConfigSchema = defineEditor(
   z
     .object({
+      desktopWidth: z
+        .number()
+        .positive()
+        .optional()
+        .meta({ title: '桌機設計寬度（px）' }),
+      mobileWidth: z
+        .number()
+        .positive()
+        .optional()
+        .meta({ title: '手機設計寬度（px）' }),
+      topFade: z.url().optional().meta({ title: '上方漸層 URL' }),
+      bottomFade: z.url().optional().meta({ title: '下方漸層 URL' }),
       desktopHeight: z.number().positive().meta({ title: '桌機高度（px）' }),
       mobileHeight: z
         .number()
@@ -92,8 +126,12 @@ export const photoWallConfigSchema = defineEditor(
     groups: [
       {
         title: '畫布',
-        rows: [['desktopHeight', 'mobileHeight'], 'background'],
+        rows: [
+          ['desktopWidth', 'mobileWidth'],
+          ['desktopHeight', 'mobileHeight'],
+        ],
       },
+      { title: '背景', rows: ['background', 'topFade', 'bottomFade'] },
       { title: '圖層', rows: ['images', 'texts'] },
     ],
     fields: {
@@ -108,3 +146,4 @@ export type PhotoWallConfig = z.infer<typeof photoWallConfigSchema>
 export type Position = PhotoWallConfig['images' | 'texts'][number]['desktop']
 export type Box = z.infer<typeof textPosition>
 export type TextBlock = z.infer<typeof text>
+export type Layer = PhotoWallConfig['images' | 'texts'][number]

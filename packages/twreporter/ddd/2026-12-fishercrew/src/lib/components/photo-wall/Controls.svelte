@@ -5,6 +5,8 @@
   const {
     position,
     stageWidth,
+    scale,
+    widthScale = 1,
     handleInset,
     label,
     active,
@@ -13,6 +15,8 @@
   }: {
     position: Position
     stageWidth: number
+    scale: number
+    widthScale?: number
     handleInset: number
     label: string
     active: boolean
@@ -22,8 +26,7 @@
 
   const photo = $derived('height' in position)
   let drag:
-    | { x: number; y: number; start: Position; resize: boolean }
-    | undefined
+    { x: number; y: number; start: Position; resize: boolean } | undefined
 
   function adjust(start: Position, dx: number, dy: number, resize: boolean) {
     if (!resize) {
@@ -38,7 +41,7 @@
       onchange({ ...start, height: Math.max(1, Math.round(start.height + dy)) })
     } else {
       if (start === position && !dx) return
-      const width = start.width + (dx / stageWidth) * 100
+      const width = start.width + (dx / widthScale / stageWidth) * 100
       onchange({ ...start, width: Math.max(1, Number(width.toFixed(3))) })
     }
   }
@@ -83,8 +86,8 @@
     if (!drag || !event.currentTarget.hasPointerCapture(event.pointerId)) return
     adjust(
       drag.start,
-      event.clientX - drag.x,
-      event.clientY - drag.y,
+      (event.clientX - drag.x) / scale,
+      (event.clientY - drag.y) / scale,
       drag.resize,
     )
   }}
