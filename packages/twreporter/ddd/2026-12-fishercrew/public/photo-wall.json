@@ -5,7 +5,7 @@
   "mobileHeight": 2860,
   "background": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/photo-wall/v2/texture.webp",
   "topFade": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/photo-wall/v2/top.webp",
-  "bottomFade": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/photo-wall/v2/bottom.webp",
+  "bottomFade": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/photo-wall/v2/bottom.png",
   "images": [
     {
       "src": "https://projects.twreporter.org/twreporter/ddd/2026-12-fishercrew/assets/photo-wall/v2/dsc0993-portrait.webp",
