@@ -3,21 +3,24 @@ import { defineEditor, editorField } from '../../utils/graphic/config-schema.ts'
 import { fontUrl, type FontKey } from '../../utils/text/fonts.ts'
 import { shellConfigFields } from '../layout/config.ts'
 
-const captionsSchema = z.array(
-  defineEditor(
-    z.object({
-      text: z.string(),
-      start: z.number(),
-      end: z.number(),
-    }),
-    {
-      fields: {
-        text: { widget: 'textarea' },
-        start: { layout: 'two-column' },
-        end: { layout: 'two-column' },
+const captionsSchema = editorField(
+  z.array(
+    defineEditor(
+      z.object({
+        text: z.string(),
+        start: z.number(),
+        end: z.number(),
+      }),
+      {
+        fields: {
+          text: { widget: 'textarea' },
+          start: { layout: 'two-column' },
+          end: { layout: 'two-column' },
+        },
       },
-    },
+    ),
   ),
+  { titleKey: 'text' },
 )
 
 // SAFETY: fontUrl is a const object literal, so its keys are exactly FontKey.
