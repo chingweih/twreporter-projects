@@ -27,18 +27,40 @@
     return () => cancelAnimationFrame(frame)
   })
 
-  async function togglePlayback() {
+  const autoplayUrl = $derived(config.autoplay ? config.audioUrl : undefined)
+
+  function observeAutoplay(button: HTMLButtonElement) {
+    const player = audio
+    if (!autoplayUrl || !player) return
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return
+      observer.disconnect()
+      if (player.paused && !player.currentTime) void play(player, true)
+    })
+    observer.observe(button)
+    return () => observer.disconnect()
+  }
+
+  function togglePlayback() {
     if (!audio) return
     if (!audio.paused) {
       audio.pause()
       return
     }
 
+    void play(audio, false)
+  }
+
+  async function play(player: HTMLAudioElement, automatic: boolean) {
     playbackFailed = false
     try {
-      await audio.play()
+      await player.play()
     } catch (cause) {
-      if (cause instanceof DOMException && cause.name === 'AbortError') return
+      if (cause instanceof DOMException) {
+        if (cause.name === 'AbortError') return
+        if (automatic && cause.name === 'NotAllowedError') return
+      }
       playbackFailed = true
     }
   }
@@ -96,7 +118,7 @@
 
   <div class="content">
     <div class="header">
-      <button type="button" onclick={togglePlayback}>
+      <button type="button" onclick={togglePlayback} {@attach observeAutoplay}>
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d={paused ? 'M7 4v16l13-8z' : 'M6 4h4v16H6zm8 0h4v16h-4z'} />
         </svg>

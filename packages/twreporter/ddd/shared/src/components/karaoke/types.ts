@@ -25,6 +25,7 @@ export const karaokeConfig = {
   version: 1,
   configSchema: z.object({
     audioUrl: z.string().min(1),
+    autoplay: z.boolean().optional().meta({ title: '進入畫面時自動播放' }),
     intro: z.string().optional(),
     captions: captionsSchema,
     textAlign: alignmentSchema('主字幕對齊'),
