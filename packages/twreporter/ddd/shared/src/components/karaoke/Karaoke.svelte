@@ -42,6 +42,16 @@
     return () => observer.disconnect()
   }
 
+  function pauseOffscreen(container: HTMLElement) {
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.at(-1)?.isIntersecting && audio && !audio.paused) {
+        audio.pause()
+      }
+    })
+    observer.observe(container)
+    return () => observer.disconnect()
+  }
+
   function togglePlayback() {
     if (!audio) return
     if (!audio.paused) {
@@ -104,6 +114,7 @@
 
 <div
   class="karaoke"
+  {@attach pauseOffscreen}
   class:image={config.backgroundImageUrl}
   class:wide={config.wide}
   style={themeToStyle(config.theme)}
