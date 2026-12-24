@@ -239,6 +239,25 @@
     }
   }
 
+  @media (768px <= width < 1024px) and (orientation: portrait) {
+    .stage {
+      grid-template-rows: minmax(0, 1fr) auto;
+    }
+
+    .pages {
+      width: 92%;
+    }
+
+    aside {
+      padding-block: 48px;
+    }
+
+    .translation {
+      min-height: 3lh;
+      margin-bottom: 2lh;
+    }
+  }
+
   .desktop {
     grid-template-columns: 1fr 1fr;
     grid-template-rows: 100%;
