@@ -1,9 +1,14 @@
 import { z } from 'zod'
+import { editorField } from '../../utils/graphic/config-schema.ts'
 import { fontUrl, type FontKey } from '../../utils/text/fonts.ts'
 import { shellConfigFields } from '../layout/config.ts'
 
 const captionsSchema = z.array(
-  z.object({ start: z.number(), end: z.number(), text: z.string() }),
+  z.object({
+    start: z.number(),
+    end: z.number(),
+    text: editorField(z.string(), { widget: 'textarea' }),
+  }),
 )
 
 // SAFETY: fontUrl is a const object literal, so its keys are exactly FontKey.
