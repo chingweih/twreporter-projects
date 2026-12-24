@@ -25,6 +25,16 @@ export const karaokeConfig = {
   version: 1,
   configSchema: z.object({
     audioUrl: z.string().min(1),
+    volume: editorField(
+      z
+        .number()
+        .int()
+        .min(0)
+        .max(200)
+        .optional()
+        .meta({ title: '音量（%）', default: 100 }),
+      { widget: 'range' },
+    ),
     autoplay: z.boolean().optional().meta({ title: '進入畫面時自動播放' }),
     intro: z.string().optional(),
     captions: captionsSchema,

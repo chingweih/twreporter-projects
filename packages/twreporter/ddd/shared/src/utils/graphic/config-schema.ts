@@ -73,7 +73,7 @@ type FieldOptions<
 > = ListTitle<Value> & {
   /** Match one sibling's value, any listed value, or a truthy field by name. */
   showWhen?: ShowWhen<Siblings>
-  widget?: 'color' | 'hidden' | 'radio' | 'textarea'
+  widget?: 'color' | 'hidden' | 'radio' | 'range' | 'textarea'
   placeholder?: string
   layout?: 'two-column' | 'single-column' | 'no-title'
   column?: ForString<Value, boolean>

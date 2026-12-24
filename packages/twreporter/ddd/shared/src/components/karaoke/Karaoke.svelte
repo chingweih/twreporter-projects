@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onDestroy, tick } from 'svelte'
   import { themeToStyle } from '../../../config/theme.ts'
   import { fontFamily } from '../../utils/text/fonts.ts'
   import KaraokePath from './KaraokePath.svelte'
@@ -25,6 +26,52 @@
 
     updateTime()
     return () => cancelAnimationFrame(frame)
+  })
+
+  const volume = $derived((config.volume ?? 100) / 100)
+  let context: AudioContext | undefined
+  let gain: GainNode | undefined
+  let fallbackUrl = $state<string>()
+
+  function updateBoost(player: HTMLAudioElement, level: number) {
+    if (gain) {
+      gain.gain.value = Math.max(1, level)
+      return
+    }
+    if (level <= 1 || !player.crossOrigin || !window.AudioContext) return
+
+    // Keep native playback until Web Audio is allowed to produce sound.
+    context ??= new AudioContext()
+    const ctx = context
+    const connect = () => {
+      if (
+        ctx.state !== 'running' ||
+        gain ||
+        !player.crossOrigin ||
+        !player.readyState
+      )
+        return
+      gain = ctx.createGain()
+      gain.gain.value = Math.max(1, volume)
+      ctx
+        .createMediaElementSource(player)
+        .connect(gain)
+        .connect(ctx.destination)
+      ctx.onstatechange = null
+    }
+    if (ctx.state === 'running') connect()
+    else {
+      ctx.onstatechange = connect
+      void ctx.resume().catch(() => {})
+    }
+  }
+
+  $effect(() => {
+    if (audio && !paused) updateBoost(audio, volume)
+  })
+
+  onDestroy(() => {
+    if (context) void context.close()
   })
 
   const autoplayUrl = $derived(config.autoplay ? config.audioUrl : undefined)
@@ -65,6 +112,7 @@
   async function play(player: HTMLAudioElement, automatic: boolean) {
     playbackFailed = false
     try {
+      updateBoost(player, volume)
       await player.play()
     } catch (cause) {
       if (cause instanceof DOMException) {
@@ -79,7 +127,9 @@
 <audio
   bind:this={audio}
   {@attach (player) => () => player.pause()}
+  crossorigin={fallbackUrl === config.audioUrl ? undefined : 'anonymous'}
   src={config.audioUrl}
+  volume={Math.min(1, volume)}
   preload="metadata"
   onplay={() => (paused = false)}
   onpause={() => (paused = true)}
@@ -90,7 +140,17 @@
     currentTime = 0
     playbackFailed = false
   }}
-  onerror={() => {
+  onloadedmetadata={() => {
+    if (audio && !audio.paused) updateBoost(audio, volume)
+  }}
+  onerror={async () => {
+    // A host without CORS can still play through the native audio element.
+    if (audio?.crossOrigin && !gain) {
+      fallbackUrl = config.audioUrl
+      await tick()
+      audio?.load()
+      return
+    }
     paused = true
     playbackFailed = true
   }}
