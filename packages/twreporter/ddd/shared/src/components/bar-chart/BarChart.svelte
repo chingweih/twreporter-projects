@@ -59,7 +59,8 @@
   }
   const {
     label,
-    groups: inputGroups,
+    groups: rawGroups,
+    hiddenValueLabels,
     sortOrder = 'original',
     sortBy,
     orientation = defaults.orientation,
@@ -121,6 +122,22 @@
     return () => observer.disconnect()
   })
   let hoveredSeries = $state<string>()
+  const inputGroups = $derived.by(() => {
+    if (!hiddenValueLabels?.length) return rawGroups
+    return rawGroups.map((group) => ({
+      ...group,
+      bars: group.bars.map((bar) =>
+        hiddenValueLabels.some(
+          (rule) =>
+            rule.series === bar.series &&
+            (!rule.group || rule.group === group.label) &&
+            (!rule.label || rule.label === bar.label),
+        )
+          ? { ...bar, valueLabels: [] }
+          : bar,
+      ),
+    }))
+  })
   const sourceGroups = $derived.by(() => {
     if (sortOrder === 'original') return inputGroups
     const total = (group: (typeof inputGroups)[number]) => {

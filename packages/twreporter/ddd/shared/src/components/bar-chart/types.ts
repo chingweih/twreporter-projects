@@ -105,6 +105,7 @@ export type BarChartProps = {
   groupGap?: number
   showXAxis?: boolean
   showValues?: boolean
+  hiddenValueLabels?: BarChartConfig['hiddenValueLabels']
   valueSeries?: readonly string[]
   valueTopN?: number
   showTotals?: boolean
@@ -160,6 +161,27 @@ const config = baseChartSchema
     barGap: barChartGapSchema.default(defaults.barGap),
     groupGap: barChartGroupGapSchema.default(defaults.groupGap),
     showValues: barChartShowValuesSchema.default(defaults.showValues),
+    hiddenValueLabels: z
+      .array(
+        defineEditor(
+          z.object({
+            series: z.string().trim().min(1).meta({ title: '系列' }),
+            group: z.string().trim().optional().meta({ title: '群組（選填）' }),
+            label: z
+              .string()
+              .trim()
+              .optional()
+              .meta({ title: '長條標籤（選填）' }),
+          }),
+          {},
+        ),
+      )
+      .optional()
+      .meta({
+        title: '隱藏數值的系列',
+        description:
+          '只填系列會隱藏該系列的所有數值標籤。可加填群組或長條標籤來限定範圍。',
+      }),
     showTotals: barChartShowTotalsSchema.default(defaults.showTotals),
     totalLabelColumn: optionalColumn.meta({
       title: '堆疊總值資料欄位',
@@ -200,6 +222,14 @@ export const barChartConfigSchema = defineEditor(config, {
     showTotals: { showWhen: { mode: ['stacked', 'stacked-percent'] } },
     totalLabelColumn: { showWhen: { mode: ['stacked', 'stacked-percent'] } },
     valuePosition: { showWhen: { showValues: true } },
+    hiddenValueLabels: {
+      showWhen: { showValues: true },
+      csvHints: {
+        series: { column: 'seriesColumn' },
+        group: { column: 'groupColumn' },
+        label: { column: 'labelColumn' },
+      },
+    },
     valueLabels: { showWhen: { showValues: true }, titleKey: 'column' },
     xAxisFontSize: { placeholder: '自動' },
     yAxisFontSize: { placeholder: '自動' },
@@ -223,6 +253,7 @@ export const barChartConfigSchema = defineEditor(config, {
       'totalLabelColumn',
       'valuePosition',
       'valueLabels',
+      'hiddenValueLabels',
     ],
     axes: [
       'showXAxis',
