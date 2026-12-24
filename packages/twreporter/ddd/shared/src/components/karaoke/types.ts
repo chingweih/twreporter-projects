@@ -14,12 +14,20 @@ const captionsSchema = z.array(
 // SAFETY: fontUrl is a const object literal, so its keys are exactly FontKey.
 const fontSchema = z.enum(Object.keys(fontUrl) as [FontKey, ...FontKey[]])
 
+const alignmentSchema = (title: string) =>
+  editorField(z.enum(['left', 'center', 'right']).optional().meta({ title }), {
+    widget: 'radio',
+    enumNames: { left: '靠左', center: '置中', right: '靠右' },
+    placeholder: '靠左',
+  })
+
 export const karaokeConfig = {
   version: 1,
   configSchema: z.object({
     audioUrl: z.string().min(1),
     intro: z.string().optional(),
     captions: captionsSchema,
+    textAlign: alignmentSchema('主字幕對齊'),
     font: fontSchema.optional(),
     /** SVG path `d` strings, one per line in reading order. Each spans the full width, and the captions wrap from one to the next. */
     textPaths: z.array(z.string().min(1)).optional(),
@@ -28,7 +36,11 @@ export const karaokeConfig = {
       .array(z.object({ captions: captionsSchema }))
       .optional(),
     alternativeFont: fontSchema.optional(),
-    centerAlternativeCaptions: z.boolean().optional(),
+    alternativeTextAlign: alignmentSchema('外語字幕對齊'),
+    // Keep previously saved configs readable without showing a second control.
+    centerAlternativeCaptions: editorField(z.boolean().optional(), {
+      widget: 'hidden',
+    }),
     wide: z.boolean().optional(),
     theme: shellConfigFields.theme,
   }),

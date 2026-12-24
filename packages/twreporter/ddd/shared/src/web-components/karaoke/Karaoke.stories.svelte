@@ -49,7 +49,8 @@
     ...paragraph,
     intro: '我們問雅信，你還記得那是怎樣的場景嗎？',
     wide: true,
-    centerAlternativeCaptions: true,
+    textAlign: 'center',
+    alternativeTextAlign: 'center',
     captions: timed(
       '那時候啊，有浪、陰天、風也很強。\n唉，那麼不好的事我怎麼可能不記得。',
       0,

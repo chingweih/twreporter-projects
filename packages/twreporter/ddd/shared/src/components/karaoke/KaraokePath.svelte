@@ -18,19 +18,27 @@
   } from 'svg-path-commander/util'
   import { trackFontLoads } from '../../utils/text/text-layout.ts'
   import { cueProgress } from './timing.ts'
-  import type { Captions } from './types.ts'
+  import type { Captions, KaraokeConfig } from './types.ts'
 
   const {
     cues,
     paths,
+    textAlign = 'left',
     fontFamily,
     currentTime,
   }: {
     cues: Captions
     paths: string[]
+    textAlign?: KaraokeConfig['textAlign']
     fontFamily: string
     currentTime: number
   } = $props()
+
+  const alignment = {
+    left: { anchor: 'start', offset: '0%' },
+    center: { anchor: 'middle', offset: '50%' },
+    right: { anchor: 'end', offset: '100%' },
+  } as const
 
   const id = $props.id()
   let width = $state(0)
@@ -122,8 +130,8 @@
     {#each layout.lines as line (line.id)}
       <g transform="translate({line.x} {line.y})">
         <path id={line.id} d={line.d} />
-        <text
-          ><textPath href="#{line.id}"
+        <text text-anchor={alignment[textAlign].anchor}
+          ><textPath href="#{line.id}" startOffset={alignment[textAlign].offset}
             >{#each line.pieces as piece (piece.from)}<tspan
                 bind:this={spans[piece.from]}
                 fill={currentTime > piece.start && currentTime < piece.end

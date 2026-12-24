@@ -107,11 +107,12 @@
       {/if}
     </div>
 
-    <div class="main">
+    <div class="main" style:text-align={config.textAlign}>
       {#if config.textPaths}
         <KaraokePath
           cues={config.captions}
           paths={config.textPaths}
+          textAlign={config.textAlign}
           fontFamily={font}
           {currentTime}
         />
@@ -123,9 +124,8 @@
     {#if config.alternativeCaptions?.length}
       <div
         class="alternatives"
-        style:text-align={config.centerAlternativeCaptions
-          ? 'center'
-          : undefined}
+        style:text-align={config.alternativeTextAlign ??
+          (config.centerAlternativeCaptions ? 'center' : 'left')}
       >
         {#each config.alternativeCaptions as alternative}
           {@render track(alternative.captions)}
